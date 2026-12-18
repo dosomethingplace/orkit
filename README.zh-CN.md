@@ -9,7 +9,7 @@
 | [Orkit Tide](plugins/tide/README.zh-CN.md) | [Orkit Reef](plugins/marks/README.zh-CN.md) | [Orkit Pod](plugins/pod/README.zh-CN.md) |
 | --- | --- | --- |
 | [![Deep 和 Salt 的语法高亮与终端配色](plugins/tide/images/cover.png)](plugins/tide/README.zh-CN.md) | [![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png)](plugins/marks/README.zh-CN.md) | [![按状态分组的智能体](plugins/pod/images/cover.png)](plugins/pod/README.zh-CN.md) |
-| 深色主题 Deep 和浅色主题 Salt，均配有对应的终端配色。 | 41 个文件和文件夹 SVG 图标。 | 查看智能体状态、启动任务和恢复会话。 |
+| 深色主题 Deep 和浅色主题 Salt，均配有对应的终端配色。 | 41 个文件和文件夹 SVG 图标。 | 在像素水族馆中查看智能体状态。 |
 
 ## 让编程助手安装
 

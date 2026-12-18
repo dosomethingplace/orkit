@@ -9,7 +9,7 @@ git clone https://github.com/qpwoei0123/orkit.git
 cd orkit
 ```
 
-Pod runs a Node.js worker with your user account’s access. Review its permissions before approving development reloads. Load only the folder you plan to edit. Orca watches that folder and reloads the plugin after changes.
+Pod runs in a sandboxed panel with workspace and agent read permissions. Review its permissions before approving development reloads. Load only the folder you plan to edit. Orca watches that folder and reloads the plugin after changes.
 
 ```sh
 orca plugin dev load ./plugins/tide --json
@@ -66,4 +66,4 @@ Each plugin has the same six README filenames. Link both the name and the cover 
 
 [Tall panel with sample agents](assets/pod-preview.png) · [Sixteen Codex companions](assets/pod-school.png)
 
-Run `node scripts/check-pod.cjs` from the repository root with Playwright, Chromium and esbuild available. Set `CHROME_BIN` to use an existing Chromium executable. The script renders the real HTML panel with sample activity and checks selection, motion, workspace changes, launch and resume controls without starting an agent. Set `POD_SHOTS` to an existing directory to save sample screenshots. The Orca test suite covers worker behavior and animation state transitions separately.
+Run `node scripts/check-pod.cjs` from the repository root with Playwright, Chromium and esbuild available. Set `CHROME_BIN` to use an existing Chromium executable. The script renders the real HTML panel with sample activity and checks selection, motion, workspace changes and read-only host calls. Set `POD_SHOTS` to an existing directory to save sample screenshots. The Orca test suite covers activity snapshots and animation state transitions separately.

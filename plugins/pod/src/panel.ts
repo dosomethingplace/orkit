@@ -1,6 +1,7 @@
-import type { Agent, Board, Session } from './protocol'
+import type { Board } from './protocol'
 import { attention, elapsed, labels } from './motion'
 import { traits, nicknames } from './traits'
+import { activityFeed } from './activity'
 import { ocean } from './ocean'
 
 document.body.innerHTML = `
@@ -9,31 +10,24 @@ document.body.innerHTML = `
 :root{color-scheme:dark;--bg:#0c1625;--ink:#ecf5ff;--dim:#a2b6ca;--line:#24354a;--accent:#95dced;--soft:#14273a;--warn:#ffcf87;--good:#6edac5}
 :root.light{color-scheme:light;--bg:#fffcf6;--ink:#142b3e;--dim:#50687b;--line:#dbe2e5;--accent:#98d9ec;--soft:#e2f1f6;--warn:#99410f;--good:#087069}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,sans-serif}
-button,input,select,textarea{font:inherit;color:inherit}
-button,select,textarea{border:1px solid var(--line);border-radius:4px;background:transparent;padding:7px 12px}
-select,textarea{width:100%;background:var(--bg);margin:5px 0 10px}
-textarea{resize:vertical;min-height:68px}
+button{font:inherit;color:inherit}
+button{border:1px solid var(--line);border-radius:4px;background:transparent;padding:7px 12px}
 button{font-weight:550;cursor:pointer;white-space:nowrap}
 button:hover{background:var(--soft)}
 button:focus-visible{outline:2px solid #31adc0}
-button:disabled{opacity:.55;cursor:default}
-button.primary{background:var(--accent);color:#06263b;border-color:transparent}
-.primary:hover{filter:brightness(1.1)}
-header,.bar,.pair,.meta{display:flex;align-items:center;gap:8px}
+header,.meta{display:flex;align-items:center;gap:8px}
 header{padding:10px 14px;gap:7px}
 #name,.title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #name{font-weight:650;flex:1}
 svg{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header button{padding:5px;border:0;color:var(--dim)}
-#sea{position:relative;isolation:isolate;height:max(320px,calc(100vh - 304px),57vh);overflow:hidden}
+#sea{position:relative;isolation:isolate;height:max(320px,calc(100vh - 260px),57vh);overflow:hidden}
 canvas{display:block;image-rendering:pixelated;height:100%;width:100%}
 #detail{position:absolute;bottom:12px;left:12px;right:12px;border-radius:4px;padding:12px 14px;color:white;background:#051830e8;border:1px solid #c9ffff38;pointer-events:none;overflow-wrap:anywhere}
 #identity{color:#ffdc93;font: bold 13px/1.6 monospace}
 #traits{font:12px/1.6 monospace;color:#c7f8ed;margin-top:4px}
 #detail small{color:#a9e9ff;display:block;margin-bottom:4px}
 main{padding:0 14px 18px}
-.bar{padding:14px 0 12px;flex-wrap:wrap}
-.bar button{flex:1}
 #message{color:var(--dim);font-size:12px}
 #message:not(:empty){padding:6px 0}
 h2{font-size:11px;letter-spacing:.08em;margin:14px 0 4px;text-transform:uppercase;color:var(--dim)}
@@ -46,12 +40,6 @@ h2[data-state=done]{color:var(--good)}
 .meta{color:var(--dim);font-size:11px;margin-top:4px;gap:6px}
 .dot{width:9px;height:9px;border-radius:1px;box-shadow:0 0 0 1px #7895b375}
 time{margin-left:auto;font-variant-numeric:tabular-nums}
-#recent .pair{justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}
-#recent .pair div{min-width:0;overflow-wrap:anywhere}
-#recent{max-height:38vh;overflow:auto}
-#controls{padding:10px 0;border-bottom:1px solid var(--line)}
-#controls>div:first-child{justify-content:space-between;margin-bottom:8px}
-#close{padding:3px 8px}
 [hidden]{display:none!important}
 </style>
 <header>
@@ -65,35 +53,18 @@ time{margin-left:auto;font-variant-numeric:tabular-nums}
  <div id="detail" hidden><div id="identity"></div><small></small><strong></strong><div id="traits"></div></div>
 </div>
 <main>
- <div id="actions" class="bar" hidden><button class="primary" id="new">＋ New agent</button><button id="history">Recent</button></div>
- <section id="controls" hidden>
-  <div class="pair"><strong id="heading"></strong><button id="close">Close</button></div>
-  <form hidden>
-   <label>Agent<select><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="gemini">Gemini</option></select></label>
-   <label>Task (optional)<textarea maxlength="4000" rows="3"></textarea></label>
-   <button class="primary" type="submit">Start</button>
-  </form>
-  <div id="recent"></div>
- </section>
  <div id="message" role="status"></div>
  <section id="list"></section>
 </main>`
 
 const byId = (id: string) => document.getElementById(id)!
-const form = document.querySelector('form')!
-const prompt = document.querySelector('textarea')!
-const actions = byId('actions'),
-  controls = byId('controls'),
-  message = byId('message')
+const message = byId('message')
 const list = byId('list'),
-  recent = byId('recent'),
   detail = byId('detail')
-const bridge = orca.plugin
+const feed = activityFeed()
 let names = new Map<string, string>()
 let board: Board | null = null
 let loading = 0,
-  historyToken = 0,
-  busy = false,
   picked = '',
   hovered = ''
 const sea = ocean(document.querySelector('canvas')!, select, (key) => {
@@ -172,7 +143,6 @@ function fitDepth() {
 window.addEventListener('resize', fitDepth)
 function render() {
   byId('name').textContent = board?.name || 'Pod'
-  actions.hidden = !board?.id || !controls.hidden
   const focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.key : null
   list.replaceChildren()
   const agents = board?.agents || []
@@ -214,22 +184,19 @@ function render() {
   tick()
 }
 
-function close() {
-  historyToken++
-  controls.hidden = true
-  actions.hidden = !board?.id
-  recent.replaceChildren()
-  form.hidden = true
-  prompt.value = ''
-  message.textContent = ''
-}
 async function refresh() {
   const token = ++loading
   try {
-    const next = await bridge.request('pod.board')
+    const ws = await orca.host.call('workspace.readContext')
     if (token !== loading) return
+    const agents = ws
+      ? (await orca.host.call('agents.list', ws.workspaceId ? { workspaceId: ws.workspaceId } : {}))
+          .agents
+      : []
+    if (token !== loading) return
+    const next = feed.snapshot(ws, agents)
+    message.textContent = ''
     if (next?.id !== board?.id) {
-      close()
       picked = hovered = ''
       sea.pick('')
     }
@@ -240,94 +207,18 @@ async function refresh() {
     render()
   } catch {
     if (token !== loading) return
-    close()
+    picked = hovered = ''
     board = null
     sea.update(null)
     render()
+    list.replaceChildren()
     message.textContent = 'Unable to load agents. Check Pod permissions and refresh.'
   }
 }
-
-function openControls(isNew: boolean) {
-  close()
-  actions.hidden = true
-  controls.hidden = false
-  byId('heading').textContent = isNew ? 'New agent' : 'Recent sessions'
-  form.hidden = !isNew
-  if (isNew) form.querySelector('select')!.focus()
-  controls.scrollIntoView({ block: 'nearest' })
-}
-
-async function start(session?: Session) {
-  const id = board?.id
-  if (!id || busy) return
-  busy = true
-  message.textContent = ''
-  const inputs = document.querySelectorAll<HTMLButtonElement | HTMLSelectElement | HTMLTextAreaElement>(
-    'main button:not(:disabled), select,textarea'
-  )
-  inputs.forEach((el) => (el.disabled = true))
-  try {
-    const result = session
-      ? await bridge.request('pod.resume', { id, agent: session.agent, sessionId: session.sessionId })
-      : await bridge.request('pod.start', {
-          id,
-          agent: form.querySelector('select')!.value as Agent,
-          prompt: prompt.value
-        })
-    if (board?.id === id) {
-      close()
-      message.textContent = result.started
-        ? 'Started in a background terminal.'
-        : 'Session already running.'
-    }
-  } catch {
-    if (board?.id === id)
-      message.textContent = 'Could not confirm start. Check your terminals before retrying.'
-  } finally {
-    busy = false
-    inputs.forEach((el) => (el.disabled = false))
-    await refresh()
-  }
-}
-byId('close').onclick = close
-byId('new').onclick = () => openControls(true)
 byId('refresh').onclick = refresh
-form.onsubmit = (e) => {
-  e.preventDefault()
-  void start()
-}
-byId('history').onclick = async () => {
-  const id = board?.id
-  if (!id) return
-  openControls(false)
-  const request = ++historyToken
-  recent.textContent = 'Loading sessions…'
-  try {
-    const sessions = await bridge.request('pod.history', { id })
-    if (request !== historyToken) return
-    recent.textContent = sessions.length ? '' : 'No recent Codex, Claude or Gemini sessions.'
-    for (const session of sessions) {
-      const line = child(recent, 'div', '', 'pair')
-      const info = child(line, 'div', session.title)
-      child(
-        info,
-        'div',
-        session.agent + ' · ' + elapsed(Date.now() - session.updatedAt) + ' ago',
-        'meta'
-      )
-      const button = document.createElement('button')
-      button.disabled = session.running
-      button.textContent = session.running ? 'Running' : 'Resume'
-      button.onclick = () => start(session)
-      line.append(button)
-    }
-    controls.scrollIntoView({ block: 'nearest' })
-  } catch {
-    if (request !== historyToken) return
-    close()
-    message.textContent = 'Could not read recent sessions. Check history access.'
-  }
-}
-bridge.on('pod.changed', refresh)
+orca.on('workspace.changed', refresh)
+orca.on('agent.status.changed', (event) => {
+  feed.onStatus(event)
+  return refresh()
+})
 void refresh()

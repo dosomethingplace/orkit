@@ -28,27 +28,40 @@ async function run() {
           { key: '3', title: 'Check icon contrast', agent: 'Codex', state: 'working' }
         ].map((a, i) => ({ ...a, since: Date.now() - (i + 1) * 62000 }))
       }
+      const events = {}
+      window.refresh = () => events['workspace.changed']()
       window.orca = {
-        on: (_, cb) => (window.theme = cb),
-        plugin: {
-          on: (_, cb) => (window.refresh = cb),
-          request: async (name, input) => {
-            if (name === 'pod.board') return structuredClone(window.board)
-            window.calls.push([name, input])
-            if (name === 'pod.history')
-              return [
-                {
-                  sessionId: 'old',
-                  agent: 'codex',
-                  title: 'Refine sidebar',
-                  running: false,
-                  updatedAt: Date.now()
+        on: (name, cb) => {
+          events[name] = cb
+          if (name === 'theme') window.theme = cb
+        },
+        host: {
+          call: async (method, params) => {
+            if (method === 'workspace.readContext')
+              return (
+                window.board && {
+                  workspaceId: window.board.id,
+                  displayName: window.board.name,
+                  terminals: [],
+                  branch: 'main'
                 }
-              ]
-            return { started: false }
+              )
+            if (method === 'agents.list' && params.workspaceId === window.board.id)
+              return {
+                agents: window.board.agents.map((a) => ({
+                  ...a,
+                  terminalId: a.key,
+                  agent: 'codex',
+                  stateStartedAt: a.since
+                }))
+              }
+            window.calls.push(method)
+            throw Error('Unexpected host call ' + method)
           }
         }
       }
+      window.statusChange = () =>
+        events['agent.status.changed']({ workspaceId: 'two', state: 'done', terminalId: '3' })
     })
     await page.addScriptTag({ content: code })
     const click = (selector) => page.click(selector)
@@ -78,7 +91,7 @@ async function run() {
     const rect = await page.locator('canvas').boundingBox()
     await page.mouse.click(rect.x + rect.width / 2, rect.y + Math.min(158, rect.height * 0.225) + 12)
     assert.equal(await page.textContent('#detail strong'), 'Review the release plan')
-    await click('[data-key="2"]')
+    await click('[data-key="terminal:2"]')
     assert.equal(await page.textContent('#detail strong'), 'Refine the sidebar')
     assert.ok((await page.textContent('#identity')).includes(roster[1]))
     assert.ok((await page.textContent('#traits')).length > 0)
@@ -87,32 +100,21 @@ async function run() {
       window.theme()
     })
     await shot('day')
-    await click('#new')
-    await page.fill('textarea', 'First task')
+    assert.equal(await page.locator('form,textarea,select,#actions,#history,#new').count(), 0)
+    assert.equal(await page.locator('main button:not(.row)').count(), 0)
+    await click('#refresh')
     await page.evaluate(async () => {
       window.board.id = 'two'
-      window.board.agents[2].state = 'done'
       await window.refresh()
+      window.board.agents[2].state = 'done'
+      await window.statusChange()
     })
-    assert.equal(await page.isVisible('form'), false)
+    assert.equal(await page.isVisible('#detail'), false)
     assert.deepEqual(await page.locator('h2').allTextContents(), [
       'Needs attention1',
       'Working1',
       'Completed1'
     ])
-    await click('#new')
-    assert.equal(await page.inputValue('textarea'), '')
-    await page.selectOption('select', 'gemini')
-    await page.fill('textarea', 'Check')
-    const calls = () => page.evaluate(() => window.calls)
-    assert.deepEqual(await calls(), [])
-    await click('form button')
-    assert.deepEqual(await calls(), [['pod.start', { id: 'two', agent: 'gemini', prompt: 'Check' }]])
-    await click('#history')
-    assert.deepEqual((await calls()).slice(1), [['pod.history', { id: 'two' }]])
-    await click('#recent button')
-    assert.deepEqual((await calls())[2], ['pod.resume', { id: 'two', agent: 'codex', sessionId: 'old' }])
-    assert.equal(await page.textContent('#message'), 'Session already running.')
     await click('#motion')
     await page.evaluate(async () => {
       window.board.agents.splice(1)
@@ -131,7 +133,8 @@ async function run() {
       window.board = null
       await window.refresh()
     })
-    assert.equal(await page.isVisible('#new'), false)
+    assert.deepEqual(await page.evaluate(() => window.calls), [])
+    assert.match(await page.textContent('#list'), /Open a workspace/)
     // Render a contact sheet of the real sprites with reproducible example seeds.
     if (process.env.POD_SHOTS) {
       const sheet = await browser.newPage({ viewport: { width: 880, height: 680 } })

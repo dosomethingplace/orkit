@@ -14,9 +14,6 @@ Cada delfín representa a un agente. Selecciona un delfín o una tarea para ver 
 
 Abre **Orkit Pod** en la barra lateral de Orca. El espacio de trabajo activo aparece arriba. Primero verás los agentes en espera o bloqueados, luego los que están trabajando y, por último, los que han terminado. El tiempo indica cuánto lleva cada agente en su estado actual o cuándo terminó. Si no hay título, Pod muestra el proveedor y la posición en la lista.
 
-- En **New agent**, elige Codex, Claude Code o Gemini. Si quieres, escribe una tarea y pulsa **Start** para iniciar el agente en una terminal en segundo plano. Primero debes configurar la CLI correspondiente en Orca.
-- **Recent** muestra las sesiones compatibles entre las diez entradas más recientes del espacio de trabajo. Al pulsar **Resume**, Pod vuelve a comprobar el espacio y la sesión antes de abrir una terminal. Las sesiones activas siguen en su terminal original.
-
-Pod requiere Orca 1.4.313 o posterior. El [proceso de Node.js](src/worker.ts) se ejecuta con los permisos de tu cuenta local. Pod solicita acceso al espacio de trabajo, al estado de los agentes y al historial de sesiones, además de permiso para iniciar agentes. El título de una sesión puede incluir el inicio de tu instrucción. Pod solo consulta el historial al usar Recent o Resume y no almacena instrucciones ni datos de sesión.
+Pod requiere Orca 1.4.313 o posterior. Funciona en un panel aislado con acceso de solo lectura al espacio de trabajo y al estado de los agentes. No consulta el historial, inicia agentes ni reanuda sesiones.
 
 [Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.es.md) · [Instalación](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Permisos](orca-plugin.json)

@@ -9,7 +9,7 @@
 | [Orkit Tide](plugins/tide/README.md) | [Orkit Reef](plugins/marks/README.md) | [Orkit Pod](plugins/pod/README.md) |
 | --- | --- | --- |
 | [![Syntax colors and terminal palettes for Deep and Salt](plugins/tide/images/cover.png)](plugins/tide/README.md) | [![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png)](plugins/marks/README.md) | [![Agent activity by status](plugins/pod/images/cover.png)](plugins/pod/README.md) |
-| Deep for dark mode and Salt for light mode, from editor to terminal. | 41 SVG icons for files and folders. | Track agents, start tasks and resume sessions. |
+| Deep for dark mode and Salt for light mode, from editor to terminal. | 41 SVG icons for files and folders. | Watch agent activity in a pixel aquarium. |
 
 ## Install with your agent
 

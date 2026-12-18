@@ -2,15 +2,14 @@
   "manifestVersion": 2,
   "id": "orkit-pod",
   "name": "Orkit Pod",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "MIT",
-  "description": "See which agents need you, track active tasks and resume recent sessions in the current workspace.",
+  "description": "Watch your workspace’s agents in a read-only pixel aquarium.",
   "engines": {
     "orca": ">=1.4.313"
   },
-  "execution": "trusted-worker",
+  "execution": "sandboxed-ui",
   "pluginApi": 1,
-  "main": "src/worker.ts",
   "contributes": {
     "panels": [
       {
@@ -20,14 +19,6 @@
         "entry": "src/panel.ts",
         "ui": "html"
       }
-    ],
-    "events": [
-      {
-        "on": "agent.status.changed"
-      },
-      {
-        "on": "workspace.changed"
-      }
     ]
   },
   "capabilities": [
@@ -36,12 +27,6 @@
     },
     {
       "kind": "agent:read"
-    },
-    {
-      "kind": "history:read"
-    },
-    {
-      "kind": "agent:launch"
     }
   ],
   "icon": "images/icon.png",

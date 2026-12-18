@@ -9,7 +9,7 @@
 | [Orkit Tide](plugins/tide/README.es.md) | [Orkit Reef](plugins/marks/README.es.md) | [Orkit Pod](plugins/pod/README.es.md) |
 | --- | --- | --- |
 | [![Resaltado de sintaxis y paletas de la terminal en Deep y Salt](plugins/tide/images/cover.png)](plugins/tide/README.es.md) | [![Iconos de archivos y carpetas sobre fondos claros y oscuros](plugins/marks/images/cover.png)](plugins/marks/README.es.md) | [![Agentes agrupados por estado](plugins/pod/images/cover.png)](plugins/pod/README.es.md) |
-| Deep para el modo oscuro y Salt para el modo claro, con paletas a juego para la terminal. | 41 iconos SVG para archivos y carpetas. | Consulta el estado de los agentes, inicia tareas y retoma sesiones. |
+| Deep para el modo oscuro y Salt para el modo claro, con paletas a juego para la terminal. | 41 iconos SVG para archivos y carpetas. | Observa a tus agentes en un acuario de píxeles. |
 
 ## Instalar con tu agente
 
