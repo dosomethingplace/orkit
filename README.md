@@ -6,10 +6,10 @@
 
 <h3 align="center">For those who notice the little things.</h3>
 
-| [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
-| --- | --- |
-| ![Syntax colors and terminal palettes for Deep and Salt](plugins/tide/images/cover.png) | ![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png) |
-| Deep for dark mode and Salt for light mode, from editor to terminal. | 41 SVG icons for files and folders. |
+| [Orkit Tide](plugins/tide/) | [Orkit Reef](plugins/marks/) | [Orkit Pod](plugins/pod/) |
+| --- | --- | --- |
+| ![Syntax colors and terminal palettes for Deep and Salt](plugins/tide/images/cover.png) | ![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png) | ![Agent activity by status](plugins/pod/images/cover.png) |
+| Deep for dark mode and Salt for light mode, from editor to terminal. | 41 SVG icons for files and folders. | Track agents, start tasks and resume sessions. |
 
 ## Install with your agent
 

@@ -17,19 +17,21 @@
 | Ink | `#10161C` | Deep 배경, 짙은 글자 |
 | Salt | `#FCFAF5` | Salt 편집기 배경 |
 | Signal | `#FF6939` | Tide 표지와 Deep의 기본 동작, 커서 |
-| Seafoam | `#75DED0` | Marks 표지와 아이콘 배경 |
+| Seafoam | `#75DED0` | Reef 표지와 아이콘 배경 |
+| Sky | `#82B8FF` | Pod 표지와 아이콘 배경 |
 
 텍스트는 바탕에 맞춰 명도를 조절합니다. 키워드는 [Deep](../../plugins/tide/themes/dark.json)에서 `#FF8157`, [Salt](../../plugins/tide/themes/light.json)에서 `#B33910`입니다.
 
 ## 플러그인 이름과 표지
 
-목록 이름은 **Orkit + 짧은 이름**입니다. 변형이 있으면 **Orkit Tide · Deep**처럼 가운데점을 붙입니다. [Tide](../../plugins/tide/images/cover.png)와 [Marks](../../plugins/marks/images/cover.png)는 위에 이름과 등지느러미를, 아래에 같은 크기의 다크·라이트 예시를 배치합니다.
+목록 이름은 **Orkit + 짧은 이름**입니다. 변형이 있으면 **Orkit Tide · Deep**처럼 가운데점을 붙입니다. [Tide](../../plugins/tide/images/cover.png)는 등지느러미 하나, [Reef](../../plugins/marks/images/cover.png)는 산호, [Pod](../../plugins/pod/images/cover.png)는 함께 헤엄치는 범고래 세 마리로 구분합니다. 아래에는 다크·라이트 예시를 나란히 배치합니다.
 
 ## 편집용 원본
 
 | 플러그인 | 카탈로그 표지 1600×1000 | 아이콘 512×512 | 배경 2560×1440 |
 | --- | --- | --- | --- |
 | Tide | [표지](artwork/tide-cover.svg) | [아이콘](artwork/tide-icon.svg) | [Deep](artwork/dark-swell.svg) · [Salt](artwork/light-swell.svg) |
-| Marks | [표지](artwork/marks-cover.svg) | [아이콘](artwork/marks-icon.svg) | — |
+| Reef | [표지](artwork/marks-cover.svg) | [아이콘](artwork/marks-icon.svg) | — |
+| Pod | [표지](artwork/pod-cover.svg) | [아이콘](artwork/pod-icon.svg) | — |
 
 표지의 제목과 코드는 수정할 수 있는 텍스트입니다. 배포용 PNG에는 그림과 글자가 모두 포함됩니다. 원본을 변경하면 해당 플러그인의 `images` 폴더에 같은 크기의 PNG를 내보내고 버전을 갱신합니다.

@@ -6,10 +6,10 @@
 
 <h3 align="center">小さな違いに気づく人へ。</h3>
 
-| [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
-| --- | --- |
-| ![Deep と Salt のシンタックスハイライトとターミナルの配色](plugins/tide/images/cover.png) | ![暗い背景と明るい背景に表示したファイルとフォルダーのアイコン](plugins/marks/images/cover.png) |
-| ダークテーマ Deep とライトテーマ Salt。それぞれに合うターミナルの配色も付属します。 | ファイルとフォルダー用の SVG アイコン 41 種類。 |
+| [Orkit Tide](plugins/tide/) | [Orkit Reef](plugins/marks/) | [Orkit Pod](plugins/pod/) |
+| --- | --- | --- |
+| ![Deep と Salt のシンタックスハイライトとターミナルの配色](plugins/tide/images/cover.png) | ![暗い背景と明るい背景に表示したファイルとフォルダーのアイコン](plugins/marks/images/cover.png) | ![状態別のエージェント一覧](plugins/pod/images/cover.png) |
+| ダークテーマ Deep とライトテーマ Salt。それぞれに合うターミナルの配色も付属します。 | ファイルとフォルダー用の SVG アイコン 41 種類。 | エージェントの状態確認、タスクの開始、セッションの再開。 |
 
 ## エージェントにインストールを依頼する
 

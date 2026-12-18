@@ -9,11 +9,12 @@ git clone https://github.com/qpwoei0123/orkit.git
 cd orkit
 ```
 
-Load only the folder you plan to edit. Orca watches that folder and reloads the plugin after changes.
+Pod runs a Node.js worker with your user account’s access. Review its permissions before approving development reloads. Load only the folder you plan to edit. Orca watches that folder and reloads the plugin after changes.
 
 ```sh
 orca plugin dev load ./plugins/tide --json
 orca plugin dev load ./plugins/marks --json
+orca plugin dev load ./plugins/pod --json
 ```
 
 To stop watching a folder you loaded, run the corresponding command.
@@ -21,9 +22,10 @@ To stop watching a folder you loaded, run the corresponding command.
 ```sh
 orca plugin dev unload ./plugins/tide --json
 orca plugin dev unload ./plugins/marks --json
+orca plugin dev unload ./plugins/pod --json
 ```
 
-Tide pairs app and terminal themes by name and mode. Marks maps filenames, extensions and folders to 16-unit SVGs. The [appearance tests](tests/appearance.test.mjs) check palette contrast, theme pairing and icon mappings.
+Tide pairs app and terminal themes by name and mode. Reef maps filenames, extensions and folders to 16-unit SVGs. The [appearance tests](tests/appearance.test.mjs) check palette contrast, theme pairing and icon mappings.
 
 ## Preview and test
 
@@ -35,6 +37,7 @@ Run these commands from the repository root. For a new plugin, also run `orca pl
 orca plugin test . --json
 orca plugin check ./plugins/tide --json
 orca plugin check ./plugins/marks --json
+orca plugin check ./plugins/pod --json
 node scripts/preview.mjs --check
 ```
 
@@ -55,4 +58,4 @@ Review the diff and commit the catalog separately. The [Orca catalog guide](http
 
 ## Update the documentation
 
-Keep the [English README](README.md) and its [Korean](README.ko.md), [Simplified Chinese](README.zh-CN.md), [Japanese](README.ja.md), [Spanish](README.es.md) and [Brazilian Portuguese](README.pt-BR.md) versions aligned. Each one has a language switcher, two cover images and two copyable prompts. Check the links from each language and keep CLI details in [INSTALL.md](INSTALL.md).
+Keep the [English README](README.md) and its [Korean](README.ko.md), [Simplified Chinese](README.zh-CN.md), [Japanese](README.ja.md), [Spanish](README.es.md) and [Brazilian Portuguese](README.pt-BR.md) versions aligned. Each one has a language switcher, three cover images and two copyable prompts. Check the links from each language and keep CLI details in [INSTALL.md](INSTALL.md).

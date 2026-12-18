@@ -6,10 +6,10 @@
 
 <h3 align="center">Para quem repara nos pequenos detalhes.</h3>
 
-| [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
-| --- | --- |
-| ![Destaque de sintaxe e paletas do terminal nos temas Deep e Salt](plugins/tide/images/cover.png) | ![Ícones de arquivos e pastas em fundos claros e escuros](plugins/marks/images/cover.png) |
-| Deep para o modo escuro e Salt para o modo claro, com paletas de terminal para cada tema. | 41 ícones SVG para arquivos e pastas. |
+| [Orkit Tide](plugins/tide/) | [Orkit Reef](plugins/marks/) | [Orkit Pod](plugins/pod/) |
+| --- | --- | --- |
+| ![Destaque de sintaxe e paletas do terminal nos temas Deep e Salt](plugins/tide/images/cover.png) | ![Ícones de arquivos e pastas em fundos claros e escuros](plugins/marks/images/cover.png) | ![Agentes agrupados por status](plugins/pod/images/cover.png) |
+| Deep para o modo escuro e Salt para o modo claro, com paletas de terminal para cada tema. | 41 ícones SVG para arquivos e pastas. | Acompanhe os agentes, inicie tarefas e retome sessões. |
 
 ## Instale com seu agente
 

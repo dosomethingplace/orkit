@@ -94,6 +94,36 @@
       ],
       "releases": [
         {
+          "version": "0.2.0",
+          "commit": "11670fbd480c99b6755499a91354b541f97022d7",
+          "contentHash": "f4a44008dbd2d7555a8556e66c6d1eb89c51d06eeecdeaada10bad18e276f94c",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Reef",
+          "contributes": [
+            {
+              "kind": "iconThemes",
+              "name": "Orkit Reef"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/marks/images/icon.png",
+              "alt": "Orkit Reef",
+              "sha256": "8fcc62f43ef5d60698d99b96bde8df861b50235c31d3bfaf9655f3ef0429cdb9",
+              "width": 512,
+              "height": 512
+            },
+            "cover": {
+              "path": "plugins/marks/images/cover.png",
+              "alt": "Orkit Reef file and folder icons on ink and salt surfaces.",
+              "sha256": "9a13e4d32f4910adbd2504f3bd3e6bc9871e748ff71e1b60780880a45b31de76",
+              "width": 1600,
+              "height": 1000
+            }
+          }
+        },
+        {
           "version": "0.1.0",
           "commit": "041f8fad94b940c9a0cb00819b1afce07a3a1f71",
           "contentHash": "652aea7d60731239c5a35dbf2824def717de4618c3ab58f2d0a7b9c456749eba",
@@ -105,19 +135,63 @@
               "kind": "iconThemes",
               "name": "Orkit Marks"
             }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qpwoei0123.orkit-pod",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/qpwoei0123/orkit.git",
+        "ref": "main",
+        "path": "plugins/pod"
+      },
+      "description": "See which agents need you, track active tasks and resume recent sessions in the current workspace.",
+      "categories": [
+        "agents",
+        "productivity"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "commit": "11670fbd480c99b6755499a91354b541f97022d7",
+          "contentHash": "36f5ae8390bce54fef757155c431de99ea12524ab26653ca3ed3fb6595629add",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "events",
+              "name": "workspace.changed"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read",
+            "history:read",
+            "agent:launch"
           ],
           "images": {
             "icon": {
-              "path": "plugins/marks/images/icon.png",
-              "alt": "Orkit Marks",
-              "sha256": "8fcc62f43ef5d60698d99b96bde8df861b50235c31d3bfaf9655f3ef0429cdb9",
+              "path": "plugins/pod/images/icon.png",
+              "alt": "Orkit Pod",
+              "sha256": "85d6a32f097eafc1c7fb0d7aa244318d117d709a495169ff60778b3de18db4d4",
               "width": 512,
               "height": 512
             },
             "cover": {
-              "path": "plugins/marks/images/cover.png",
-              "alt": "Orkit Marks file and folder icons on ink and salt surfaces.",
-              "sha256": "6af726548555bdd48f070736b0cef6bbc687c2ed01294861dc69767cc775f5f9",
+              "path": "plugins/pod/images/cover.png",
+              "alt": "Orkit Pod agent activity in Deep and Salt.",
+              "sha256": "b61fc910f3e3b11ebbaf9e58c361a5290bc99f71e6c01848dd95074511d7b714",
               "width": 1600,
               "height": 1000
             }

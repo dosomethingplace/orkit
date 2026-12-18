@@ -6,10 +6,10 @@
 
 <h3 align="center">작은 차이를 알아보는 사람들을 위해.</h3>
 
-| [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
-| --- | --- |
-| ![Deep과 Salt의 코드 색상과 터미널 팔레트](plugins/tide/images/cover.png) | ![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](plugins/marks/images/cover.png) |
-| 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 파일과 폴더를 구분하는 SVG 아이콘 41개 |
+| [Orkit Tide](plugins/tide/) | [Orkit Reef](plugins/marks/) | [Orkit Pod](plugins/pod/) |
+| --- | --- | --- |
+| ![Deep과 Salt의 코드 색상과 터미널 팔레트](plugins/tide/images/cover.png) | ![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](plugins/marks/images/cover.png) | ![상태별 에이전트 목록](plugins/pod/images/cover.png) |
+| 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 파일과 폴더를 구분하는 SVG 아이콘 41개 | 에이전트 상태 확인, 새 작업 시작, 세션 이어가기 |
 
 ## 에이전트로 설치하기
 

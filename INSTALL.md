@@ -6,7 +6,7 @@ Orkit is a catalog of independent Orca plugins. Pick the plugins you want. Addin
 
 ## Manual installation
 
-Use the Orca CLI on the machine where you run Orca. Tide and Marks require Orca 1.4.246 or later. If you already added Orkit, skip the first step.
+Use the Orca CLI on the machine where you run Orca. Tide and Reef require Orca 1.4.246 or later. If you already added Orkit, skip the first step.
 
 ### 1. Add the catalog
 
@@ -24,18 +24,24 @@ On first use, Orca returns `approval_required`. Review the source, `https://gith
 orca plugin install qpwoei0123.orkit-tide --catalog https://github.com/qpwoei0123/orkit.git
 ```
 
-**Marks** adds file and folder icons.
+**Reef** adds file and folder icons. It keeps the original Marks ID for updates.
 
 ```sh
 orca plugin install qpwoei0123.orkit-marks --catalog https://github.com/qpwoei0123/orkit.git
 ```
 
-Run `orca plugin list --json` to check the installed versions. Both plugins contain only data. An `idle` status is normal for a data-only plugin.
+**Pod** shows agent activity and lets you start or resume agents from the sidebar. It requires Orca 1.4.313 or later. Review its [worker and permissions](plugins/pod/) before approving access to workspace data, agent status, session history and agent launch.
+
+```sh
+orca plugin install qpwoei0123.orkit-pod --catalog https://github.com/qpwoei0123/orkit.git
+```
+
+Run `orca plugin list --json` to check the installed versions. Tide and Reef contain only data. An `idle` status is normal for a data-only plugin.
 
 ## Choose a theme
 
 - **Tide** — In **Settings → Appearance**, choose **Orkit Tide · Deep** for dark mode or **Orkit Tide · Salt** for light mode. In **Terminal themes**, select the matching palette.
-- **Marks** — In **Settings → Appearance → Icon theme**, choose **Orkit Marks**.
+- **Reef** — In **Settings → Appearance → Icon theme**, choose **Orkit Reef**.
 
 To compare the themes offline, open [preview.html](preview.html) from a local copy of this repository. It leaves Orca settings unchanged.
 

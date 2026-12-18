@@ -89,7 +89,7 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
 }
 
 const icons = data('marks/' + marks.contributes.iconThemes[0].path)
-test('Marks distinguishes manifests, source, tests and open folders', () => {
+test('Reef distinguishes manifests, source, tests and open folders', () => {
   for (const file of ['orca-plugin.json', 'orca-catalog.json']) {
     assert.equal(icons.fileNames[file], 'icons/orkit.svg')
   }
@@ -102,7 +102,7 @@ test('Marks distinguishes manifests, source, tests and open folders', () => {
   }
 })
 
-test('Every Marks mapping references a shipped 16-unit vector, with no unused drawings', () => {
+test('Every Reef mapping references a shipped 16-unit vector, with no unused drawings', () => {
   const paths = new Set(['icons', 'fileNames', 'fileExtensions', 'folderNames', 'folderNamesExpanded']
     .flatMap(key => Object.values(icons[key])))
   const files = readdirSync(new URL('../plugins/marks/icons/', import.meta.url))

@@ -24,6 +24,24 @@ function preview(folder, theme) {
   }
 }
 
+// Orca generates ignored development types inside .orca, but inspect hashes them.
+// Exclude only this ignored directory and still check all other working files.
+function workingHash(folder) {
+  const local = folder + '/.orca'
+  if (!existsSync(local)) return plugin('inspect', folder).contentHash
+  if (run('git', 'ls-files', '--', local) || !run('git', 'check-ignore', local)) {
+    throw Error('Expected ignored Orca development files in ' + local)
+  }
+  const temp = mkdtempSync('.orkit-inspect-')
+  try {
+    const copy = temp + '/plugin'
+    cpSync(folder, copy, { recursive: true, filter: path => path !== local })
+    return plugin('inspect', copy).contentHash
+  } finally {
+    rmSync(temp, { recursive: true, force: true })
+  }
+}
+
 const write = process.argv[2] === '--write'
 if (!write && process.argv[2] !== '--check') throw Error('Use --check or --write')
 const previous = json(filename)
@@ -32,7 +50,7 @@ for (const item of catalog.plugins) {
   if (!/^plugins\/[a-z0-9-]+$/.test(folder)) throw Error('Unexpected plugin path: ' + folder)
   const {entry, sourcePath, note} = plugin('release-entry', folder)
   if (note || !entry || sourcePath !== folder) throw Error(note || 'Check ' + folder)
-  if (plugin('inspect', folder).contentHash !== entry.contentHash) {
+  if (workingHash(folder) !== entry.contentHash) {
     throw Error('Commit all plugin files before updating ' + folder)
   }
   const manifest = json(folder + '/orca-plugin.json')

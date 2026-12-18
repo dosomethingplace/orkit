@@ -6,10 +6,10 @@
 
 <h3 align="center">献给留意细微之处的你。</h3>
 
-| [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
-| --- | --- |
-| ![Deep 和 Salt 的语法高亮与终端配色](plugins/tide/images/cover.png) | ![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png) |
-| 深色主题 Deep 和浅色主题 Salt，均配有对应的终端配色。 | 41 个文件和文件夹 SVG 图标。 |
+| [Orkit Tide](plugins/tide/) | [Orkit Reef](plugins/marks/) | [Orkit Pod](plugins/pod/) |
+| --- | --- | --- |
+| ![Deep 和 Salt 的语法高亮与终端配色](plugins/tide/images/cover.png) | ![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png) | ![按状态分组的智能体](plugins/pod/images/cover.png) |
+| 深色主题 Deep 和浅色主题 Salt，均配有对应的终端配色。 | 41 个文件和文件夹 SVG 图标。 | 查看智能体状态、启动任务和恢复会话。 |
 
 ## 让编程助手安装
 
