@@ -51,7 +51,7 @@ async function run() {
                 agents: window.board.agents.map((a) => ({
                   ...a,
                   terminalId: a.key,
-                  agent: 'codex',
+                  agent: a.agent.toLowerCase(),
                   stateStartedAt: a.since
                 }))
               }
@@ -72,6 +72,12 @@ async function run() {
     }
     await page.waitForTimeout(380)
     await shot('night')
+    const liveFrame = await page.evaluate(() => document.querySelector('canvas').toDataURL())
+    await page.waitForTimeout(180)
+    assert.ok(
+      await page.evaluate((old) => document.querySelector('canvas').toDataURL() !== old, liveFrame),
+      'swimming scene should animate'
+    )
     const roster = await page.locator('.meta b').allTextContents()
     assert.equal(new Set(roster).size, 3)
     await page.evaluate(async () => {
@@ -100,6 +106,17 @@ async function run() {
       window.theme()
     })
     await shot('day')
+    await page.evaluate(async () => {
+      const original = window.board.agents
+      window.board.agents = ['codex', 'claude', 'gemini', 'other'].map((agent, i) => ({
+        ...original[1],
+        agent,
+        key: 'pet' + i
+      }))
+      await window.refresh()
+      window.board.agents = original
+      await window.refresh()
+    })
     assert.equal(await page.locator('form,textarea,select,#actions,#history,#new').count(), 0)
     assert.equal(await page.locator('main button:not(.row)').count(), 0)
     await click('#refresh')
@@ -135,34 +152,34 @@ async function run() {
     })
     assert.deepEqual(await page.evaluate(() => window.calls), [])
     assert.match(await page.textContent('#list'), /Open a workspace/)
-    // Render a contact sheet of the real sprites with reproducible example seeds.
+    // Render a contact sheet of the real companions with reproducible example seeds.
     if (process.env.POD_SHOTS) {
       const sheet = await browser.newPage({ viewport: { width: 880, height: 680 } })
       const draw = buildSync({
         stdin: {
           contents: `
-        import {makeSprite} from './src/sprite'
+        import {whale} from './src/whale'
         import {traits} from './src/traits'
         const canvas=document.createElement('canvas')
         canvas.width=880;canvas.height=680
         document.body.style.margin='0'
         document.body.append(canvas)
         const c=canvas.getContext('2d')
-        const g=c.createLinearGradient(0,0,0,680)
-        g.addColorStop(0,'#23648c');g.addColorStop(1,'#10193b')
-        c.fillStyle=g;c.fillRect(0,0,880,680)
-        c.imageSmoothingEnabled=false
+        c.fillStyle='#b1e8dc';c.fillRect(0,0,880,680)
         c.textAlign='center'
         const seeds=[1,11,5,92,37,4,8,13,14,10,58,121,35,15,618,459]
         seeds.forEach((seed,i)=>{
           const x=i%4*220,y=Math.floor(i/4)*170
           const p=traits({agent:'Codex',seed})
-          const u=p.body==='Baby'?3:4
-          c.drawImage(makeSprite(p,i%6,false),x+110-u*26,y+72-u*23,52*u,40*u)
-          c.fillStyle='#f4fff8';c.font='bold 16px monospace'
+          c.save()
+          c.translate(x+116,y+69)
+          c.scale(1.19,1.19)
+          whale(c,p,0,i*.71,false,true)
+          c.restore()
+          c.fillStyle='#10161c';c.font='bold 16px system-ui'
           c.fillText(p.name,x+110,y+133)
-          c.fillStyle='#bddefd';c.font='12px monospace'
-          c.fillText(p.mood+' · '+p.accessory,x+110,y+152)
+          c.fillStyle='#29495e';c.font='12px system-ui'
+          c.fillText(p.mood+' · '+(p.accessory==='None'?p.pattern:p.accessory),x+110,y+152)
         })
       `,
           resolveDir: require('node:path').resolve(root)

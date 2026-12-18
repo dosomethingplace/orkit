@@ -14,28 +14,16 @@ const names =
     ' '
   )
 
-// Base, highlight, shadow and belly.
-export const palettes = {
-  Midnight: ['#26345b', '#506592', '#141b38', '#f7fff7'],
-  Denim: ['#365597', '#789ae8', '#233260', '#fcf3ce'],
-  Lagoon: ['#15b298', '#75efd0', '#176075', '#edffe5'],
-  Lilac: ['#9363ca', '#dcafff', '#513580', '#ffe8ff'],
-  Melon: ['#f46e64', '#ffbb85', '#ae395a', '#fff2c4'],
-  Biscuit: ['#e4a960', '#ffe398', '#935235', '#fff8df'],
-  Glacier: ['#55adfa', '#aef7ff', '#3560bd', '#f0ffff'],
-  Berry: ['#d95299', '#ff9aba', '#872c74', '#fff0c9'],
-  Plum: ['#843462', '#de6b9e', '#4e244e', '#ffeadf'],
-  Marine: ['#177297', '#70dedc', '#154372', '#f8fff1'],
-  Matcha: ['#71ac59', '#ccee75', '#266463', '#fffee1'],
-  Peach: ['#ff906e', '#ffe3a7', '#ba5264', '#fff4cf'],
-  Iris: ['#6766cf', '#b7b9ff', '#453489', '#fff0f5'],
-  Cherry: ['#d63956', '#ff958e', '#80284d', '#ffe6d7'],
-  Honeydew: ['#5ad8b4', '#b2ffce', '#28859b', '#fffce9'],
-  Orchid: ['#b752bf', '#ffa8ec', '#6e388b', '#ffedfa'],
-  Aurora: ['#3585be', '#80ffe7', '#453087', '#abffde'],
-  Ghost: ['#b0f9ff', '#ffffff', '#51a8c7', '#f2edff'],
-  Stardust: ['#49308b', '#b88fff', '#271854', '#ffd3fa'],
-  Gold: ['#ffb224', '#ffff89', '#b2502e', '#fffae2']
+// Use Orkit accents on small details only.
+const accents = {
+  Signal: '#ff6939',
+  Seafoam: '#75ded0',
+  Sky: '#82b8ff',
+  Mist: '#d1e0e4',
+  Pearl: '#ff6939',
+  Inverse: '#75ded0',
+  Gold: '#efb953',
+  Eclipse: '#dbae5f'
 }
 export function rarity(roll: number) {
   return roll < 650
@@ -61,49 +49,32 @@ export function traits(activity: Activity) {
       : /gemini/i.test(activity.agent)
         ? 'Porpoise'
         : 'Whale'
-  const colors = [
-    'Midnight',
-    'Denim',
-    'Lagoon',
-    'Lilac',
-    'Melon',
-    'Biscuit',
-    'Glacier',
-    'Berry'
-  ] as const
   const palette =
     tier === 'Legendary'
-      ? pick('special', ['Gold', 'Stardust'])
+      ? pick('special', ['Gold', 'Eclipse'])
       : tier === 'Epic'
-        ? pick('special', ['Aurora', 'Ghost'])
-        : roll('tint') < 0.5
-          ? pick('color', colors)
-          : pick('color', ['Plum', 'Marine', 'Matcha', 'Peach', 'Iris', 'Cherry', 'Honeydew', 'Orchid'])
+        ? pick('special', ['Pearl', 'Inverse'])
+        : pick('color', ['Mist', 'Signal', 'Seafoam', 'Sky'])
   const accessory =
     tier === 'Common'
-      ? pick('hat', ['Sprout', 'Bow', 'Bandage', 'Glasses', 'Straw hat', 'None', 'None'])
+      ? ('None' as const)
       : tier === 'Uncommon'
-        ? pick('hat', ['Coffee', 'Nightcap', 'Box', 'Bug'])
-        : pick('hat', ['Crown', 'Duck', 'Flame', 'Headphones'])
+        ? pick('hat', ['Cup', 'Cap', 'Sprout'])
+        : pick('hat', ['Crown', 'Duck', 'Headphones'])
   return {
     seed,
     species,
     tier,
     palette,
-    colors: palettes[palette],
+    accent: accents[palette],
     name: pick('name', names),
     body: pick('body', ['Chubby', 'Sleek', 'Baby', 'Jumbo', 'Round']),
-    pattern: pick('pattern', ['Spots', 'Stars', 'Heart', 'Stripes', 'Marble', 'Freckles']),
+    pattern: pick('pattern', ['Sweep', 'Cove', 'Drop', 'Crest', 'Split', 'Arc']),
     eyes: pick('eyes', ['Sleepy', 'Bright', 'Cool', 'Wink']),
     fin: pick('fin', ['Tall', 'Curved', 'Tiny', 'Round']),
     mood: pick('mood', ['Lazy', 'Curious', 'Hyper', 'Shy', 'Social', 'Sleepy']),
     accessory,
-    trail:
-      tier === 'Legendary'
-        ? ('Rainbow' as const)
-        : tier === 'Epic'
-          ? ('Stars' as const)
-          : pick('trail', ['Hearts', 'Bubbles', 'Bubbles', 'Stars']),
+    trail: pick('trail', ['Pair', 'Stream', 'Ripple']),
     phase: roll('phase') * Math.PI * 2,
     tag: hash(seed + '/tag')
       .toString(36)

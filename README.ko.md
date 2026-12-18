@@ -9,7 +9,7 @@
 | [Orkit Tide](plugins/tide/README.ko.md) | [Orkit Reef](plugins/marks/README.ko.md) | [Orkit Pod](plugins/pod/README.ko.md) |
 | --- | --- | --- |
 | [![Deep과 Salt의 코드 색상과 터미널 팔레트](plugins/tide/images/cover.png)](plugins/tide/README.ko.md) | [![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](plugins/marks/images/cover.png)](plugins/marks/README.ko.md) | [![상태별 에이전트 목록](plugins/pod/images/cover.png)](plugins/pod/README.ko.md) |
-| 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 파일과 폴더를 구분하는 SVG 아이콘 41개 | 픽셀 수족관에서 에이전트 상태 확인 |
+| 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 파일과 폴더를 구분하는 SVG 아이콘 41개 | 고래의 움직임으로 보는 에이전트 상태 |
 
 ## 에이전트로 설치하기
 

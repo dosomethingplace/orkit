@@ -8,7 +8,7 @@
 
 ![Agentes agrupados por status](images/cover.png)
 
-Cada agente tem um companheiro em pixel art. Selecione um para ver o nome, a personalidade e os acessórios. Com o mesmo ID de sessão, o companheiro volta até em outro terminal. Se não houver ID de sessão, o Pod usa o ID do terminal ou, em último caso, a posição na lista.
+Cada agente tem um companheiro com manchas e um jeito de nadar próprios. Selecione um para ver o nome, a personalidade e os acessórios. Com o mesmo ID de sessão, o companheiro volta até em outro terminal. Se não houver ID de sessão, o Pod usa o ID do terminal ou, em último caso, a posição na lista.
 
 Cada golfinho representa um agente. Selecione um golfinho ou uma tarefa para ver os detalhes. Na superfície, **?** indica que o agente aguarda uma resposta e **!** indica um bloqueio ou uma falha informada pelo Orca. Ao concluir uma tarefa, o golfinho salta. Você pode pausar a animação sem interromper os agentes.
 

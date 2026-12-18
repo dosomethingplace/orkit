@@ -8,7 +8,7 @@
 
 ![Agent activity by status](images/cover.png)
 
-Each agent has a pixel companion. Select one to see its name, personality and accessories. The same session ID brings back the same companion, even in another terminal. Without a session ID, Pod uses the terminal ID or, as a last resort, the position in the list.
+Each agent has a companion with its own markings and way of swimming. Select one to see its name, personality and accessories. The same session ID brings back the same companion, even in another terminal. Without a session ID, Pod uses the terminal ID or, as a last resort, the position in the list.
 
 Each dolphin represents an agent. Select a dolphin or a task to see its details. A **?** at the surface means an agent is waiting, and **!** means it is blocked or Orca reported a failure. A leap marks a newly completed task. Use the pause button to stop motion without stopping agents.
 

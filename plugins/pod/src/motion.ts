@@ -22,6 +22,7 @@ export type Swim = {
   agent: Activity
   pet: Pet
   phase: number
+  heading: number
   born: number
   jump: number
   left: number
@@ -42,6 +43,7 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
         agent,
         pet,
         phase: pet.phase,
+        heading: NaN,
         born: initial ? -10 : time,
         jump: -10,
         left: -1,

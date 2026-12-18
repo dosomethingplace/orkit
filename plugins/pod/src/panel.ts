@@ -7,8 +7,8 @@ import { ocean } from './ocean'
 document.body.innerHTML = `
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#0c1625;--ink:#ecf5ff;--dim:#a2b6ca;--line:#24354a;--accent:#95dced;--soft:#14273a;--warn:#ffcf87;--good:#6edac5}
-:root.light{color-scheme:light;--bg:#fffcf6;--ink:#142b3e;--dim:#50687b;--line:#dbe2e5;--accent:#98d9ec;--soft:#e2f1f6;--warn:#99410f;--good:#087069}
+:root{color-scheme:dark;--bg:#10161c;--ink:#ecf5ff;--dim:#a2b6ca;--line:#24354a;--accent:#95dced;--soft:#14273a;--warn:#ff8157;--good:#75ded0}
+:root.light{color-scheme:light;--bg:#fcfaf5;--ink:#142b3e;--dim:#50687b;--line:#dbe2e5;--accent:#98d9ec;--soft:#e2f1f6;--warn:#99410f;--good:#087069}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,sans-serif}
 button{font:inherit;color:inherit}
 button{border:1px solid var(--line);border-radius:4px;background:transparent;padding:7px 12px}
@@ -22,11 +22,11 @@ header{padding:10px 14px;gap:7px}
 svg{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header button{padding:5px;border:0;color:var(--dim)}
 #sea{position:relative;isolation:isolate;height:max(320px,calc(100vh - 260px),57vh);overflow:hidden}
-canvas{display:block;image-rendering:pixelated;height:100%;width:100%}
-#detail{position:absolute;bottom:12px;left:12px;right:12px;border-radius:4px;padding:12px 14px;color:white;background:#051830e8;border:1px solid #c9ffff38;pointer-events:none;overflow-wrap:anywhere}
-#identity{color:#ffdc93;font: bold 13px/1.6 monospace}
-#traits{font:12px/1.6 monospace;color:#c7f8ed;margin-top:4px}
-#detail small{color:#a9e9ff;display:block;margin-bottom:4px}
+canvas{display:block;height:100%;width:100%}
+#detail{position:absolute;bottom:12px;left:12px;right:12px;border-radius:12px;padding:12px 14px;color:white;background:#10161cf5;border:1px solid #c9ffff38;pointer-events:none;overflow-wrap:anywhere}
+#identity{color:#fbf8ef;font: 600 14px/1.5 system-ui}
+#traits{font:12px/1.5 system-ui;color:#75ded0;margin-top:4px}
+#detail small{color:#a1b0bb;display:block;margin-bottom:4px}
 main{padding:0 14px 18px}
 #message{color:var(--dim);font-size:12px}
 #message:not(:empty){padding:6px 0}
@@ -38,12 +38,12 @@ h2[data-state=done]{color:var(--good)}
 .row[aria-pressed=true]{background:var(--soft);border-radius:4px}
 .row[aria-pressed=true] .title{white-space:normal;overflow-wrap:anywhere}
 .meta{color:var(--dim);font-size:11px;margin-top:4px;gap:6px}
-.dot{width:9px;height:9px;border-radius:1px;box-shadow:0 0 0 1px #7895b375}
+.dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #7895b375}
 time{margin-left:auto;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 </style>
 <header>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15Q8 14 10 8Q11 5 15 4Q13 11 19 12L22 15M2 18Q5 16 9 18T16 18T22 18"/></svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M1 15C4 15 6 13 9 12C12 11 11 5 16 3C15 8 16 10 19 11C21 12 22 13 23 14C17 13 16 17 8 16L1 15Z M1 18C10 22 15 14 23 17V19C16 17 10 24 1 20Z"/></svg>
   <div id="name">Pod</div>
   <button id="motion"></button>
   <button id="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 20 15M20 4V10H14"/></svg></button>
@@ -168,7 +168,7 @@ function render() {
       child(row, 'div', a.title, 'title')
       const meta = child(row, 'div', '', 'meta')
       const pet = traits(a)
-      child(meta, 'span', '', 'dot').style.background = pet.colors[1]
+      child(meta, 'span', '', 'dot').style.background = pet.accent
       child(meta, 'b', names.get(a.key) || pet.name)
       child(meta, 'span', a.agent + (attention(a) ? ' · ' + labels[a.state] : ''))
       if (a.since > 0) {

@@ -30,7 +30,7 @@ orca plugin install qpwoei0123.orkit-tide --catalog https://github.com/qpwoei012
 orca plugin install qpwoei0123.orkit-marks --catalog https://github.com/qpwoei0123/orkit.git
 ```
 
-**Pod** shows current agent activity in a read-only pixel aquarium. It requires Orca 1.4.313 or later. The [sandboxed panel](plugins/pod/) requests only workspace and agent status read access.
+**Pod** shows current agent activity in a read-only ocean view. It requires Orca 1.4.313 or later. The [sandboxed panel](plugins/pod/) requests only workspace and agent status read access.
 
 ```sh
 orca plugin install qpwoei0123.orkit-pod --catalog https://github.com/qpwoei0123/orkit.git

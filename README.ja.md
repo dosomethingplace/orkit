@@ -9,7 +9,7 @@
 | [Orkit Tide](plugins/tide/README.ja.md) | [Orkit Reef](plugins/marks/README.ja.md) | [Orkit Pod](plugins/pod/README.ja.md) |
 | --- | --- | --- |
 | [![Deep と Salt のシンタックスハイライトとターミナルの配色](plugins/tide/images/cover.png)](plugins/tide/README.ja.md) | [![暗い背景と明るい背景に表示したファイルとフォルダーのアイコン](plugins/marks/images/cover.png)](plugins/marks/README.ja.md) | [![状態別のエージェント一覧](plugins/pod/images/cover.png)](plugins/pod/README.ja.md) |
-| ダークテーマ Deep とライトテーマ Salt。それぞれに合うターミナルの配色も付属します。 | ファイルとフォルダー用の SVG アイコン 41 種類。 | ピクセルアートの水族館でエージェントの状態を確認。 |
+| ダークテーマ Deep とライトテーマ Salt。それぞれに合うターミナルの配色も付属します。 | ファイルとフォルダー用の SVG アイコン 41 種類。 | クジラの泳ぎでエージェントの状態を確認。 |
 
 ## エージェントにインストールを依頼する
 
