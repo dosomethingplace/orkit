@@ -8,6 +8,8 @@
 
 ![Agentes agrupados por estado](images/cover.png)
 
+Cada agente tiene un compañero de píxeles. Selecciónalo para ver su nombre, personalidad y accesorios. Con el mismo ID de sesión, tu compañero vuelve incluso en otra terminal. Si falta el ID de sesión, Pod usa el de la terminal o, en último caso, la posición en la lista.
+
 Cada delfín representa a un agente. Selecciona un delfín o una tarea para ver los detalles. En la superficie, **?** indica que el agente espera una respuesta y **!** indica un bloqueo o un fallo comunicado por Orca. Al completar una tarea, el delfín salta. Puedes pausar la animación sin detener a los agentes.
 
 Abre **Orkit Pod** en la barra lateral de Orca. El espacio de trabajo activo aparece arriba. Primero verás los agentes en espera o bloqueados, luego los que están trabajando y, por último, los que han terminado. El tiempo indica cuánto lleva cada agente en su estado actual o cuándo terminó. Si no hay título, Pod muestra el proveedor y la posición en la lista.

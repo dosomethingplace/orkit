@@ -1,3 +1,4 @@
+import { hash } from './traits'
 import type { OrcaWorkerApi } from 'orca/worker'
 import type { Agent, Session } from './protocol'
 
@@ -46,25 +47,30 @@ export default function activate(orca: OrcaWorkerApi): void {
     return {
       id,
       name: ws.displayName,
-      agents: agents.map((a, index) => ({
-        key: a.terminalId
-          ? 'terminal:' + a.terminalId
-          : a.sessionId
-            ? 'session:' + a.sessionId
-            : 'slot:' + index,
-        title: (
-          a.task?.title ||
-          a.title ||
-          ws.terminals.find((t) => t.id === a.terminalId)?.title ||
-          displayName(a.agent) + ' · ' + (index + 1)
-        ).slice(0, 160),
-        agent: displayName(a.agent) + (counts.get(displayName(a.agent))! > 1 ? ' · ' + (index + 1) : ''),
-        state:
-          a.state === 'done' && failures.get(JSON.stringify([id, a.terminalId])) === a.stateStartedAt
-            ? ('failed' as const)
-            : a.state,
-        since: a.stateStartedAt
-      }))
+      agents: agents.map((a, index) => {
+        const seed = a.sessionId ? hash(JSON.stringify([a.agent, a.sessionId])) : undefined
+        return {
+          ...(seed !== undefined ? { seed } : {}),
+          key: a.terminalId
+            ? 'terminal:' + a.terminalId
+            : a.sessionId
+              ? 'session:' + seed
+              : 'slot:' + index,
+          title: (
+            a.task?.title ||
+            a.title ||
+            ws.terminals.find((t) => t.id === a.terminalId)?.title ||
+            displayName(a.agent) + ' · ' + (index + 1)
+          ).slice(0, 160),
+          agent:
+            displayName(a.agent) + (counts.get(displayName(a.agent))! > 1 ? ' · ' + (index + 1) : ''),
+          state:
+            a.state === 'done' && failures.get(JSON.stringify([id, a.terminalId])) === a.stateStartedAt
+              ? ('failed' as const)
+              : a.state,
+          since: a.stateStartedAt
+        }
+      })
     }
   })
 

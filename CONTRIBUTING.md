@@ -64,6 +64,6 @@ Each plugin has the same six README filenames. Link both the name and the cover 
 
 ### Pod panel checks
 
-[See the tall panel with sample agents](assets/pod-preview.png).
+[Tall panel with sample agents](assets/pod-preview.png) · [Sixteen Codex companions](assets/pod-school.png)
 
 Run `node scripts/check-pod.cjs` from the repository root with Playwright, Chromium and esbuild available. Set `CHROME_BIN` to use an existing Chromium executable. The script renders the real HTML panel with sample activity and checks selection, motion, workspace changes, launch and resume controls without starting an agent. Set `POD_SHOTS` to an existing directory to save sample screenshots. The Orca test suite covers worker behavior and animation state transitions separately.

@@ -1,6 +1,7 @@
 export type Agent = 'codex' | 'claude' | 'gemini'
 export type Activity = {
   key: string
+  seed?: number
   title: string
   agent: string
   state: 'waiting' | 'blocked' | 'working' | 'done' | 'failed'

@@ -1,290 +1,221 @@
-import { color } from './motion'
-
+import { stamp } from './sprite'
 type Ctx = CanvasRenderingContext2D
-const tau = Math.PI * 2
-const { sin, cos } = Math
-function shape(c: Ctx, fill: string, d: string) {
-  c.fillStyle = fill
-  c.fill(new Path2D(d))
+const { sin, cos, floor, round, min, max } = Math
+const colors = {
+  w: '#fff2bc',
+  f: '#ffe389',
+  y: '#ffbd43',
+  o: '#e67047',
+  r: '#be4354',
+  k: '#101635',
+  b: '#28426a',
+  d: '#633457',
+  m: '#965652',
+  s: '#ff9581',
+  t: '#3addc9',
+  a: '#157790',
+  p: '#b590ff'
 }
-export function oval(c: Ctx, fill: string, x: number, y: number, rx: number, ry = rx, angle = 0) {
-  c.fillStyle = fill
-  c.beginPath()
-  c.ellipse(x, y, rx, ry, angle, 0, tau)
-  c.fill()
+function box(c: Ctx, color: string, x: number, y: number, w = 1, h = 1) {
+  c.fillStyle = color
+  c.fillRect(round(x), round(y), round(w), round(h))
 }
-
-function gradient(c: Ctx, y: number, end: number, colors: string[]) {
-  const g = c.createLinearGradient(0, y, 0, end)
-  colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v))
-  return g
+function dot(c: Ctx, color: string, x: number, y: number, r: number) {
+  for (let dy = -r; dy <= r; dy++) {
+    const dx = floor(Math.sqrt(r * r - dy * dy))
+    box(c, color, x - dx, y + dy, dx * 2 + 1)
+  }
 }
-
-// Paint the stationary layers once per size and theme. All positions are in CSS pixels.
+function bands(c: Ctx, w: number, top: number, end: number, stops: string[]) {
+  const g = c.createLinearGradient(0, top, 0, end)
+  stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s))
+  c.fillStyle = g
+  c.fillRect(0, top, w, end - top)
+}
+// Paint at the scene's native pixel resolution. The background is cached until resize.
 export function scenery(c: Ctx, w: number, h: number, sea: number, light: boolean) {
-  let seed = 5781
+  let seed = 791
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const sun = w * 0.72
-  const r = Math.min(w * 0.077, sea * 0.208)
-  const sy = sea * 0.62
-  c.fillStyle = gradient(
+  const xSun = round(w * 0.73),
+    ySun = round(sea * 0.53),
+    r = round(min(w * 0.088, sea * 0.24))
+  bands(
     c,
+    w,
     0,
     sea,
-    light ? ['#8cd6fa', '#fce8c4', '#ffba89'] : ['#0b1635', '#213663', '#6269a1', '#f49f95']
+    light
+      ? ['#59c1ff', '#8ce7ff', '#ffefc1', '#ffbd8e']
+      : ['#111535', '#312b6c', '#905896', '#ec8296', '#ffbd78']
   )
-  c.fillRect(0, 0, w, sea + 2)
-  if (!light) for (let i = 0; i < 75; i++) oval(c, '#f3ffffa0', w * rand(), sea * rand(), rand() * 0.86)
-  for (let i = 4; i > 0; i--) oval(c, '#ffebb515', sun, sy, r * (1 + i * 0.48))
-  oval(c, light ? '#fffbd9' : '#fff8dc', sun, sy, r)
-  for (let i = 0; i < 12; i++) {
+  if (!light) for (let i = 0; i < w * 0.4; i++) box(c, '#fff8dfaa', rand() * w, rand() * sea * 0.73)
+  for (let i = 4; i > 0; i--) dot(c, '#ffe59111', xSun, ySun, r + i * 3)
+  dot(c, '#fff4c4', xSun, ySun, r)
+  if (!light) {
+    for (let i = 0; i < 5; i++)
+      dot(c, '#ffe1a6', xSun + r * 0.9 * (rand() - 0.5), ySun + r * 0.95 * (rand() - 0.5), i % 3)
+  }
+  for (let i = 0; i < 8; i++) {
     const x = rand() * w,
-      y = sea * (0.5 + rand() * 0.43)
-    oval(c, '#ffebd52e', x, y, rand() * w * 0.14, rand() * 1.7)
+      y = sea * (0.18 + 0.65 * rand())
+    if (Math.abs(x - xSun) < r * 1.45) continue
+    for (let j = 0; j < 6; j++)
+      box(
+        c,
+        light ? '#fff6e9a8' : '#ffa8b345',
+        x + j * 3,
+        y - 2 * min(j, 5 - j),
+        rand() * 11 + 4,
+        max(1, min(j, 5 - j) * 2)
+      )
+    box(c, light ? '#fff6e9' : '#ffb29470', x - 4, y, 33)
   }
-  // Layered coastal headlands on the horizon.
-  c.save()
-  c.scale(w / 360, sea / 120)
-  shape(
-    c,
-    light ? '#809ab1' : '#414879',
-    'M0 82L27 80 56 92 84 88 127 104 161 107 193 121H0Z M360 83L327 92 309 105 274 117 263 121H360Z'
-  )
-  shape(
-    c,
-    light ? '#386b80' : '#1d3157',
-    'M0 76L19 83 39 100 79 106 102 119H0Z M360 99L333 104 325 113 299 120H360Z'
-  )
-  for (const [x, y, k] of [
-    [122, 69, 1],
-    [141, 61, 0.7],
-    [152, 74, 0.5]
-  ]) {
-    c.save()
-    c.translate(x, y)
-    c.scale(k, k)
-    shape(c, '#1d3157', 'M-9 -3Q-3 -3 0 0Q4 -4 9 -3Q3 -2 0 3Q-4 -2 -9 -3')
-    c.restore()
+  for (let i = 0; i < w; i++) {
+    const far = round(
+      (0.5 + 0.5 * sin(i * 0.136) + 0.2 * sin(i * 0.55)) * sea * 0.12 +
+        Math.abs(i / w - 0.6) * sea * 0.22
+    )
+    box(c, light ? '#8dacbf' : '#634578', i, sea - far, 1, far)
+    const close = round(
+      sea * max(0, 0.32 - Math.abs(i / w - 0.146), i / w - 0.82) * (0.67 + 0.12 * sin(i * 0.36))
+    )
+    box(c, light ? '#4b7596' : '#292554', i, sea - close, 1, close)
   }
-  c.restore()
-  c.fillStyle = gradient(
+  const lighthouse =
+    '.....k...../....rrr..../...rrrrr.../..kkkkkkk../...kwfwk.../...kfyfk.../..kkkkkkk../...bwwwb.../...bwwwb.../...drrrd.../...drrrd.../..bwwwwwb../..bwwwwwb../..drrrrrd../..drrrrrd../..bwwwwwb../..bwwkwwb../..bwkkkwb../.kkkkkkkkk.'
+  const tower = round(w * 0.16)
+  stamp(c, tower - 5, sea - 20, lighthouse, colors)
+  for (let i = -14; i < 15; i++)
+    box(c, '#182443', tower + i, sea - 1, 1, -max(1, round((14 - Math.abs(i)) * 0.34)))
+  stamp(c, round(w * 0.41), round(sea * 0.47), 'kk...kk/..k.k../...k...', colors)
+  stamp(c, round(w * 0.48), round(sea * 0.36), 'kk.kk/..k..', colors)
+  bands(
     c,
+    w,
     sea,
     h,
     light
-      ? ['#39c9ce', '#159bb4', '#126990', '#15375d']
-      : ['#228fa8', '#14547c', '#10365e', '#0c2248', '#071831']
+      ? ['#3adddc', '#1cb4cb', '#1679ad', '#205382', '#1c264f']
+      : ['#2599b4', '#1e6fa1', '#164780', '#152b60', '#0d1536']
   )
-  c.fillRect(0, sea, w, h - sea)
-  c.save()
-  c.beginPath()
-  c.rect(0, sea, w, h - sea)
-  c.clip()
-  c.fillStyle = gradient(c, sea, h * 0.82, ['#b9ffff25', '#93eafa00'])
-  for (let i = 0; i < 17; i++) {
-    const x = rand() * w,
-      spread = rand() * w * 0.12,
-      shift = (x - sun) * 0.8 - w * 0.21
-    c.beginPath()
-    c.moveTo(x, sea)
-    c.lineTo(x + spread, sea)
-    c.lineTo(x + shift + 2 * spread, h * 0.82)
-    c.lineTo(x + shift, h * 0.82)
-    c.fill()
-  }
-  for (let i = 0; i < 260; i++) {
-    const y = rand() ** 2 * sea * 0.45
-    oval(c, '#b2fff945', rand() * w, sea + y, 1 + rand() * w * 0.06, rand() * 1.25)
-  }
-  for (let i = 0; i < 60; i++) {
-    const y = rand() ** 2 * sea * 0.58
-    oval(c, '#fff4c770', sun + (rand() - 0.5) * (r * 2 + y), sea + y, 1 + rand() * 11, rand() * 1.25)
-  }
-  c.restore()
-  // Distant shelf, boulders, ribbon kelp and branching fan corals.
-  for (let i = 0; i < 55; i++) {
-    const x = rand() * w
-    oval(
-      c,
-      '#05234235',
-      x,
-      h * 0.99,
-      rand() * w * 0.17,
-      h * (rand() * 0.12 + 0.18 * Math.abs(x / w - 0.5))
-    )
-  }
-  const unit = Math.min(w / 350, h / 510, 1.65)
-  function fan(x: number, y: number, scale: number, ink: string) {
-    c.save()
-    c.translate(x, y)
-    c.scale(scale, scale)
-    c.strokeStyle = ink
-    c.lineCap = 'round'
-    function branch(length: number, level: number) {
-      c.lineWidth = level * 1.36
-      c.beginPath()
-      c.moveTo(0, 0)
-      c.quadraticCurveTo(2, -length * 0.4, 0, -length)
-      c.stroke()
-      if (level <= 1) return
-      for (const dir of [-1, 1]) {
-        c.save()
-        c.translate(0, -length * (0.72 + rand() * 0.28))
-        c.rotate(dir * (0.17 + rand() * 0.67))
-        branch(length * (0.64 + rand() * 0.22), level - 1)
-        c.restore()
-      }
+  for (let j = 0; j < 19; j++) {
+    const start = rand() * w
+    const wide = 1 + rand() * w * 0.088
+    for (let i = 0; i < (h - sea) * 0.73; i++) {
+      const factor = i / (h - sea)
+      c.globalAlpha = (1 - factor / 0.73) * 0.065
+      box(c, '#a5fff4', start - factor * (xSun - start + 18), sea + i, wide * (1 + factor))
     }
-    branch(26, 5)
-    c.restore()
+  }
+  c.globalAlpha = 1
+  for (let i = 0; i < w * 1.2; i++)
+    box(c, '#b4fffc55', rand() * w, sea + rand() ** 2 * 18, 1 + rand() * 8)
+  // Distant reef terraces, a listing wreck and sand.
+  for (let i = 0; i < w; i++) {
+    const depth = round(
+      h * (0.066 + 0.24 * Math.abs(i / w - 0.5) + 0.035 * sin(i * 0.13) + rand() * 0.012)
+    )
+    box(c, '#101e4644', i, h - depth, 1, depth)
+  }
+  const floorY = h - 9
+  const ship = round(w * 0.26)
+  stamp(
+    c,
+    ship,
+    floorY - 22,
+    '..........b...../..........brrr../..........br..../..........b...../.........wb...../........wwb...../.......wwwb...../......wwwwb...../.....wwwwwb...../....wwwwwwb...../...wwwwwwwb...../..........b...../...bb.....b...../..bbbb....b....bb/..bbbbbbbbbbbbbb/.bkbkbkbkbkbkbkbb/..bbbbbbbbbbbbbb/....bbbbbbbbbb../......bbbbbb....',
+    { b: '#27416a', w: '#386698', k: '#85acc4', r: '#bf637e' }
+  )
+  for (let i = 0; i < w; i++) {
+    const y = floorY + round(1.5 * sin(i * 0.12) + rand())
+    box(c, '#1e3e6c', i, y - 4, 1, h - y + 4)
+    box(c, '#46759b', i, y, 1, h - y)
+    box(c, '#7699b3', i, y)
+    box(c, '#264b78', i, y + rand() * 9, 2)
   }
   for (const side of [0, 1]) {
     c.save()
-    c.translate(side * w, h)
-    c.scale(side ? -unit : unit, unit)
-    for (let i = 0; i < 20; i++) {
-      c.save()
-      c.translate(rand() * 101, 0)
-      c.rotate(rand() * 0.72 - 0.26)
-      c.scale(0.5 + rand(), 0.43 + rand() * 0.89)
-      shape(
-        c,
-        ['#146477', '#187985', '#10435e', '#219496'][i % 4],
-        'M0 0Q-12 -37 -2 -63T-5 -124Q17 -103 9 -66T15 0Z'
-      )
-      c.restore()
+    if (side) {
+      c.translate(w, 0)
+      c.scale(-1, 1)
     }
-    fan(64, -28, 0.97, side ? '#ed766c' : '#61cebd')
-    fan(124, -12, 0.61, side ? '#39a4a9' : '#ff8970')
-    for (let i = 0; i < 25; i++) {
-      const x = rand() * 176
-      oval(
-        c,
-        ['#0b2744', '#123b55', '#09223c'][i % 3],
-        x,
-        -3,
-        16 + rand() * 22,
-        7 + rand() * 40 * (1 - x / 190)
-      )
+    for (let j = 0; j < 12; j++) {
+      const x = rand() * w * 0.21
+      const len = min(h * 0.23, 48) * (0.42 + rand() * 0.58)
+      for (let i = 0; i < len; i++) {
+        const dx = x + 2 * sin(i * 0.32 + j)
+        box(c, ['#114570', '#115576', '#117887'][j % 3], dx, h - i, 2)
+        if (i % 5 === 1) box(c, '#2c9595', dx + (i % 2 ? 1 : -2), h - i - 1, 3, 2)
+      }
     }
-    fan(15, -6, 0.83, side ? '#51c7b4' : '#ed766c')
+    for (let j = 0; j < 18; j++) {
+      const x = rand() * w * 0.27
+      const n = 3 + rand() * 8
+      dot(c, '#13244a', x, h - 3 - rand() * 6, round(n))
+      box(c, '#365880', x - 3, h - 9 - n * 0.5, 4, 2)
+    }
+    function coral(x: number, y: number, dy: number, n: number, paint: string) {
+      for (let i = 0; i < dy; i++) {
+        x += i % 3 === 0 ? round(rand() * 2 - 1) : 0
+        box(c, paint, x, y - i, n)
+        box(c, '#fff7d052', x, y - i)
+      }
+      if (n > 1)
+        for (const direction of [-1, 1]) {
+          const branch = y - dy + rand() * 5
+          box(c, paint, x, branch, direction * 4, n - 1)
+          coral(x + direction * 4, branch, dy * 0.77, n - 1, paint)
+        }
+    }
+    coral(w * 0.12, h - 7, 10, 4, side ? '#ff7666' : '#f75d89')
+    coral(w * 0.22, h - 5, 6, 3, side ? '#6bdcba' : '#ffa775')
+    coral(1, h - 4, 12, 3, side ? '#c979ea' : '#31d5b5')
     c.restore()
   }
-  c.fillStyle = gradient(c, h * 0.92, h, ['#07162500', '#061325b0'])
-  c.fillRect(0, h * 0.92, w, h * 0.08)
+  stamp(
+    c,
+    round(w * 0.62),
+    h - 15,
+    '..ddddddddd./.myyyyyyyyym/mymmmmyymmym/myrrrryyrrym/kkkkkkkkkkkk/myoooyfyooym/myrrryyyrrym/myrrrrrrrrym/.dddddddddd.',
+    colors,
+    true
+  )
+  stamp(c, round(w * 0.39), h - 7, '...y.../...o.../yoooooy/..oso../.oo.oo./.o...o.', colors)
 }
-
-export function water(c: Ctx, w: number, h: number, sea: number, t: number) {
-  c.lineWidth = 1.5
-  for (let j = 0; j < 3; j++) {
-    c.beginPath()
-    for (let x = 0; x <= w + 5; x += 4)
-      c.lineTo(x, sea + j * 3 + 1.7 * sin(x * 0.043 + t + j) + sin(x * 0.084 - t))
-    c.strokeStyle = ['#dcfffbb5', '#aaffff62', '#97fffd22'][j]
-    c.stroke()
+export function water(c: Ctx, w: number, h: number, sea: number, t: number, light: boolean) {
+  for (let x = 0; x < w; x++) {
+    const y = round(sin(t + x * 0.19) + 0.48 * cos(x * 0.3 - t * 2))
+    box(c, '#75f8ed', x, sea + y, 1, 2)
+    if (y <= 0) box(c, '#fefbdc', x, sea + y)
+    if (!light && x % 6 === 1 && cos(t * 1.4 + x * 13) > 0.82)
+      stamp(c, x, round(((x * 0.37) % 1) * sea * 0.6), '.w./www/.w.', colors)
   }
-  for (let i = 0; i < 64; i++) {
-    const depth = (i * 0.618 + t * (0.012 + (i % 7) * 0.002)) % 1
-    oval(
+  for (let i = 0; i < 19; i++)
+    box(
       c,
-      '#deffff48',
-      ((i * 0.7123) % 1) * w + sin(i + t * 0.5) * 7,
-      h - (h - sea) * depth,
-      0.42 + (i % 4) * 0.21
+      '#fff1bb99',
+      w * 0.73 + sin(i * 5 + t * 0.42) * (5 + i * 0.62),
+      sea + 2 + i,
+      2 + sin(i + t) * 2
     )
+  for (let i = 0; i < 62; i++) {
+    const y = (i * 0.618 + t * (0.012 + (i % 7) * 0.002)) % 1
+    const x = ((i * 0.7123) % 1) * w + sin(i + t * 0.5) * 3
+    box(c, '#c0f8ff69', x, h - (h - sea) * y)
   }
-  // A small, translucent bloom drifting behind the agents.
   for (let i = 0; i < 3; i++) {
     const phase = t * 0.75 + i * 2.4
-    const x = w * (0.79 - i * 0.075) + sin(phase * 0.4) * 12
-    const y = h * (0.69 - i * 0.051) + cos(phase * 0.42) * 12
-    c.save()
-    c.translate(x, y)
-    c.scale(1 - i * 0.21, 1 - i * 0.21)
-    c.strokeStyle = '#abe7ff50'
-    c.lineWidth = 1
-    for (let j = -2; j <= 2; j++) {
-      c.beginPath()
-      c.moveTo(j * 3, 0)
-      c.bezierCurveTo(
-        j * 3 + sin(phase) * 6,
-        9,
-        j * 4 - 5,
-        11,
-        j * 4 + sin(phase + j) * 4,
-        18 + cos(j) * 3
-      )
-      c.stroke()
-    }
-    c.scale(1 + 0.12 * sin(phase), 1 - 0.12 * sin(phase))
-    shape(c, '#a6dffd52', 'M-11 0C-12 -17 11 -17 11 0Q7 3 4 0Q0 4 -4 0Q-7 3 -11 0')
-    oval(c, '#f9ffff70', -4, -8, 2.5, 1, -0.5)
-    c.restore()
+    const x = round(w * (0.84 - i * 0.07) + sin(phase * 0.46) * 6)
+    const y = round(h * (0.71 - i * 0.037) + cos(phase) * 3)
+    const jelly = { a: '#70cbff75', b: '#b6ffffaa', d: '#ae91ff66' }
+    stamp(c, x, y, sin(phase) > 0 ? '..bbb../.baaaa./baaaaaa/addadda' : '.bbb./baaaa/baaaa/addda', jelly)
+    for (let j = 0; j < 4; j++)
+      for (let k = 0; k < 5; k++) box(c, jelly.d, x + j * 2 + sin(phase + j + k), y + 4 + k)
   }
-  for (let i = 0; i < 9; i++) {
-    const x = ((w * 0.17 + i * 19 + t * 8) % (w + 160)) - 65
-    const y = h * 0.79 + sin(i * 7 + t * 0.52) * 11 + (i % 3) * 6
-    c.save()
-    c.translate(x, y)
-    c.scale(0.5 + (i % 4) * 0.1, 0.6)
-    shape(c, '#83cdda54', 'M-9 -4L-4 -1Q2 -6 8 0Q2 6 -4 1L-9 4Z')
-    c.restore()
+  for (let i = 0; i < 8; i++) {
+    const x = round((i * 7 + t * 3) % (w + 75)) - 8,
+      y = round(h * 0.79 + sin(i * 7 + t * 0.7) * 4 + (i % 3) * 2)
+    stamp(c, x, y, 'a.aaa/.aaab/a....', { a: '#76cbdd99', b: '#e0ffe7ac' })
   }
-}
-
-// Side profile in local coordinates. The peduncle flexes before the flukes.
-export function dolphin(c: Ctx, agent: string, beat: number, blink: boolean) {
-  const orca = /codex/i.test(agent)
-  const ink = orca ? '#101c31' : color(agent)
-  const shade = orca
-    ? '#050e20'
-    : /claude/i.test(agent)
-      ? '#be4a46'
-      : /gemini/i.test(agent)
-        ? '#3754be'
-        : '#187b84'
-  const bend = sin(beat) * 8
-  c.save()
-  c.translate(-34, bend * 0.42)
-  c.rotate(-bend * 0.032)
-  c.translate(-18, 0)
-  c.rotate(-sin(beat - 1.5) * 0.48)
-  shape(c, shade, 'M4 1Q-2 -13 -16 -11Q-10 -3 -4 0Q-13 1 -17 10Q-1 9 4 1')
-  c.restore()
-  shape(c, shade, 'M8 6Q9 19 25 25Q27 16 22 8Z')
-  shape(c, ink, 'M-19 -10Q-8 -16 -13 -33Q-3 -31 6 -15Z')
-  const body = new Path2D(
-    'M-55 ' +
-      (bend - 3) +
-      ' Q-42 ' +
-      (bend + 1) +
-      ' -24 -10 C-5 -23 29 -23 38 -6 ' +
-      (orca ? 'Q47 12 24 16' : 'Q54 -6 50 0Q46 6 36 8Q33 14 24 16') +
-      ' Q2 23 -24 5 Q-39 ' +
-      (bend + 1) +
-      ' -55 ' +
-      (bend + 3) +
-      'Z'
-  )
-  c.fillStyle = gradient(c, -19, 18, [orca ? '#314158' : ink, ink, shade])
-  c.fill(body)
-  c.save()
-  c.clip(body)
-  shape(c, '#f5f8ef', 'M-26 0C-10 0 -3 7 11 8Q33 11 54 -3L49 25H-20Z')
-  shape(c, '#ffffff23', 'M-23 -9Q9 -29 35 -9Q7 -24 -23 -9')
-  if (orca) oval(c, '#fffbee', 14, -8, 9, 3.8, -0.32)
-  c.restore()
-  c.save()
-  c.translate(6, 8)
-  c.rotate(sin(beat - 0.5) * 0.19)
-  shape(c, shade, 'M5 0Q-1 19 -17 18Q-14 11 -8 -2Z')
-  c.restore()
-  oval(c, '#04132b', 28, -1, 2.25, blink ? 0.45 : 2.4)
-  if (!blink) oval(c, 'white', 28.6, -1.8, 0.74)
-  c.strokeStyle = shade
-  c.lineWidth = 1.05
-  c.beginPath()
-  c.moveTo(29, 5)
-  c.quadraticCurveTo(33, 8, orca ? 40 : 45, 4)
-  c.stroke()
+  if (sin(t * 2) > 0.35) stamp(c, round(w * 0.62) + 9, h - 19, '.w./www/.w.', colors)
 }

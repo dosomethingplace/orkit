@@ -1,3 +1,4 @@
+import { traits, type Pet } from './traits'
 import type { Activity } from './protocol'
 
 export const labels = {
@@ -9,15 +10,6 @@ export const labels = {
 }
 export const attention = (a: Activity) =>
   a.state === 'waiting' || a.state === 'blocked' || a.state === 'failed'
-export const color = (agent: string) =>
-  /claude/i.test(agent)
-    ? '#ff8766'
-    : /gemini/i.test(agent)
-      ? '#79b6ff'
-      : /codex/i.test(agent)
-        ? '#ffffff'
-        : '#72e0c5'
-
 export function elapsed(ms: number) {
   const seconds = Math.max(0, Math.floor(ms / 1000))
   if (seconds < 60) return seconds + 's'
@@ -28,6 +20,7 @@ export function elapsed(ms: number) {
 export type Swim = {
   key: string
   agent: Activity
+  pet: Pet
   phase: number
   born: number
   jump: number
@@ -40,13 +33,15 @@ export type Swim = {
 
 export function reconcile(old: Swim[], agents: Activity[], time: number, initial: boolean) {
   const byKey = new Map(old.map((s) => [s.key, s]))
-  const next = agents.map((agent, i) => {
+  const next = agents.map((agent) => {
     const prior = byKey.get(agent.key)
+    const pet = traits(agent)
     if (!prior)
       return {
         key: agent.key,
         agent,
-        phase: 1.1 + i * 2.4,
+        pet,
+        phase: pet.phase,
         born: initial ? -10 : time,
         jump: -10,
         left: -1,
@@ -57,6 +52,7 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
       }
     byKey.delete(agent.key)
     if (agent.state === 'done' && prior.agent.state !== 'done') prior.jump = time
+    prior.pet = pet
     prior.agent = agent
     prior.left = -1
     return prior
@@ -75,17 +71,17 @@ export function layout(school: Swim[], width: number, height: number) {
   const others = school.filter((s) => !attention(s.agent) && s.left < 0)
   const cols = Math.max(1, Math.floor(width / 104))
   const rows = Math.ceil(waiting.length / cols)
-  const step = Math.min(87, (height * 0.36) / Math.max(1, rows))
+  const step = Math.min(104, (height * 0.39) / Math.max(1, rows))
   const top = surface + (rows ? step * (rows - 0.14) : 10)
   const bottom = height * 0.87
   const gap = (bottom - top) / Math.max(1, others.length)
   waiting.forEach((s, i) => {
     s.lane = surface + 14 + Math.floor(i / cols) * step
-    s.size = Math.min(1.05, width / 260, step / 88)
+    s.size = Math.min(1.05, width / 260, step / 104)
   })
   others.forEach((s, i) => {
     s.lane = top + gap * (i + 0.5)
-    s.size = Math.min(1.24, width / 242, gap / 110)
+    s.size = Math.min(1.24, width / 242, gap / 129)
   })
   return {
     surface,
@@ -94,6 +90,6 @@ export function layout(school: Swim[], width: number, height: number) {
     drift:
       others.length === 1
         ? gap * 0.29
-        : Math.max(0, (gap - 98 * Math.min(1.24, width / 242, gap / 110)) / 2)
+        : Math.max(0, (gap - 114 * Math.min(1.24, width / 242, gap / 129)) / 2)
   }
 }

@@ -118,3 +118,28 @@ test('reports a live failure only for the matching terminal and status timestamp
   assert.equal((await worker.request('pod.board'))?.agents[0].state, 'done')
   await worker.deactivate()
 })
+
+test('a resumed session keeps its seed across terminals without exposing its session ID', async () => {
+  const { host, worker } = await fixture()
+  const task = {
+    terminalId: 't1',
+    sessionId: 'example-session',
+    agent: 'codex',
+    title: 'Example',
+    state: 'working',
+    stateStartedAt: 22
+  }
+  host.respond('agents.list', { agents: [task] })
+  const initial = (await worker.request('pod.board'))!.agents[0]
+  assert.equal(typeof initial.seed, 'number')
+  assert.equal(JSON.stringify(initial).includes('example-session'), false)
+  host.respond('agents.list', {
+    agents: [{ ...task, terminalId: null, state: 'done', title: 'Updated' }]
+  })
+  const resumed = (await worker.request('pod.board'))!.agents[0]
+  assert.equal(resumed.seed, initial.seed)
+  assert.equal(JSON.stringify(resumed).includes('example-session'), false)
+  host.respond('agents.list', { agents: [{ ...task, sessionId: 'other-session' }] })
+  assert.ok((await worker.request('pod.board'))!.agents[0].seed !== initial.seed)
+  await worker.deactivate()
+})
