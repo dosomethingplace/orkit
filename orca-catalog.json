@@ -314,9 +314,9 @@
       ],
       "releases": [
         {
-          "version": "0.7.0",
-          "commit": "212d5beac0402e328f0c414fa956f6d560a9c4ac",
-          "contentHash": "8f789c567556a61137c9bbe500bcb123be0ad2af73736d15c55aa4b622b52e88",
+          "version": "0.8.0",
+          "commit": "0f6d9541082b7fa363aeae77f85810c9b7483287",
+          "contentHash": "52bcbbc9736d7abad8ef7c56338379e0ab3bf19c48efd93683f51727d5a23772",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -346,6 +346,24 @@
               "height": 1000
             }
           }
+        },
+        {
+          "version": "0.7.0",
+          "commit": "212d5beac0402e328f0c414fa956f6d560a9c4ac",
+          "contentHash": "8f789c567556a61137c9bbe500bcb123be0ad2af73736d15c55aa4b622b52e88",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "0.6.0",
