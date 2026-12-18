@@ -314,9 +314,9 @@
       ],
       "releases": [
         {
-          "version": "0.10.0",
-          "commit": "4f3a5aa78d0fa1ac22aee36b9181a7db7a2aa1b7",
-          "contentHash": "3c327c5de7478e94beb158c297db53f989730761ecc97a39f83d676709428080",
+          "version": "0.10.1",
+          "commit": "e653ae6436a5c1f99e5630041cc9c896b20378a3",
+          "contentHash": "37f839515a3c266f037cb07bb067839d85e9f925dd7ba74a515ab4c3955c402e",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -340,12 +340,30 @@
             },
             "cover": {
               "path": "plugins/pod/images/cover.png",
-              "alt": "Orkit Pod agent activity in Deep and Salt.",
-              "sha256": "b61fc910f3e3b11ebbaf9e58c361a5290bc99f71e6c01848dd95074511d7b714",
+              "alt": "Orkit Pod in Deep and Salt, with swimming orcas, waiting ripples and resting bubbles.",
+              "sha256": "9cf206a4ca2be7f6c98e5f0e09da95095e1964d6903edd524abb0eebce971ce7",
               "width": 1600,
               "height": 1000
             }
           }
+        },
+        {
+          "version": "0.10.0",
+          "commit": "4f3a5aa78d0fa1ac22aee36b9181a7db7a2aa1b7",
+          "contentHash": "3c327c5de7478e94beb158c297db53f989730761ecc97a39f83d676709428080",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "0.9.0",
