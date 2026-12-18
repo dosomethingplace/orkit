@@ -4,7 +4,8 @@
   <strong>English</strong> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
-Customize Orca with matching editor and terminal colors, file icons, or both.
+<h3 align="center">For those who notice the little things.</h3>
+<p align="center">A curated collection of beautifully crafted plugins for Orca.</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |

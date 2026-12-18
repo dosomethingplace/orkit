@@ -4,7 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>简体中文</strong> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
-用 Tide 统一 Orca 编辑器和终端的配色，用 Marks 区分文件和文件夹。两个插件可以单独安装，也可以搭配使用。
+<h3 align="center">献给留意细微之处的你。</h3>
+<p align="center">为你甄选设计精美的 Orca 插件。</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |

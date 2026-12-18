@@ -4,7 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <strong>Português</strong>
 </p>
 
-Use o Tide para combinar as cores do editor e do terminal do Orca e o Marks para identificar arquivos e pastas pelos ícones. Você pode usar um ou os dois plugins.
+<h3 align="center">Para quem repara nos pequenos detalhes.</h3>
+<p align="center">Uma seleção de plugins para o Orca, feitos com capricho.</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |

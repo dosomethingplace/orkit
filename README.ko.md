@@ -4,7 +4,8 @@
   <a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
-Orca에서 편집기와 터미널 색을 맞추고 파일마다 아이콘을 붙여 보세요. 두 플러그인은 따로 쓸 수 있습니다.
+<h3 align="center">작은 차이를 알아보는 사람들을 위해.</h3>
+<p align="center">섬세하게 디자인한 Orca 플러그인을 엄선했습니다.</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |

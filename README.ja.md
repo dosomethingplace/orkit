@@ -4,7 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
-Tide で Orca のエディターとターミナルの配色を揃え、Marks でファイルを見分けやすく。片方だけでも、両方でも使えます。
+<h3 align="center">小さな違いに気づく人へ。</h3>
+<p align="center">細部まで丁寧に仕上げた Orca 用プラグインを厳選しました。</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |
