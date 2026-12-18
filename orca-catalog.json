@@ -307,16 +307,16 @@
         "ref": "main",
         "path": "plugins/pod"
       },
-      "description": "Watch your workspace’s agents in a read-only pixel aquarium.",
+      "description": "Watch agent activity in a read-only ocean view. Each session has its own companion.",
       "categories": [
         "agents",
         "productivity"
       ],
       "releases": [
         {
-          "version": "0.5.0",
-          "commit": "55982ed13505d86ce80b261809bc2a9ba7db1c8d",
-          "contentHash": "42d9e49a8d2925f42a8e190cb65bfac1359d3f38dfa4e3368d82c4213a935560",
+          "version": "0.6.0",
+          "commit": "6f81e92b4e80877af18c702156f7a333230cee8d",
+          "contentHash": "24d8f1c7971521c9d9122f49b5a1aa4077d0f106b23f44bca2936f03551dc262",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -346,6 +346,24 @@
               "height": 1000
             }
           }
+        },
+        {
+          "version": "0.5.0",
+          "commit": "55982ed13505d86ce80b261809bc2a9ba7db1c8d",
+          "contentHash": "42d9e49a8d2925f42a8e190cb65bfac1359d3f38dfa4e3368d82c4213a935560",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "0.4.0",
