@@ -32,6 +32,8 @@
 | --- | --- | --- | --- |
 | Tide | [표지](artwork/tide-cover.svg) | [아이콘](artwork/tide-icon.svg) | [Deep](artwork/dark-swell.svg) · [Salt](artwork/light-swell.svg) |
 | Reef | [표지](artwork/marks-cover.svg) | [아이콘](artwork/marks-icon.svg) | — |
-| Pod | [표지](artwork/pod-cover.svg) | [아이콘](artwork/pod-icon.svg) | — |
+| Pod | [표지](../../plugins/pod/images/cover.png) · [헤더 원본](artwork/pod-cover.svg) | [아이콘](artwork/pod-icon.svg) | — |
 
 표지의 제목과 코드는 수정할 수 있는 텍스트입니다. 배포용 PNG에는 그림과 글자가 모두 포함됩니다. 원본을 변경하면 해당 플러그인의 `images` 폴더에 같은 크기의 PNG를 내보내고 버전을 갱신합니다.
+
+Pod 표지는 기존 SVG의 상단 376px과 실제 패널의 Deep·Salt 화면을 합쳐 만듭니다. 저장소 루트에서 Playwright, Chromium, esbuild를 준비한 뒤 `POD_SHOTS=출력폴더 node scripts/check-pod.cjs`를 실행하면 샘플 세션으로 지정한 폴더에 `pod-cover.png`를 생성합니다. 배포 전 결과를 확인하고 `plugins/pod/images/cover.png`에 복사합니다.

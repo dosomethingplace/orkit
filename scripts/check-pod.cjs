@@ -7,6 +7,69 @@ const root = process.argv[2] || 'plugins/pod'
 const code = buildSync({ entryPoints: [join(root, 'src/panel.ts')], bundle: true, write: false })
   .outputFiles[0].text
 
+// Use the same panel renderer and session seeds for the two halves of the cover.
+async function renderCover(browser, output) {
+  const header = require('node:fs').readFileSync(
+    join(__dirname, '../assets/brand/artwork/pod-cover.svg'),
+    'utf8'
+  )
+  const bundle = buildSync({
+    stdin: {
+      contents: "import {ocean} from './src/ocean'; window.ocean = ocean",
+      resolveDir: require('node:path').resolve(root)
+    },
+    bundle: true,
+    write: false
+  }).outputFiles[0].text
+  const page = await browser.newPage({ viewport: { width: 800, height: 500 }, deviceScaleFactor: 2 })
+  await page.setContent(`<style>
+    * { margin: 0 }
+    header { height: 188px; overflow: hidden }
+    svg { width: 800px; height: 500px }
+    main { display: flex }
+    section { position: relative }
+    b { position: absolute; top: 16px; left: 39px; font: 700 25px Arial; color: #fbf8ef }
+    section + section b { color: #10161c }
+    canvas { display: block; width: 400px; height: 312px }
+  </style>
+  <header>${header}</header>
+  <main><section><canvas></canvas><b>Deep</b></section><section><canvas></canvas><b>Salt</b></section></main>`)
+  await page.addScriptTag({ content: bundle })
+  await page.evaluate(async () => {
+    const raf = window.requestAnimationFrame.bind(window)
+    window.orca = { on: () => {} }
+    // Step the animation clock manually after the canvas has received its initial size.
+    for (const [index, canvas] of [...document.querySelectorAll('canvas')].entries()) {
+      const light = index === 1
+      document.documentElement.classList.toggle('light', light)
+      let frame
+      window.requestAnimationFrame = (callback) => {
+        frame = callback
+        return 1
+      }
+      const noop = () => {}
+      const pod = window.ocean(canvas, noop, noop, noop)
+      const seeds = light ? [1, 37] : [19, 8, 11]
+      const states = light ? ['working', 'done'] : ['waiting', 'working', 'done']
+      const agents = seeds.map((seed, i) => ({
+        key: String(seed),
+        seed,
+        agent: 'Codex',
+        title: 'Sample',
+        state: states[i],
+        since: 0
+      }))
+      pod.update({ id: 'preview', name: 'Orkit', agents })
+      pod.pause(false)
+      await new Promise((resolve) => raf(() => raf(resolve)))
+      for (let n = 1; n <= (light ? 110 : 42); n++) frame((n * 1000) / 30)
+    }
+    window.requestAnimationFrame = raf
+  })
+  await page.screenshot({ path: join(output, 'pod-cover.png') })
+  await page.close()
+}
+
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
   try {
@@ -195,6 +258,7 @@ async function run() {
     assert.match(await page.textContent('#list'), /Open a workspace/)
     // Render a contact sheet of the real companions with reproducible example seeds.
     if (process.env.POD_SHOTS) {
+      await renderCover(browser, process.env.POD_SHOTS)
       const sheet = await browser.newPage({ viewport: { width: 880, height: 680 } })
       const draw = buildSync({
         stdin: {

@@ -6,7 +6,7 @@
 
 <h3 align="center">Automatízalo todo. Pásate el día mirando.</h3>
 
-![Agentes agrupados por estado](images/cover.png)
+![Orcas nadando, ondas de espera y burbujas de descanso en Deep y Salt](images/cover.png)
 
 Cada agente tiene una orca cuyo color, manchas y estilo de natación se eligen al azar en cada sesión. Selecciónalo para ver su nombre, personalidad y accesorios. Con el mismo ID de sesión, tu compañero vuelve incluso en otra terminal. Si falta el ID de sesión, Pod usa el de la terminal o, en último caso, la posición en la lista.
 

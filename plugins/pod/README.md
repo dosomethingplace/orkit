@@ -6,7 +6,7 @@
 
 <h3 align="center">Automate everything. Watch it all day.</h3>
 
-![Agent activity by status](images/cover.png)
+![Orkit Pod in Deep and Salt, with swimming orcas, waiting ripples and resting bubbles](images/cover.png)
 
 Every agent gets an orca with a randomly assigned body color, markings and swimming style. Select one to see its name, personality and accessories. The same session ID brings back the same companion, even in another terminal. Without a session ID, Pod uses the terminal ID or, as a last resort, the position in the list.
 

@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-pod",
   "name": "Orkit Pod",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "license": "MIT",
   "description": "Watch agent activity in a read-only ocean view. Each session has its own companion.",
   "engines": {
@@ -35,6 +35,6 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Orkit Pod agent activity in Deep and Salt."
+    "alt": "Orkit Pod in Deep and Salt, with swimming orcas, waiting ripples and resting bubbles."
   }
 }

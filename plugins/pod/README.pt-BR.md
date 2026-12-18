@@ -6,7 +6,7 @@
 
 <h3 align="center">Automatize tudo. Passe o dia inteiro olhando.</h3>
 
-![Agentes agrupados por status](images/cover.png)
+![Orcas nadando, ondas de espera e bolhas de descanso nos temas Deep e Salt](images/cover.png)
 
 Cada agente tem uma orca. A cor do corpo, as manchas e o jeito de nadar são sorteados para cada sessão. Selecione um para ver o nome, a personalidade e os acessórios. Com o mesmo ID de sessão, o companheiro volta até em outro terminal. Se não houver ID de sessão, o Pod usa o ID do terminal ou, em último caso, a posição na lista.
 

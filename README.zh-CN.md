@@ -8,7 +8,7 @@
 
 | [Orkit Tide](plugins/tide/README.zh-CN.md) | [Orkit Reef](plugins/marks/README.zh-CN.md) | [Orkit Pod](plugins/pod/README.zh-CN.md) |
 | --- | --- | --- |
-| [![Deep 和 Salt 的语法高亮与终端配色](plugins/tide/images/cover.png)](plugins/tide/README.zh-CN.md) | [![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png)](plugins/marks/README.zh-CN.md) | [![按状态分组的智能体](plugins/pod/images/cover.png)](plugins/pod/README.zh-CN.md) |
+| [![Deep 和 Salt 的语法高亮与终端配色](plugins/tide/images/cover.png)](plugins/tide/README.zh-CN.md) | [![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png)](plugins/marks/README.zh-CN.md) | [![Deep 和 Salt 主题下游动的虎鲸、等待回复的波纹和休息中的虎鲸气泡](plugins/pod/images/cover.png)](plugins/pod/README.zh-CN.md) |
 | 深色主题 Deep 和浅色主题 Salt，均配有对应的终端配色。 | 41 个文件和文件夹 SVG 图标。 | 从鲸鱼的游姿了解智能体状态。 |
 
 ## 让编程助手安装
