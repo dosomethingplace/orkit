@@ -5,7 +5,6 @@
 </p>
 
 <h3 align="center">Para quienes se fijan en los pequeños detalles.</h3>
-<p align="center">Una selección de plugins para Orca diseñados con esmero.</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |

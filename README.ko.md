@@ -5,7 +5,6 @@
 </p>
 
 <h3 align="center">작은 차이를 알아보는 사람들을 위해.</h3>
-<p align="center">섬세하게 디자인한 Orca 플러그인을 엄선했습니다.</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |

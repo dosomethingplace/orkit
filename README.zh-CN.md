@@ -5,7 +5,6 @@
 </p>
 
 <h3 align="center">献给留意细微之处的你。</h3>
-<p align="center">为你甄选设计精美的 Orca 插件。</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |

@@ -5,7 +5,6 @@
 </p>
 
 <h3 align="center">小さな違いに気づく人へ。</h3>
-<p align="center">細部まで丁寧に仕上げた Orca 用プラグインを厳選しました。</p>
 
 | [Orkit Tide](plugins/tide/) | [Orkit Marks](plugins/marks/) |
 | --- | --- |
