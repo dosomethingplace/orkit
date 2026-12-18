@@ -1,0 +1,51 @@
+{
+  "manifestVersion": 2,
+  "id": "orkit-pod",
+  "name": "Orkit Pod",
+  "version": "0.1.0",
+  "description": "See which agents need you, track active tasks and resume recent sessions in the current workspace.",
+  "engines": {
+    "orca": ">=1.4.313"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "orkit-pod",
+        "title": "Orkit Pod",
+        "icon": "bot",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      },
+      {
+        "on": "workspace.changed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "history:read"
+    },
+    {
+      "kind": "agent:launch"
+    }
+  ],
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Orkit Pod agent activity in Deep and Salt."
+  }
+}

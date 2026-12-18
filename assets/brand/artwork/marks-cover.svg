@@ -16,12 +16,13 @@
       </g>
     </g>
   </g>
-  <text x="73" y="315" font-size="190" font-family="Arial,sans-serif" letter-spacing="-5" font-weight="700" fill="#080D11">Marks</text>
+  <text x="73" y="315" font-size="190" font-family="Arial,sans-serif" letter-spacing="-5" font-weight="700" fill="#080D11">Reef</text>
   <g transform="translate(444 -3) scale(0.73)">
     <circle cx="1254" cy="244" r="198" fill="#FBF8EF"/>
     <path fill="#179F98" d="M750 511C900 500 1080 331 1320 352C1440 363 1518 297 1600 257V520H640Z"/>
-    <path fill="#080D11" d="M642 513C843 465 933 378 1098 336C1195 311 1192 181 1294 117Q1310 108 1306 125C1282 239 1300 282 1392 306C1499 333 1575 394 1620 471L1600 520H642Z"/>
-    <path fill="#FBF8EF" d="M1357 341C1391 327 1482 365 1493 390C1439 398 1370 369 1357 341Z"/>
+    <g fill="none" stroke="#080D11" stroke-width="42" stroke-linecap="round">
+      <path d="M1230 510V260Q1230 215 1260 190T1290 100M1230 290Q1140 290 1140 215V160M1230 388Q1360 388 1360 275V225M1360 295Q1450 295 1450 195M1230 429Q1040 429 1040 300V253M1040 343Q953 343 953 293"/>
+    </g>
     <path fill="#FBF8EF" d="M540 520C974 439 1136 525 1385 427C1460 397 1548 399 1600 409V520Z"/>
     <path fill="#080D11" d="M580 520C911 456 1160 559 1442 443C1504 419 1573 418 1600 420V520Z"/>
   </g>
