@@ -1,0 +1,42 @@
+{
+  "manifestVersion": 2,
+  "id": "orkit-tide",
+  "name": "Orkit Tide",
+  "version": "0.1.0",
+  "description": "Deep and Salt. Two coordinated themes for Orca, from the file tree and diffs to syntax and terminal colors.",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "data",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Deep and Salt editor palettes against the Orkit swell."
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "deep",
+        "title": "Orkit Tide · Deep",
+        "path": "themes/dark.json"
+      },
+      {
+        "id": "salt",
+        "title": "Orkit Tide · Salt",
+        "path": "themes/light.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "deep",
+        "title": "Orkit Tide · Deep",
+        "path": "terminal/dark.json"
+      },
+      {
+        "id": "salt",
+        "title": "Orkit Tide · Salt",
+        "path": "terminal/light.json"
+      }
+    ]
+  }
+}

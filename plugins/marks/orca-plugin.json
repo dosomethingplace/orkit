@@ -1,0 +1,25 @@
+{
+  "manifestVersion": 2,
+  "id": "orkit-marks",
+  "name": "Orkit Marks",
+  "version": "0.1.0",
+  "description": "Compact file and folder icons drawn on a 16-pixel grid for light and dark workspaces.",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "data",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Orkit Marks file and folder icons on ink and salt surfaces."
+  },
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "marks",
+        "title": "Orkit Marks",
+        "path": "icons/theme.json"
+      }
+    ]
+  }
+}
