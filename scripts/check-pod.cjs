@@ -158,6 +158,36 @@ async function run() {
     assert.match(await page.textContent('#list'), /Review changes/)
     assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
     await page.evaluate(async () => {
+      window.board.id = 'rest'
+      window.board.agents = ['Check icons', 'Review colors', 'Update docs'].map((title, i) => ({
+        key: String(i),
+        title,
+        agent: 'Codex',
+        state: 'done',
+        since: Date.now()
+      }))
+      await window.refresh()
+    })
+    await page.waitForTimeout(150)
+    await shot('rest')
+    const sea = await page.locator('canvas').boundingBox()
+    const x = sea.x + 40,
+      y = sea.y + (158 + sea.height * 0.91) / 2
+    await page.mouse.move(x, y)
+    assert.equal(await page.textContent('#detail strong'), 'Review colors')
+    assert.equal(await page.isVisible('#detail'), true)
+    await page.mouse.click(x, y)
+    await page.mouse.move(x + 160, y)
+    assert.equal(await page.getAttribute('[data-key="terminal:1"]', 'aria-pressed'), 'true')
+    await shot('awake')
+    await page.mouse.click(x + 160, y)
+    await page.evaluate(async () => {
+      window.board.agents[1].state = 'working'
+      await window.refresh()
+    })
+    await page.waitForTimeout(260)
+    await shot('burst')
+    await page.evaluate(async () => {
       window.board = null
       await window.refresh()
     })

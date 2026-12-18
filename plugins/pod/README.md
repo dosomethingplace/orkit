@@ -12,6 +12,8 @@ Each agent has a companion with its own markings and way of swimming. Select one
 
 New companions swim in from the left and head right with the pod. At the surface, **?** means the agent is waiting for input. A companion with **!** trails behind when work is blocked or Orca reports a failure. On completion, it leaps once and swims out of view. The task stays in the list. Select a companion or task for details. Pause stops only the animation.
 
+Completed companions rest in bubbles along the left edge while Orca lists them. Hover over a face to wake it and see its last task. When work resumes, the companion swims out of its bubble.
+
 Open **Orkit Pod** in the Orca sidebar. The focused workspace appears at the top. Agents that are waiting or blocked come first, followed by working and completed agents. Times show how long an agent has been in its current state or when it finished. If Orca supplies no title, Pod shows the provider and its position in the list.
 
 Pod requires Orca 1.4.313 or later. It runs in a sandboxed panel with read-only access to the workspace and agent status. It never reads session history, starts agents or resumes sessions.

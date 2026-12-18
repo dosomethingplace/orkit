@@ -1,7 +1,8 @@
+import { portrait, burst } from './rest'
 import { water } from './art'
 import { whale, ellipse } from './whale'
 import { nicknames } from './traits'
-import { attention, breachSeconds, course, layout, reconcile, type Swim } from './motion'
+import { attention, restingBubble, breachSeconds, course, layout, reconcile, type Swim } from './motion'
 import type { Board } from './protocol'
 
 const { sin, min, PI } = Math
@@ -58,7 +59,8 @@ export function ocean(
     const active = s.key === picked || s.key === over
     c.save()
     c.translate(s.x, s.y)
-    c.scale(s.size, s.size)
+    const grow = s.wake && join < 0.7 ? 0.48 + 0.52 * Math.sin((PI * 0.5 * join) / 0.7) : 1
+    c.scale(s.size * grow, s.size * grow)
     c.save()
     c.rotate(tilt)
     whale(c, pet, t, beat, sleeping || (t + s.phase) % 5 < 0.15, light)
@@ -117,6 +119,15 @@ export function ocean(
     if (!w || !h) return
     water(c, w, h, positions.surface, t, light)
     for (const s of school) swim(s, dt)
+    for (const s of school) {
+      const previous = s.bubble
+      s.bubble = restingBubble(s, positions, t)
+      if (s.bubble && previous && !paused) {
+        s.bubble.y += (previous.y - s.bubble.y) * Math.exp(-dt * 4)
+      }
+      if (s.bubble) portrait(c, s, s.bubble, t, light, s.key === over || s.key === picked)
+      if (s.wake && s.left < 0 && t - s.born < 0.48) burst(c, s.wake, (t - s.born) / 0.48, light)
+    }
   }
   function loop(now: number) {
     if (paused) return
@@ -130,6 +141,11 @@ export function ocean(
   }
   function hit(e: MouseEvent) {
     const rect = canvas.getBoundingClientRect()
+    const bubble = school.find(
+      ({ bubble: b }) =>
+        b && Math.hypot(e.clientX - rect.left - b.x, e.clientY - rect.top - b.y) <= b.radius + 3
+    )
+    if (bubble) return bubble.key
     return (
       school.find(
         (s) =>
@@ -161,6 +177,14 @@ export function ocean(
     update(board: Board | null) {
       names = nicknames(board?.agents || [])
       const reset = workspace !== board?.id
+      if (reset) pointer = null
+      const target = board?.agents.find((a) => a.key === over)
+      const wasResting = school.some((s) => s.key === over && s.bubble)
+      if (over && (reset || !target || (wasResting && target.state !== 'done'))) {
+        over = ''
+        canvas.style.cursor = 'default'
+        hover('')
+      }
       workspace = board?.id
       school = reconcile(reset ? [] : school, board?.agents || [], t, reset)
       if (paused) {

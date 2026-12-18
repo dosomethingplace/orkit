@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { elapsed, layout, reconcile, course, passingX, breachSeconds } from './motion'
+import { elapsed, layout, reconcile, course, restingBubble, passingX, breachSeconds } from './motion'
 import type { Activity } from './protocol'
 
 const swim: Activity = { key: 'a', agent: 'Codex', state: 'working', since: 10, title: 'Build' }
@@ -75,7 +75,7 @@ test('a completion clears the surface once and exits even when the task disappea
   assert.equal(course(removed[0], 320, lanes, 5 + breachSeconds), null)
   assert.deepEqual(reconcile(removed, [], 9, false), [])
 })
-test('completed history stays offscreen until work resumes', () => {
+test('without a rendered bubble, completed history resumes from offscreen', () => {
   const school = reconcile([], [done], 0, true)
   assert.equal(course(school[0], 320, layout(school, 320, 720), 0), null)
   const resumed = reconcile(school, [swim], 2, false)
@@ -87,4 +87,48 @@ test('near scenery passes faster and wraps beyond the visible edges', () => {
   assert.ok(passingX(320, 20, 48, 1, 100) < passingX(320, 20, 6, 1, 100))
   assert.ok(passingX(320, 20, 10, 4, 20) <= -20)
   assert.ok(passingX(320, 20, 10, 4.1, 20) > 320)
+})
+
+test('a leap finishes before a face appears, and removed agents leave no bubble', () => {
+  const school = reconcile(reconcile([], [swim], 0, true), [done], 5, false)
+  const lanes = layout(school, 290, 620)
+  assert.equal(restingBubble(school[0], lanes, 7), undefined)
+  assert.ok(restingBubble(school[0], lanes, 9)!.radius > 20)
+  assert.deepEqual(reconcile(school, [], 10, false), [])
+})
+
+test('a resumed session swims out of its own bubble, even across terminals', () => {
+  for (const key of ['a', 'new-terminal']) {
+    const school = reconcile([], [{ ...done, seed: 37 }], 0, true)
+    const face = restingBubble(school[0], layout(school, 320, 620), 1)!
+    school[0].bubble = face
+    const resumed = reconcile(school, [{ ...swim, key, seed: 37 }], 1, false)
+    const lanes = layout(resumed, 320, 620)
+    const start = course(resumed[0], 320, lanes, 1)!
+    assert.equal(start.x, face.x)
+    assert.equal(start.y, face.y)
+    assert.equal(restingBubble(resumed[0], lanes, 1), undefined)
+    assert.ok(course(resumed[0], 320, lanes, 2)!.x > face.x + 40)
+  }
+})
+test('sleepers fit along the left edge clear of working and waiting companions', () => {
+  const history = Array.from({ length: 8 }, (_, i) => ({ ...done, key: String(i) }))
+  const school = reconcile([], [...history, swim, { ...swim, key: 'wait', state: 'waiting' }], 0, true)
+  const lanes = layout(school, 290, 680)
+  let bottom = lanes.surface
+  for (const s of school.slice(0, 8)) {
+    const b = restingBubble(s, lanes, 0)!
+    assert.ok(b.x - b.radius >= 0 && b.x + b.radius < 75)
+    assert.ok(b.y - b.radius > bottom)
+    bottom = b.y + b.radius
+  }
+  assert.ok(bottom < 680)
+  for (const s of school.slice(8)) assert.ok(course(s, 290, lanes, 0)!.x > 100)
+})
+
+test('a different session reusing the same terminal enters from offscreen', () => {
+  const school = reconcile([], [{ ...done, seed: 37 }], 0, true)
+  school[0].bubble = restingBubble(school[0], layout(school, 320, 620), 1)
+  const next = reconcile(school, [{ ...swim, seed: 11 }], 1, false)
+  assert.ok(course(next[0], 320, layout(next, 320, 620), 1)!.x < 0)
 })

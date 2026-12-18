@@ -17,7 +17,10 @@ export function elapsed(ms: number) {
   return Math.floor(seconds / 3600) + 'h ' + (Math.floor(seconds / 60) % 60) + 'm'
 }
 
+export type Bubble = { x: number; y: number; radius: number }
 export type Swim = {
+  bubble?: Bubble
+  wake?: Bubble
   key: string
   agent: Activity
   pet: Pet
@@ -36,8 +39,17 @@ export type Swim = {
 
 export function reconcile(old: Swim[], agents: Activity[], time: number, initial: boolean) {
   const byKey = new Map(old.map((s) => [s.key, s]))
-  const next = agents.map((agent) => {
-    const prior = byKey.get(agent.key)
+  // Follow a resumed session across terminals only when its former entry is gone.
+  const keys = new Set(agents.map((a) => a.key))
+  const sleepers = new Map(
+    old
+      .filter((s) => s.bubble && s.agent.seed !== undefined && !keys.has(s.key))
+      .map((s) => [s.agent.seed, s])
+  )
+  const next = agents.map((agent): Swim => {
+    const prior =
+      byKey.get(agent.key) ??
+      (agent.state !== 'done' && agent.seed !== undefined ? sleepers.get(agent.seed) : undefined)
     const pet = traits(agent)
     if (!prior)
       return {
@@ -56,18 +68,26 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
         y: NaN,
         size: 0
       }
-    byKey.delete(agent.key)
+    byKey.delete(prior.key)
+    if (prior.key !== agent.key) {
+      sleepers.delete(agent.seed)
+      prior.key = agent.key
+    }
     if (agent.state === 'done' && prior.agent.state !== 'done') {
+      prior.wake = undefined
       prior.jump = time
       prior.originX = prior.x
       prior.originY = prior.y
     }
     if (agent.state !== 'done' && prior.agent.state === 'done') {
+      prior.wake = prior.agent.seed === agent.seed ? prior.bubble : undefined
+      prior.bubble = undefined
       prior.born = time
       prior.jump = -10
       prior.x = NaN
     }
     prior.pet = pet
+    prior.phase = pet.phase
     prior.agent = agent
     prior.left = -1
     return prior
@@ -90,12 +110,28 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
   return next
 }
 
-// Reserve the surface for agents awaiting input and separate the swimmers by depth.
+export function columns(width: number, hasResting: boolean) {
+  return Math.max(1, Math.floor((width - (hasResting ? 76 : 0)) / 130))
+}
+// Reserve the surface for input requests and the left edge for resting companions.
 export function layout(school: Swim[], width: number, height: number) {
   const surface = Math.min(158, height * 0.225)
   const waiting = school.filter((s) => attention(s.agent) && s.left < 0)
   const working = school.filter((s) => s.agent.state === 'working' && s.left < 0)
-  const cols = Math.max(1, Math.floor(width / 130))
+  const resting = school.filter((s) => s.agent.state === 'done' && s.left < 0)
+  const slots = new Map<Swim, Bubble>()
+  const spacing = Math.min(86, (height * 0.91 - surface) / Math.max(1, resting.length))
+  const radius = Math.min(30, spacing * 0.39, width * 0.105)
+  resting.forEach((s, i) =>
+    slots.set(s, {
+      x: radius + 10,
+      y: (surface + height * 0.91) / 2 + (i - (resting.length - 1) / 2) * spacing,
+      radius
+    })
+  )
+  const inset = resting.length ? 2 * radius + 16 : 0
+  const span = Math.max(0, width - inset)
+  const cols = columns(width, resting.length > 0)
   const rows = Math.ceil(waiting.length / cols)
   const step = Math.min(115, (height * 0.42) / Math.max(1, rows))
   const top = surface + (rows ? step * rows : 8)
@@ -105,10 +141,10 @@ export function layout(school: Swim[], width: number, height: number) {
     const count = Math.min(cols, waiting.length - Math.floor(i / cols) * cols)
     s.lane = surface + 14 + Math.floor(i / cols) * step
     s.ahead = ((i % cols) + (s.agent.state === 'waiting' ? 0.54 : 0.37)) / count
-    s.size = Math.min(1.04, width / count / 143, step / 114)
+    s.size = Math.min(1.04, span / count / 143, step / 114)
   })
   const solo = working.length === 1
-  const base = Math.min(solo ? 1.45 : 1.27, width / 230, gap / 133)
+  const base = Math.min(solo ? 1.45 : 1.27, span / 230, gap / 133)
   working.forEach((s, i) => {
     // Let the front swimmer lead from the far side of each loose diagonal.
     const rank = solo ? 0.5 : working.length === 2 ? i : (i % 3) / 2
@@ -124,6 +160,8 @@ export function layout(school: Swim[], width: number, height: number) {
   }
   return {
     surface,
+    slots,
+    inset,
     waiting,
     cols,
     drift: solo ? Math.min(67, gap * 0.18) : Math.max(0, Math.min(35, (gap - base * 111) * 0.38))
@@ -133,6 +171,14 @@ export function layout(school: Swim[], width: number, height: number) {
 const { sin, cos, min, max, PI } = Math
 const ease = (x: number) => (1 - cos(PI * min(1, max(0, x)))) / 2
 export const breachSeconds = 3.25
+
+export function restingBubble(s: Swim, positions: ReturnType<typeof layout>, time: number) {
+  const slot = positions.slots.get(s)
+  const age = time - s.jump - breachSeconds
+  if (!slot || age < 0 || s.left >= 0) return
+  const radius = slot.radius * ease(age / 0.38)
+  return { x: slot.x, y: slot.y + Math.min(3, radius * 0.12) * sin(time * 1.45 + s.phase), radius }
+}
 
 // All distances are relative to a camera travelling alongside the pod.
 export function course(
@@ -176,9 +222,16 @@ export function course(
     y = s.lane + sin(beat) * 3
     tilt = agent.state === 'waiting' ? -0.45 + 0.08 * cos(beat) : -0.16
   } else y = max(s.lane - drift - 4, min(s.lane + drift + 4, y))
-  x = max(78 * s.size, min(width - 66 * s.size, x))
+  const inset = positions.inset
+  if (inset && width > 0) x = inset + (x / width) * (width - inset)
+  x = max(inset + 78 * s.size, min(width - 66 * s.size, x))
   const join = t - s.born
-  if (join < 2.4) x = -110 + (x + 110) * ease(join / 2.4)
+  if (join < 2.4) {
+    const u = s.wake ? 1 - (1 - join / 2.4) ** 3 : ease(join / 2.4)
+    const from = s.wake?.x ?? -110
+    x = from + (x - from) * u
+    if (s.wake) y = s.wake.y + (y - s.wake.y) * u
+  }
   if (agent.state === 'done') {
     const u = (t - s.jump) / breachSeconds
     if (u >= 1) return null

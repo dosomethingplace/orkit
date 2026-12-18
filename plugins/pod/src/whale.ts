@@ -82,7 +82,15 @@ const patches = {
 
 // Body coordinates run from the moving tail stock at -48 to the nose at +51.
 // Keep the eye on the ivory sweep, as in the Orkit mark.
-export function whale(c: Context, p: Pet, t: number, beat: number, blink: boolean, light: boolean) {
+export function whale(
+  c: Context,
+  p: Pet,
+  t: number,
+  beat: number,
+  blink: boolean,
+  light: boolean,
+  portrait?: 'sleep' | 'awake' | 'yawn'
+) {
   const body = p.palette === 'Pearl' ? salt : p.palette === 'Inverse' ? '#e2f7f5' : ink
   const belly = body === ink ? salt : ink
   const accent = light
@@ -136,7 +144,7 @@ export function whale(c: Context, p: Pet, t: number, beat: number, blink: boolea
   fill(c, belly, patches[p.pattern])
   fill(c, belly, 'M-25 11C-10 10 4 15 17 6C23 2 24 -3 37 -2Q46 -2 55 2L51 20Q27 29 4 23Z')
   if (p.tier === 'Legendary') fill(c, accent, patches[p.pattern])
-  if (blink || p.eyes === 'Sleepy') {
+  if (blink || (p.eyes === 'Sleepy' && portrait !== 'awake')) {
     c.strokeStyle = body
     c.lineWidth = 1.4
     c.lineCap = 'round'
@@ -148,6 +156,7 @@ export function whale(c: Context, p: Pet, t: number, beat: number, blink: boolea
     ellipse(c, body, 33, 3.4, p.eyes === 'Wink' ? 1.7 : 2.15, p.eyes === 'Cool' ? 1.4 : 2.15)
     if (p.eyes === 'Bright') ellipse(c, belly, 33.6, 2.7, 0.58)
   }
+  if (portrait === 'yawn') ellipse(c, body, 39, 7, 2, 3)
   c.restore()
   c.save()
   c.translate(7, 8)

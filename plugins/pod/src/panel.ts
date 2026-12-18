@@ -1,5 +1,5 @@
 import type { Board } from './protocol'
-import { attention, elapsed, labels } from './motion'
+import { attention, columns, elapsed, labels } from './motion'
 import { traits, nicknames } from './traits'
 import { activityFeed } from './activity'
 import { ocean } from './ocean'
@@ -131,11 +131,16 @@ function fitDepth() {
   const agents = board?.agents || []
   const waits = agents.filter(attention).length
   const working = agents.filter((a) => a.state === 'working').length
-  const cols = Math.max(1, Math.floor(byId('sea').clientWidth / 130))
+  const resting = agents.length - waits - working
+  const cols = columns(byId('sea').clientWidth, resting > 0)
   byId('sea').style.minHeight =
     Math.min(
       2400,
-      Math.max(Math.ceil(waits / cols) * 220, working * 155 + Math.ceil(waits / cols) * 126)
+      Math.max(
+        resting * 68 + 105,
+        Math.ceil(waits / cols) * 220,
+        working * 155 + Math.ceil(waits / cols) * 126
+      )
     ) + 'px'
 }
 window.addEventListener('resize', fitDepth)
