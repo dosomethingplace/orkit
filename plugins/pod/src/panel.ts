@@ -130,14 +130,12 @@ function child(parent: HTMLElement, tag: string, text: string, style = '') {
 function fitDepth() {
   const agents = board?.agents || []
   const waits = agents.filter(attention).length
-  const cols = Math.max(1, Math.floor(byId('sea').clientWidth / 104))
+  const working = agents.filter((a) => a.state === 'working').length
+  const cols = Math.max(1, Math.floor(byId('sea').clientWidth / 130))
   byId('sea').style.minHeight =
     Math.min(
       2400,
-      Math.max(
-        Math.ceil(waits / cols) * 220,
-        (agents.length - waits) * 135 + Math.ceil(waits / cols) * 104
-      )
+      Math.max(Math.ceil(waits / cols) * 220, working * 155 + Math.ceil(waits / cols) * 126)
     ) + 'px'
 }
 window.addEventListener('resize', fitDepth)

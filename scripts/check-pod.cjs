@@ -147,6 +147,17 @@ async function run() {
     })
     assert.match(await page.textContent('#list'), /No agents/)
     await page.evaluate(async () => {
+      window.board.id = 'solo'
+      window.board.agents = [
+        { key: 'solo', title: 'Review changes', agent: 'Codex', state: 'working', since: Date.now() }
+      ]
+      await window.refresh()
+    })
+    await page.waitForTimeout(160)
+    await shot('solo')
+    assert.match(await page.textContent('#list'), /Review changes/)
+    assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
+    await page.evaluate(async () => {
       window.board = null
       await window.refresh()
     })

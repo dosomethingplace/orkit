@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { elapsed, layout, reconcile } from './motion'
+import { elapsed, layout, reconcile, course, passingX, breachSeconds } from './motion'
 import type { Activity } from './protocol'
 
 const swim: Activity = { key: 'a', agent: 'Codex', state: 'working', since: 10, title: 'Build' }
@@ -44,4 +44,47 @@ test('elapsed time is readable for new and long-running tasks', () => {
   assert.equal(elapsed(-10), '0s')
   assert.equal(elapsed(61000), '1m 1s')
   assert.equal(elapsed(3661000), '1h 1m')
+})
+
+test('new companions join from the left and face forward at different depths', () => {
+  const school = reconcile([], [swim, { ...swim, key: 'b' }], 0, false)
+  const lanes = layout(school, 320, 720)
+  const [lead, rear] = school
+  assert.ok(course(lead, 320, lanes, 0)!.x < 0)
+  for (let t = 3; t < 30; t++) {
+    const a = course(lead, 320, lanes, t)!
+    const b = course(rear, 320, lanes, t)!
+    assert.ok(a.x > b.x && b.x > 0 && a.x < 320)
+    assert.ok(a.y < b.y && lead.size < rear.size)
+    assert.ok(Math.abs(a.tilt) < Math.PI / 2 && Math.abs(b.tilt) < Math.PI / 2)
+  }
+})
+test('a completion clears the surface once and exits even when the task disappears', () => {
+  let school = reconcile([], [swim], 0, true)
+  let lanes = layout(school, 320, 720)
+  const start = course(school[0], 320, lanes, 5)!
+  school[0].x = start.x
+  school[0].y = start.y
+  school = reconcile(school, [done], 5, false)
+  lanes = layout(school, 320, 720)
+  assert.equal(course(school[0], 320, lanes, 5)!.y, start.y)
+  const peak = course(school[0], 320, lanes, 6.5)!
+  assert.ok(peak.y < lanes.surface && peak.x > start.x)
+  const removed = reconcile(school, [], 6.6, false)
+  assert.ok(course(removed[0], 320, lanes, 8.2)!.x > 320)
+  assert.equal(course(removed[0], 320, lanes, 5 + breachSeconds), null)
+  assert.deepEqual(reconcile(removed, [], 9, false), [])
+})
+test('completed history stays offscreen until work resumes', () => {
+  const school = reconcile([], [done], 0, true)
+  assert.equal(course(school[0], 320, layout(school, 320, 720), 0), null)
+  const resumed = reconcile(school, [swim], 2, false)
+  const lanes = layout(resumed, 320, 720)
+  assert.ok(course(resumed[0], 320, lanes, 2)!.x < 0)
+  assert.ok(course(resumed[0], 320, lanes, 5)!.x > 0)
+})
+test('near scenery passes faster and wraps beyond the visible edges', () => {
+  assert.ok(passingX(320, 20, 48, 1, 100) < passingX(320, 20, 6, 1, 100))
+  assert.ok(passingX(320, 20, 10, 4, 20) <= -20)
+  assert.ok(passingX(320, 20, 10, 4.1, 20) > 320)
 })

@@ -10,7 +10,7 @@
 
 Each agent has a companion with its own markings and way of swimming. Select one to see its name, personality and accessories. The same session ID brings back the same companion, even in another terminal. Without a session ID, Pod uses the terminal ID or, as a last resort, the position in the list.
 
-Each dolphin represents an agent. Select a dolphin or a task to see its details. A **?** at the surface means an agent is waiting, and **!** means it is blocked or Orca reported a failure. A leap marks a newly completed task. Use the pause button to stop motion without stopping agents.
+New companions swim in from the left and head right with the pod. At the surface, **?** means the agent is waiting for input. A companion with **!** trails behind when work is blocked or Orca reports a failure. On completion, it leaps once and swims out of view. The task stays in the list. Select a companion or task for details. Pause stops only the animation.
 
 Open **Orkit Pod** in the Orca sidebar. The focused workspace appears at the top. Agents that are waiting or blocked come first, followed by working and completed agents. Times show how long an agent has been in its current state or when it finished. If Orca supplies no title, Pod shows the provider and its position in the list.
 

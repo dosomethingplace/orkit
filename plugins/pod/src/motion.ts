@@ -22,7 +22,9 @@ export type Swim = {
   agent: Activity
   pet: Pet
   phase: number
-  heading: number
+  ahead: number
+  originX: number
+  originY: number
   born: number
   jump: number
   left: number
@@ -43,7 +45,9 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
         agent,
         pet,
         phase: pet.phase,
-        heading: NaN,
+        ahead: 0.5,
+        originX: NaN,
+        originY: NaN,
         born: initial ? -10 : time,
         jump: -10,
         left: -1,
@@ -53,14 +57,34 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
         size: 0
       }
     byKey.delete(agent.key)
-    if (agent.state === 'done' && prior.agent.state !== 'done') prior.jump = time
+    if (agent.state === 'done' && prior.agent.state !== 'done') {
+      prior.jump = time
+      prior.originX = prior.x
+      prior.originY = prior.y
+    }
+    if (agent.state !== 'done' && prior.agent.state === 'done') {
+      prior.born = time
+      prior.jump = -10
+      prior.x = NaN
+    }
     prior.pet = pet
     prior.agent = agent
     prior.left = -1
     return prior
   })
   for (const s of byKey.values()) {
-    if (s.left < 0) s.left = time
+    if (s.agent.state === 'done') {
+      if (time - s.jump < breachSeconds) {
+        if (s.left < 0) s.left = time
+        next.push(s)
+      }
+      continue
+    }
+    if (s.left < 0) {
+      s.left = time
+      s.originX = s.x
+      s.originY = s.y
+    }
     if (time - s.left < 1.4) next.push(s)
   }
   return next
@@ -70,28 +94,121 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
 export function layout(school: Swim[], width: number, height: number) {
   const surface = Math.min(158, height * 0.225)
   const waiting = school.filter((s) => attention(s.agent) && s.left < 0)
-  const others = school.filter((s) => !attention(s.agent) && s.left < 0)
-  const cols = Math.max(1, Math.floor(width / 104))
+  const working = school.filter((s) => s.agent.state === 'working' && s.left < 0)
+  const cols = Math.max(1, Math.floor(width / 130))
   const rows = Math.ceil(waiting.length / cols)
-  const step = Math.min(104, (height * 0.39) / Math.max(1, rows))
-  const top = surface + (rows ? step * (rows - 0.14) : 10)
-  const bottom = height * 0.87
-  const gap = (bottom - top) / Math.max(1, others.length)
+  const step = Math.min(115, (height * 0.42) / Math.max(1, rows))
+  const top = surface + (rows ? step * rows : 8)
+  const bottom = height * 0.86
+  const gap = (bottom - top) / Math.max(1, working.length)
   waiting.forEach((s, i) => {
+    const count = Math.min(cols, waiting.length - Math.floor(i / cols) * cols)
     s.lane = surface + 14 + Math.floor(i / cols) * step
-    s.size = Math.min(1.05, width / 260, step / 104)
+    s.ahead = ((i % cols) + (s.agent.state === 'waiting' ? 0.54 : 0.37)) / count
+    s.size = Math.min(1.04, width / count / 143, step / 114)
   })
-  others.forEach((s, i) => {
+  const solo = working.length === 1
+  const base = Math.min(solo ? 1.45 : 1.27, width / 230, gap / 133)
+  working.forEach((s, i) => {
+    // Let the front swimmer lead from the far side of each loose diagonal.
+    const rank = solo ? 0.5 : working.length === 2 ? i : (i % 3) / 2
+    s.ahead = solo ? 0.49 : 0.65 - 0.3 * rank
     s.lane = top + gap * (i + 0.5)
-    s.size = Math.min(1.24, width / 242, gap / 129)
+    s.size = base * (solo ? 1 : 0.81 + 0.19 * rank)
   })
+  for (const s of school) {
+    if (s.agent.state === 'done') {
+      s.lane = bottom
+      if (!s.size) s.size = base
+    }
+  }
   return {
     surface,
     waiting,
     cols,
-    drift:
-      others.length === 1
-        ? gap * 0.29
-        : Math.max(0, (gap - 114 * Math.min(1.24, width / 242, gap / 129)) / 2)
+    drift: solo ? Math.min(67, gap * 0.18) : Math.max(0, Math.min(35, (gap - base * 111) * 0.38))
   }
+}
+
+const { sin, cos, min, max, PI } = Math
+const ease = (x: number) => (1 - cos(PI * min(1, max(0, x)))) / 2
+export const breachSeconds = 3.25
+
+// All distances are relative to a camera travelling alongside the pod.
+export function course(
+  s: Swim,
+  width: number,
+  positions: ReturnType<typeof layout>,
+  t: number,
+  pointer: { x: number; y: number } | null = null
+) {
+  const { surface, drift } = positions
+  const { pet, phase, agent } = s
+  const waiting = attention(agent)
+  const rhythm = { Lazy: 0.17, Curious: 0.27, Hyper: 0.42, Shy: 0.23, Social: 0.25, Sleepy: 0.19 }[
+    pet.mood
+  ]
+  const sleeping = pet.mood === 'Sleepy' && sin(t * 0.65 + phase) > 0.62
+  const progress = t * rhythm + phase
+  const beat = t * (waiting ? 1.22 : sleeping ? 1.16 : 1.75 + rhythm * 3) + phase
+  let x = width * s.ahead + min(23, width * 0.055) * sin(progress)
+  let y = s.lane + drift * sin(progress * 1.46) + s.size * 2.5 * sin(beat - 0.7)
+  let tilt = 0.105 * cos(progress * 1.46) + 0.06 * cos(beat - 0.9)
+  if (pet.mood === 'Lazy') y = s.lane + drift * (0.58 + 0.37 * sin(progress))
+  if (pet.mood === 'Hyper') x += 9 * sin(t * 1.47 + phase)
+  if (pet.mood === 'Social') x = width * s.ahead + min(19, width * 0.05) * sin(t * 0.27)
+  if (sleeping) {
+    y = s.lane + 3 * sin(progress * 2)
+    tilt = 0.025 * cos(beat)
+  }
+  if (pointer && !waiting) {
+    const dx = pointer.x - x,
+      dy = pointer.y - y
+    const range = Math.hypot(dx, dy)
+    const pull = pet.mood === 'Curious' ? 0.28 : pet.mood === 'Shy' && range > 60 ? -0.22 : 0
+    if (range < 180) {
+      x += pull * dx
+      y += pull * dy
+    }
+  }
+  if (waiting) {
+    x = width * s.ahead + 5 * sin(progress)
+    y = s.lane + sin(beat) * 3
+    tilt = agent.state === 'waiting' ? -0.45 + 0.08 * cos(beat) : -0.16
+  } else y = max(s.lane - drift - 4, min(s.lane + drift + 4, y))
+  x = max(78 * s.size, min(width - 66 * s.size, x))
+  const join = t - s.born
+  if (join < 2.4) x = -110 + (x + 110) * ease(join / 2.4)
+  if (agent.state === 'done') {
+    const u = (t - s.jump) / breachSeconds
+    if (u >= 1) return null
+    const start = Number.isFinite(s.originX) ? s.originX : x
+    const depth = Number.isFinite(s.originY) ? s.originY : s.lane
+    // Climb, break the surface, then leave the frame without reversing course.
+    x = start + (width + 130 - start) * (0.34 * u + 0.66 * u * u)
+    y = depth + (surface * 0.48 - depth) * ease(u / 0.46) + surface * 0.86 * ease((u - 0.46) / 0.39)
+    tilt = -1.05 * sin(PI * min(1, u / 0.46)) + 0.86 * sin(PI * max(0, min(1, (u - 0.46) / 0.39)))
+  } else if (s.left >= 0) {
+    const u = (t - s.left) / 1.4
+    if (u >= 1) return null
+    const start = Number.isFinite(s.originX) ? s.originX : x
+    x = start + (width + 130 - start) * ease(u)
+    if (Number.isFinite(s.originY)) y = s.originY
+    tilt = 0
+  }
+  return { x, y, tilt, beat, sleeping, join }
+}
+
+// Wrap only after the entire shape has moved past the left edge.
+export function passingX(
+  width: number,
+  margin: number,
+  speed: number,
+  t: number,
+  offset: number,
+  gap = 0
+) {
+  const span = width + margin * 2 + gap
+  const distance = t * speed
+  return ((((offset + margin - distance) % span) + span) % span) - margin
 }
