@@ -9,23 +9,42 @@ Orkit은 Orca에서 필요한 플러그인만 골라 쓰는 모음입니다. [�
 
 [미리보기](preview.html)를 로컬에서 브라우저로 열면 두 테마의 코드, 변경 내역, 터미널, 아이콘을 비교할 수 있습니다. 별도 서버가 필요 없으며 Orca 설정은 바뀌지 않습니다.
 
-## 로컬에서 사용하기
+## 카탈로그에서 설치하기
 
-Orca 1.4.246 이상에서 사용할 수 있습니다. 저장소 루트에서 원하는 폴더만 등록합니다. 이미 개발 폴더로 등록했다면 설정에서 바로 선택할 수 있습니다.
+Orca CLI에서 Orkit 카탈로그를 추가합니다. 이 저장소에는 독립적인 플러그인이 두 개 들어 있어 카탈로그에서 각각 선택할 수 있습니다.
 
 ```sh
-orca plugin dev load ./plugins/tide --json
-orca plugin dev load ./plugins/marks --json
+orca plugin catalog add qpwoei0123/orkit --ref main
 ```
+
+처음에는 `approval_required`가 표시됩니다. 설치와 자동 업데이트에 사용할 주소가 `https://github.com/qpwoei0123/orkit.git`이고 브랜치가 `main`인지 확인한 뒤, Orca가 출력한 `--approve` 명령을 실행합니다.
+
+원하는 플러그인만 설치하세요.
+
+```sh
+orca plugin install qpwoei0123.orkit-tide
+orca plugin install qpwoei0123.orkit-marks
+```
+
+## 테마 선택하기
 
 - **Settings → Appearance**에서 다크 모드는 **Orkit Tide · Deep**, 라이트 모드는 **Orkit Tide · Salt**를 고릅니다. 터미널은 **Terminal themes**에서 같은 이름을 고릅니다. [Tide 설정](plugins/tide/README.md)
 - **Settings → Appearance → Icon theme**에서 **Orkit Marks**를 고릅니다. [Marks 설정](plugins/marks/README.md)
 
+## 로컬에서 개발하기
+
+저장소를 복제하고 수정할 플러그인 폴더만 등록합니다.
+
+```sh
+git clone https://github.com/qpwoei0123/orkit.git
+cd orkit
+orca plugin dev load ./plugins/tide --json
+orca plugin dev load ./plugins/marks --json
+```
+
 개발 폴더를 등록하면 파일 변경을 Orca가 다시 읽습니다. 해제하려면 원하는 폴더에 `orca plugin dev unload ./plugins/tide --json` 또는 `orca plugin dev unload ./plugins/marks --json`을 실행합니다.
 
 ## 카탈로그 관리
-
-현재 카탈로그는 **로컬 배포 준비본**입니다. 출처로 지정한 `qpwoei0123/orkit`은 예정 주소입니다. 원격에 카탈로그와 고정된 커밋이 모두 있어야 카탈로그 설치가 가능합니다. 로컬 폴더 등록은 원격 없이 동작합니다.
 
 1. 새 플러그인은 `plugins/<이름>/orca-plugin.json`으로 만들고 [카탈로그](orca-catalog.json)에 `id`, `source`, `categories`, 빈 `releases` 배열을 추가합니다. `source.path`는 플러그인 폴더를 가리킵니다. 기존 플러그인 파일을 변경하면 버전을 올립니다.
 2. Tide나 Marks의 색상과 아이콘이 바뀌면 `node scripts/preview.mjs`로 미리보기 데이터를 갱신하고 표지 이미지를 확인합니다.
