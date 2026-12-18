@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">전부 자동화하고 하루 종일 구경하기.</h3>
+
 ![상태별 에이전트 목록](images/cover.png)
 
 Orca 사이드바에서 **Orkit Pod**를 열면 현재 워크스페이스가 맨 위에 표시됩니다. 응답을 기다리거나 진행이 막힌 에이전트부터 작업 중, 완료 순으로 보여 줍니다. 시간은 현재 상태가 지속된 시간이나 작업을 마친 시점을 나타냅니다. 제목이 없으면 에이전트 종류와 목록 순서로 구분합니다.

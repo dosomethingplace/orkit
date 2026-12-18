@@ -4,6 +4,8 @@
   <strong>English</strong> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">New theme. Same bugs.</h3>
+
 ![Syntax colors and terminal palettes for Deep and Salt](images/cover.png)
 
 Deep pairs coral keywords with mint strings on a navy background. Salt uses vermilion and green on warm paper. Each syntax category keeps its color family across both themes.

@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>简体中文</strong> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">再乱的目录，也配得上好看的图标。</h3>
+
 ![深色和浅色背景下的文件与文件夹图标](images/cover.png)
 
 Reef 将 41 个基于 16×16 网格绘制的 SVG 图标映射到 49 个文件名、152 种扩展名和 21 个文件夹名。浅色和深色背景使用同一套图标。

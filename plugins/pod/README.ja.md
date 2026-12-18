@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">全部自動化した。あとは一日中眺めるだけ。</h3>
+
 ![状態別のエージェント一覧](images/cover.png)
 
 Orca のサイドバーで **Orkit Pod** を開くと、現在のワークスペースが上部に表示されます。応答待ちや作業が止まっているエージェントが先頭に並び、その後に作業中、完了の順で続きます。時刻欄には現在の状態が続いている時間か、作業が完了した時点が表示されます。タイトルがない場合はエージェントの種類と一覧での番号が表示されます。

@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>简体中文</strong> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">主题换了，Bug 还是那些。</h3>
+
 ![Deep 和 Salt 的语法高亮与终端配色](images/cover.png)
 
 Deep 在深蓝色背景上用珊瑚色标出关键字，用薄荷绿标出字符串。Salt 在暖白色背景上使用朱红色和绿色。切换主题时，同类语法元素仍使用相同的色系。

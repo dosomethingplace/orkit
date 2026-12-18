@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>简体中文</strong> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">全都自动化了。然后盯着看了一整天。</h3>
+
 ![按状态分组的智能体](images/cover.png)
 
 在 Orca 侧边栏打开 **Orkit Pod**，顶部会显示当前工作区。等待响应或受阻的智能体排在最前面，随后是正在工作和已完成任务的智能体。时间表示当前状态的持续时长或任务完成的时间。如果 Orca 未提供标题，Pod 会显示智能体类型及其在列表中的序号。

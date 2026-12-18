@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <strong>Español</strong> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">Tema nuevo. Los mismos bugs.</h3>
+
 ![Resaltado de sintaxis y paletas de la terminal en Deep y Salt](images/cover.png)
 
 En Deep, las palabras clave en coral y las cadenas en verde menta destacan sobre un fondo azul marino. Salt combina bermellón y verde sobre un fondo de papel cálido. Cada elemento de sintaxis conserva su gama de colores al cambiar de tema.

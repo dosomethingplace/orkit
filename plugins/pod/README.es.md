@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <strong>Español</strong> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">Automatízalo todo. Pásate el día mirando.</h3>
+
 ![Agentes agrupados por estado](images/cover.png)
 
 Abre **Orkit Pod** en la barra lateral de Orca. El espacio de trabajo activo aparece arriba. Primero verás los agentes en espera o bloqueados, luego los que están trabajando y, por último, los que han terminado. El tiempo indica cuánto lleva cada agente en su estado actual o cuándo terminó. Si no hay título, Pod muestra el proveedor y la posición en la lista.

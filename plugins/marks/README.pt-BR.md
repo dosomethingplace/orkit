@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <strong>Português</strong>
 </p>
 
+<h3 align="center">Toda bagunça merece bons ícones.</h3>
+
 ![Ícones de arquivos e pastas em fundos claros e escuros](images/cover.png)
 
 O Reef associa 41 ícones SVG desenhados em uma grade de 16×16 a 49 nomes de arquivo, 152 extensões e 21 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.

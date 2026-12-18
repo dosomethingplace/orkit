@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">テーマは一新。バグはそのまま。</h3>
+
 ![Deep と Salt のシンタックスハイライトとターミナルの配色](images/cover.png)
 
 Deep は濃紺の背景にコーラルのキーワードとミントグリーンの文字列を配します。Salt は温かみのある紙の色に朱色と緑を合わせました。テーマを切り替えても、同じ構文要素には同系色を使います。

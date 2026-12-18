@@ -4,6 +4,8 @@
   <a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
+<h3 align="center">새 테마. 그대로인 버그.</h3>
+
 ![Deep과 Salt의 코드 색상과 터미널 팔레트](images/cover.png)
 
 Deep은 짙은 남색 바탕에 산호색 키워드와 민트색 문자열을 씁니다. Salt는 따뜻한 종이색 바탕에 짙은 주홍색과 초록색을 씁니다. 두 테마에서 같은 문법은 같은 색 계열로 표시됩니다.
