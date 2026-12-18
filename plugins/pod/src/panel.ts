@@ -1,5 +1,5 @@
 import type { Board } from './protocol'
-import { attention, columns, elapsed, labels } from './motion'
+import { attention, elapsed, labels } from './motion'
 import { traits, nicknames } from './traits'
 import { activityFeed } from './activity'
 import { ocean } from './ocean'
@@ -67,10 +67,17 @@ let board: Board | null = null
 let loading = 0,
   picked = '',
   hovered = ''
-const sea = ocean(document.querySelector('canvas')!, select, (key) => {
-  hovered = key
-  updateDetail()
-})
+const sea = ocean(
+  document.querySelector('canvas')!,
+  select,
+  (key) => {
+    hovered = key
+    updateDetail()
+  },
+  (height) => {
+    byId('sea').style.minHeight = height + 'px'
+  }
+)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let paused = reduced.matches
 function motion(value: boolean) {
@@ -127,30 +134,12 @@ function child(parent: HTMLElement, tag: string, text: string, style = '') {
   parent.append(node)
   return node
 }
-function fitDepth() {
-  const agents = board?.agents || []
-  const waits = agents.filter(attention).length
-  const working = agents.filter((a) => a.state === 'working').length
-  const resting = agents.length - waits - working
-  const cols = columns(byId('sea').clientWidth, resting > 0)
-  byId('sea').style.minHeight =
-    Math.min(
-      2400,
-      Math.max(
-        resting * 68 + 105,
-        Math.ceil(waits / cols) * 220,
-        working * 155 + Math.ceil(waits / cols) * 126
-      )
-    ) + 'px'
-}
-window.addEventListener('resize', fitDepth)
 function render() {
   byId('name').textContent = board?.name || 'Pod'
   const focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.key : null
   list.replaceChildren()
   const agents = board?.agents || []
   names = nicknames(agents)
-  fitDepth()
   if (!agents.length)
     child(list, 'p', board ? 'No agents here yet.' : 'Open a workspace to see its agents.', 'meta')
   for (const [state, title] of [

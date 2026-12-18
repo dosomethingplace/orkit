@@ -1,8 +1,17 @@
-import { portrait, burst } from './rest'
+import { portrait } from './rest'
 import { water } from './art'
 import { whale, ellipse } from './whale'
 import { nicknames } from './traits'
-import { attention, restingBubble, breachSeconds, course, layout, reconcile, type Swim } from './motion'
+import {
+  attention,
+  restingBubble,
+  echoSeconds,
+  echoes,
+  course,
+  layout,
+  reconcile,
+  type Swim
+} from './motion'
 import type { Board } from './protocol'
 
 const { sin, min, PI } = Math
@@ -10,7 +19,8 @@ const { sin, min, PI } = Math
 export function ocean(
   canvas: HTMLCanvasElement,
   select: (key: string) => void,
-  hover: (key: string) => void
+  hover: (key: string) => void,
+  fitDepth: (height: number) => void
 ) {
   const c = canvas.getContext('2d')!
   let names = new Map<string, string>()
@@ -26,7 +36,11 @@ export function ocean(
     last = 0,
     paused = false,
     frame = 0
-  let positions = layout([], 0, 0)
+  let positions = layout([], 0, 0, 0)
+  function arrange() {
+    positions = layout(school, w, h, t)
+    fitDepth(positions.minHeight)
+  }
   function resize() {
     w = canvas.clientWidth
     h = canvas.clientHeight
@@ -36,13 +50,12 @@ export function ocean(
     canvas.height = Math.round(h * scale)
     c.scale(scale, scale)
     light = document.documentElement.classList.contains('light')
-    positions = layout(school, w, h)
+    arrange()
     for (const s of school) s.x = NaN
     paint(0)
   }
 
   function swim(s: Swim, dt: number) {
-    const { surface } = positions
     const a = s.agent
     const pet = s.pet
     const pose = course(s, w, positions, t, over === s.key && pet.mood === 'Shy' ? null : pointer)
@@ -51,13 +64,14 @@ export function ocean(
       return
     }
     const { x, y, tilt, beat, sleeping, join } = pose
-    const jump = (t - s.jump) / breachSeconds
+
     const direct = isNaN(s.x) || a.state === 'done' || s.left >= 0 || join < 2.4
     const k = direct ? 1 : paused ? 0 : 1 - Math.exp(-dt * 5)
     s.x = k === 1 ? x : s.x + (x - s.x) * k
     s.y = k === 1 ? y : s.y + (y - s.y) * k
     const active = s.key === picked || s.key === over
     c.save()
+    c.globalAlpha = pose.opacity
     c.translate(s.x, s.y)
     const grow = s.wake && join < 0.7 ? 0.48 + 0.52 * Math.sin((PI * 0.5 * join) / 0.7) : 1
     c.scale(s.size * grow, s.size * grow)
@@ -86,18 +100,6 @@ export function ocean(
       c.fillStyle = light && a.state === 'waiting' ? '#fff' : '#080d11'
       c.fillText(a.state === 'waiting' ? '?' : '!', -38, -26)
     }
-    if (jump >= 0.64 && jump < 0.86 && a.state === 'done') {
-      const u = (jump - 0.64) / 0.22
-
-      for (let i = 0; i < 12; i++)
-        ellipse(
-          c,
-          '#fbf8ef',
-          (i - 6) * u * 11,
-          (surface - s.y) / s.size - sin(PI * u) * (14 + 32 * sin(i) ** 2),
-          2 * (1 - u)
-        )
-    }
     c.restore()
     if (s.left < 0 && s.size > 0.55 && a.state !== 'done' && join >= 2.4) {
       const name = names.get(a.key) || pet.name
@@ -115,9 +117,52 @@ export function ocean(
       c.fillText(name, s.x, top + 15)
     }
   }
+  function ripple(kind: 'done' | 'waiting' | 'wake', x: number, y: number, age: number, reach: number) {
+    const rings = echoes(kind, age)
+    if (!rings.length) return
+    c.save()
+    c.strokeStyle =
+      kind === 'waiting'
+        ? light
+          ? '#dd541e'
+          : '#ff935e'
+        : kind === 'wake'
+          ? '#fbf8ef'
+          : light
+            ? '#008774'
+            : '#83ffe1'
+    for (const u of rings) {
+      const radius = 12 + reach * (1 - (1 - u) ** 1.45)
+      c.globalAlpha = Math.min(1, u * 8) * (1 - u) ** 1.2
+      c.lineWidth = 2.3 - u
+      c.beginPath()
+      c.arc(x, y, radius, 0, PI * 2)
+      c.stroke()
+    }
+    c.restore()
+  }
   function paint(dt: number) {
     if (!w || !h) return
+    if (t >= positions.nextLayout) arrange()
     water(c, w, h, positions.surface, t, light)
+    // Paint all rings behind the pod so they never obscure another face or label.
+    if (!paused)
+      for (const s of school) {
+        if (s.agent.state === 'done') {
+          if (t - s.finishedAt < echoSeconds)
+            ripple(
+              'done',
+              Number.isFinite(s.originX) ? s.originX : w * s.ahead,
+              Number.isFinite(s.originY) ? s.originY : s.lane,
+              t - s.finishedAt,
+              Math.min(112, 93 * s.size)
+            )
+        } else if (s.left < 0) {
+          if (s.agent.state === 'waiting' && Number.isFinite(s.x))
+            ripple('waiting', s.x, s.y, t + s.phase, 74 * s.size)
+          if (s.wake && t - s.born < 1.4) ripple('wake', s.wake.x, s.wake.y, t - s.born, 80)
+        }
+      }
     for (const s of school) swim(s, dt)
     for (const s of school) {
       const previous = s.bubble
@@ -126,7 +171,6 @@ export function ocean(
         s.bubble.y += (previous.y - s.bubble.y) * Math.exp(-dt * 4)
       }
       if (s.bubble) portrait(c, s, s.bubble, t, light, s.key === over || s.key === picked)
-      if (s.wake && s.left < 0 && t - s.born < 0.48) burst(c, s.wake, (t - s.born) / 0.48, light)
     }
   }
   function loop(now: number) {
@@ -150,6 +194,7 @@ export function ocean(
       school.find(
         (s) =>
           s.left < 0 &&
+          s.agent.state !== 'done' &&
           Math.abs(e.clientX - rect.left - s.x) < 61 * s.size &&
           Math.abs(e.clientY - rect.top - s.y) < (attention(s.agent) ? 70 : 52) * s.size + 6
       )?.key || ''
@@ -180,7 +225,7 @@ export function ocean(
       if (reset) pointer = null
       const target = board?.agents.find((a) => a.key === over)
       const wasResting = school.some((s) => s.key === over && s.bubble)
-      if (over && (reset || !target || (wasResting && target.state !== 'done'))) {
+      if (over && (reset || !target || wasResting !== (target.state === 'done'))) {
         over = ''
         canvas.style.cursor = 'default'
         hover('')
@@ -190,11 +235,11 @@ export function ocean(
       if (paused) {
         school = school.filter((s) => s.left < 0)
         for (const s of school) {
-          s.born = s.jump = -10
+          s.born = s.finishedAt = -10
           s.x = NaN
         }
       }
-      positions = layout(school, w, h)
+      arrange()
       paint(0)
     },
     pick(key: string) {
@@ -207,9 +252,10 @@ export function ocean(
       if (paused) {
         school = school.filter((s) => s.left < 0)
         for (const s of school) {
-          s.born = s.jump = -10
+          s.born = s.finishedAt = -10
           s.x = NaN
         }
+        arrange()
         paint(0)
       } else frame = requestAnimationFrame(loop)
     }

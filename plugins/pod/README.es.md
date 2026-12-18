@@ -10,9 +10,9 @@
 
 Cada agente tiene un compañero con sus propias manchas y su forma de nadar. Selecciónalo para ver su nombre, personalidad y accesorios. Con el mismo ID de sesión, tu compañero vuelve incluso en otra terminal. Si falta el ID de sesión, Pod usa el de la terminal o, en último caso, la posición en la lista.
 
-Los nuevos compañeros llegan por la izquierda y nadan hacia la derecha con el grupo. Si esperan una respuesta, muestran **?** cerca de la superficie. Si hay un bloqueo o Orca informa de un fallo, se quedan un poco atrás con un **!**. Al terminar, dan un salto y salen de la pantalla. La tarea queda en la lista. Selecciona un compañero o una tarea para ver los detalles. La pausa solo detiene la animación.
+Los nuevos compañeros llegan por la izquierda y nadan hacia la derecha con el grupo. Si esperan una respuesta, muestran **?** cerca de la superficie. Si hay un bloqueo o Orca informa de un fallo, se quedan un poco atrás con un **!**. Mientras esperan una respuesta, emiten ondas naranjas a intervalos regulares. Al terminar, emiten dos ondas de color verde menta y se desvanecen sin moverse de su sitio. La tarea queda en la lista. Selecciona un compañero o una tarea para ver los detalles. La pausa solo detiene la animación.
 
-Al terminar, los compañeros descansan en burbujas a la izquierda mientras sigan en la lista de Orca. Pasa el cursor sobre una cara para despertar al compañero y ver su última tarea. Cuando se reanuda el trabajo, sale nadando de la burbuja.
+Al terminar, los compañeros descansan en burbujas a la izquierda mientras sigan en la lista de Orca. Pasa el cursor sobre una cara para despertar al compañero y ver su última tarea. Cuando se reanuda el trabajo, la burbuja emite ondas y el compañero sale nadando.
 
 Abre **Orkit Pod** en la barra lateral de Orca. El espacio de trabajo activo aparece arriba. Primero verás los agentes en espera o bloqueados, luego los que están trabajando y, por último, los que han terminado. El tiempo indica cuánto lleva cada agente en su estado actual o cuándo terminó. Si no hay título, Pod muestra el proveedor y la posición en la lista.
 

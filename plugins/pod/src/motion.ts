@@ -29,7 +29,8 @@ export type Swim = {
   originX: number
   originY: number
   born: number
-  jump: number
+  previousState?: Activity['state']
+  finishedAt: number
   left: number
   lane: number
   x: number
@@ -61,7 +62,7 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
         originX: NaN,
         originY: NaN,
         born: initial ? -10 : time,
-        jump: -10,
+        finishedAt: -10,
         left: -1,
         lane: 0,
         x: NaN,
@@ -75,7 +76,8 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
     }
     if (agent.state === 'done' && prior.agent.state !== 'done') {
       prior.wake = undefined
-      prior.jump = time
+      prior.previousState = prior.agent.state
+      prior.finishedAt = time
       prior.originX = prior.x
       prior.originY = prior.y
     }
@@ -83,7 +85,7 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
       prior.wake = prior.agent.seed === agent.seed ? prior.bubble : undefined
       prior.bubble = undefined
       prior.born = time
-      prior.jump = -10
+      prior.finishedAt = -10
       prior.x = NaN
     }
     prior.pet = pet
@@ -94,7 +96,7 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
   })
   for (const s of byKey.values()) {
     if (s.agent.state === 'done') {
-      if (time - s.jump < breachSeconds) {
+      if (time - s.finishedAt < echoSeconds) {
         if (s.left < 0) s.left = time
         next.push(s)
       }
@@ -110,15 +112,23 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
   return next
 }
 
-export function columns(width: number, hasResting: boolean) {
-  return Math.max(1, Math.floor((width - (hasResting ? 76 : 0)) / 130))
-}
-// Reserve the surface for input requests and the left edge for resting companions.
-export function layout(school: Swim[], width: number, height: number) {
+// Reserve each finishing companion's lane until its last echo fades.
+export function layout(school: Swim[], width: number, height: number, time: number) {
   const surface = Math.min(158, height * 0.225)
-  const waiting = school.filter((s) => attention(s.agent) && s.left < 0)
-  const working = school.filter((s) => s.agent.state === 'working' && s.left < 0)
-  const resting = school.filter((s) => s.agent.state === 'done' && s.left < 0)
+  const waiting: Swim[] = [],
+    working: Swim[] = [],
+    resting: Swim[] = []
+  let nextLayout = Infinity
+  for (const s of school) {
+    let state = s.agent.state
+    if (state === 'done' && s.previousState && time < s.finishedAt + echoSeconds) {
+      nextLayout = Math.min(nextLayout, s.finishedAt + echoSeconds)
+      state = s.previousState
+    } else if (s.left >= 0) continue
+    if (state === 'working') working.push(s)
+    else if (state === 'done') resting.push(s)
+    else waiting.push(s)
+  }
   const slots = new Map<Swim, Bubble>()
   const spacing = Math.min(86, (height * 0.91 - surface) / Math.max(1, resting.length))
   const radius = Math.min(30, spacing * 0.39, width * 0.105)
@@ -131,7 +141,7 @@ export function layout(school: Swim[], width: number, height: number) {
   )
   const inset = resting.length ? 2 * radius + 16 : 0
   const span = Math.max(0, width - inset)
-  const cols = columns(width, resting.length > 0)
+  const cols = Math.max(1, Math.floor(span / 130))
   const rows = Math.ceil(waiting.length / cols)
   const step = Math.min(115, (height * 0.42) / Math.max(1, rows))
   const top = surface + (rows ? step * rows : 8)
@@ -152,14 +162,14 @@ export function layout(school: Swim[], width: number, height: number) {
     s.lane = top + gap * (i + 0.5)
     s.size = base * (solo ? 1 : 0.81 + 0.19 * rank)
   })
-  for (const s of school) {
-    if (s.agent.state === 'done') {
-      s.lane = bottom
-      if (!s.size) s.size = base
-    }
-  }
+  for (const s of resting) s.lane = bottom
   return {
     surface,
+    nextLayout,
+    minHeight: Math.min(
+      2400,
+      Math.max(resting.length * 68 + 105, rows * 220, working.length * 155 + rows * 126)
+    ),
     slots,
     inset,
     waiting,
@@ -170,11 +180,23 @@ export function layout(school: Swim[], width: number, height: number) {
 
 const { sin, cos, min, max, PI } = Math
 const ease = (x: number) => (1 - cos(PI * min(1, max(0, x)))) / 2
-export const breachSeconds = 3.25
+const pulseSeconds = 1.55
+const secondPulse = 0.6
+export const echoSeconds = pulseSeconds + secondPulse
+
+// Normalized radii for independent rings. Only input requests repeat.
+export function echoes(kind: 'waiting' | 'done' | 'wake', age: number) {
+  if (age < 0) return []
+  if (kind === 'waiting') age = age % 3.8
+  const speed = kind === 'wake' ? 1.65 : kind === 'waiting' ? 0.68 : 1
+  return [0, secondPulse]
+    .map((delay) => (age * speed - delay) / pulseSeconds)
+    .filter((u) => u >= 0 && u < 1)
+}
 
 export function restingBubble(s: Swim, positions: ReturnType<typeof layout>, time: number) {
   const slot = positions.slots.get(s)
-  const age = time - s.jump - breachSeconds
+  const age = time - s.finishedAt - echoSeconds
   if (!slot || age < 0 || s.left >= 0) return
   const radius = slot.radius * ease(age / 0.38)
   return { x: slot.x, y: slot.y + Math.min(3, radius * 0.12) * sin(time * 1.45 + s.phase), radius }
@@ -188,7 +210,7 @@ export function course(
   t: number,
   pointer: { x: number; y: number } | null = null
 ) {
-  const { surface, drift } = positions
+  const { drift } = positions
   const { pet, phase, agent } = s
   const waiting = attention(agent)
   const rhythm = { Lazy: 0.17, Curious: 0.27, Hyper: 0.42, Shy: 0.23, Social: 0.25, Sleepy: 0.19 }[
@@ -232,15 +254,14 @@ export function course(
     x = from + (x - from) * u
     if (s.wake) y = s.wake.y + (y - s.wake.y) * u
   }
+  let opacity = 1
   if (agent.state === 'done') {
-    const u = (t - s.jump) / breachSeconds
-    if (u >= 1) return null
-    const start = Number.isFinite(s.originX) ? s.originX : x
-    const depth = Number.isFinite(s.originY) ? s.originY : s.lane
-    // Climb, break the surface, then leave the frame without reversing course.
-    x = start + (width + 130 - start) * (0.34 * u + 0.66 * u * u)
-    y = depth + (surface * 0.48 - depth) * ease(u / 0.46) + surface * 0.86 * ease((u - 0.46) / 0.39)
-    tilt = -1.05 * sin(PI * min(1, u / 0.46)) + 0.86 * sin(PI * max(0, min(1, (u - 0.46) / 0.39)))
+    const age = t - s.finishedAt
+    if (age >= echoSeconds) return null
+    x = Number.isFinite(s.originX) ? s.originX : width * s.ahead
+    y = Number.isFinite(s.originY) ? s.originY : s.lane
+    tilt = 0
+    opacity = 1 - ease((age - 0.45) / 1.25)
   } else if (s.left >= 0) {
     const u = (t - s.left) / 1.4
     if (u >= 1) return null
@@ -249,7 +270,7 @@ export function course(
     if (Number.isFinite(s.originY)) y = s.originY
     tilt = 0
   }
-  return { x, y, tilt, beat, sleeping, join }
+  return { x, y, tilt, beat, sleeping, join, opacity }
 }
 
 // Wrap only after the entire shape has moved past the left edge.

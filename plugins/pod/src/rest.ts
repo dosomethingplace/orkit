@@ -1,7 +1,7 @@
 import { ellipse, whale } from './whale'
 import type { Swim, Bubble } from './motion'
 
-const { PI, sin, cos } = Math
+const { PI, sin } = Math
 export function portrait(
   c: CanvasRenderingContext2D,
   s: Swim,
@@ -54,22 +54,6 @@ export function portrait(
       c.font = 'bold ' + (10 + u * 6) + 'px system-ui'
       c.fillText(i ? 'z' : 'Z', 31 + u * 15, -9 - u * 24)
     }
-  }
-  c.restore()
-}
-
-export function burst(c: CanvasRenderingContext2D, b: Bubble, u: number, light: boolean) {
-  c.save()
-  c.globalAlpha = 1 - u
-  c.strokeStyle = light ? '#fffefa' : '#d7ffff'
-  c.lineWidth = 2
-  c.beginPath()
-  c.arc(b.x, b.y, b.radius * (1 + 0.6 * u), 0, 2 * PI)
-  c.stroke()
-  for (let i = 0; i < 8; i++) {
-    const a = (i * PI) / 4,
-      r = b.radius * (1 + u * (i % 2 ? 1.2 : 0.9))
-    ellipse(c, '#fbf8ef', b.x + cos(a) * r, b.y + sin(a) * r, 2.5 * (1 - u))
   }
   c.restore()
 }

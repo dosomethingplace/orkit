@@ -10,9 +10,9 @@
 
 Cada agente tem um companheiro com manchas e um jeito de nadar próprios. Selecione um para ver o nome, a personalidade e os acessórios. Com o mesmo ID de sessão, o companheiro volta até em outro terminal. Se não houver ID de sessão, o Pod usa o ID do terminal ou, em último caso, a posição na lista.
 
-Os novos companheiros chegam pela esquerda e nadam para a direita com o grupo. Quando aguardam uma resposta, exibem **?** perto da superfície. Se houver um bloqueio ou o Orca informar uma falha, ficam um pouco atrás com um **!**. Ao terminar, dão um salto e saem de cena. A tarefa continua na lista. Selecione um companheiro ou uma tarefa para ver os detalhes. A pausa só interrompe a animação.
+Os novos companheiros chegam pela esquerda e nadam para a direita com o grupo. Quando aguardam uma resposta, exibem **?** perto da superfície. Se houver um bloqueio ou o Orca informar uma falha, ficam um pouco atrás com um **!**. Enquanto aguardam uma resposta, emitem ondas alaranjadas em intervalos regulares. Ao terminar, emitem duas ondas verde-menta e desaparecem aos poucos sem sair do lugar. A tarefa continua na lista. Selecione um companheiro ou uma tarefa para ver os detalhes. A pausa só interrompe a animação.
 
-Depois de terminar, os companheiros descansam em bolhas à esquerda enquanto estiverem na lista do Orca. Passe o cursor sobre um rosto para acordar o companheiro e ver a última tarefa. Quando o trabalho recomeça, ele sai nadando da bolha.
+Depois de terminar, os companheiros descansam em bolhas à esquerda enquanto estiverem na lista do Orca. Passe o cursor sobre um rosto para acordar o companheiro e ver a última tarefa. Quando o trabalho recomeça, a bolha emite ondas e o companheiro sai nadando.
 
 Abra o **Orkit Pod** na barra lateral do Orca. O espaço de trabalho ativo aparece no topo. Os agentes em espera ou bloqueados aparecem primeiro, seguidos pelos que estão trabalhando e pelos que já terminaram. O tempo indica há quanto tempo o agente está no estado atual ou quando terminou. Se não houver título, o Pod mostra o provedor e a posição na lista.
 
