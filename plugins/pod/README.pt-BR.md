@@ -1,0 +1,16 @@
+# Orkit Pod
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <strong>Português</strong>
+</p>
+
+![Agentes agrupados por status](images/cover.png)
+
+Abra o **Orkit Pod** na barra lateral do Orca. O espaço de trabalho ativo aparece no topo. Os agentes em espera ou bloqueados aparecem primeiro, seguidos pelos que estão trabalhando e pelos que já terminaram. O tempo indica há quanto tempo o agente está no estado atual ou quando terminou. Se não houver título, o Pod mostra o provedor e a posição na lista.
+
+- Em **New agent**, escolha Codex, Claude Code ou Gemini. Se quiser, escreva uma tarefa e clique em **Start** para iniciar o agente em um terminal em segundo plano. Configure a CLI correspondente no Orca antes de começar.
+- **Recent** mostra as sessões compatíveis entre os dez registros mais recentes do espaço de trabalho. Ao clicar em **Resume**, o Pod verifica novamente o espaço e a sessão antes de abrir um terminal. Sessões em execução permanecem no terminal original.
+
+O Pod requer o Orca 1.4.313 ou posterior. O [processo do Node.js](src/worker.ts) é executado com as permissões da sua conta local. O Pod solicita acesso ao espaço de trabalho, ao status dos agentes e ao histórico de sessões, além de permissão para iniciar agentes. O título da sessão pode incluir o início da sua instrução. O Pod só consulta o histórico ao usar Recent ou Resume e não armazena instruções nem dados de sessão.
+
+[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.pt-BR.md) · [Instalação](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Permissões](orca-plugin.json)

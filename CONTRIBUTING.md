@@ -59,3 +59,5 @@ Review the diff and commit the catalog separately. The [Orca catalog guide](http
 ## Update the documentation
 
 Keep the [English README](README.md) and its [Korean](README.ko.md), [Simplified Chinese](README.zh-CN.md), [Japanese](README.ja.md), [Spanish](README.es.md) and [Brazilian Portuguese](README.pt-BR.md) versions aligned. Each one has a language switcher, three cover images and two copyable prompts. Check the links from each language and keep CLI details in [INSTALL.md](INSTALL.md).
+
+Each plugin has the same six README filenames. Link both the name and the cover to the matching language. Keep language switches within the current plugin and link back to the matching Orkit README. Use full GitHub URLs for files outside the package so the links also work in downloaded ZIPs.

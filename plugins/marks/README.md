@@ -1,18 +1,24 @@
 # Orkit Reef
 
-![Orkit Reef의 폴더, 파일, 개발 도구 아이콘](images/cover.png)
+<p align="center">
+  <strong>English</strong> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
+</p>
 
-16×16 그리드에 그린 SVG 41개를 파일 이름 49개, 확장자 152개, 폴더 이름 21개에 연결했습니다. 밝은 화면과 어두운 화면에서 같은 아이콘을 씁니다.
+![File and folder icons on dark and light backgrounds](images/cover.png)
 
-| 대상 | 표시 |
+Reef maps 41 SVG icons on a 16×16 grid to 49 filenames, 152 extensions and 21 folder names. The same icons work on light and dark backgrounds.
+
+| Example | Icons |
 | --- | --- |
-| `orca-plugin.json`, `orca-catalog.json` | [Orkit 심볼](icons/orkit.svg) |
-| `tide.ts`, `tide.test.ts` | [TypeScript](icons/ts.svg)와 [테스트](icons/test.svg) |
-| `src`, `lib`, `components` | [닫힌 소스 폴더](icons/source.svg)와 [열린 소스 폴더](icons/source-open.svg) |
-| 그 외 파일과 폴더 | [파일](icons/file.svg), [폴더](icons/folder.svg), [열린 폴더](icons/folder-open.svg) |
+| `orca-plugin.json`, `orca-catalog.json` | [Orkit symbol](icons/orkit.svg) |
+| `tide.ts`, `tide.test.ts` | [TypeScript](icons/ts.svg) · [Test](icons/test.svg) |
+| `src`, `lib`, `components` | [Closed source folder](icons/source.svg) · [Open source folder](icons/source-open.svg) |
+| Other files and folders | [File](icons/file.svg) · [Folder](icons/folder.svg) · [Open folder](icons/folder-open.svg) |
 
-Orca의 Settings → Appearance → Icon theme에서 **Orkit Reef**를 선택합니다. Tide와 별도로 설치하고 선택할 수 있습니다.
+Choose **Orkit Reef** under **Settings → Appearance → Icon theme**. You can install and use Reef independently of Tide.
 
-[전체 매핑](icons/theme.json) · [플러그인 정의](orca-plugin.json)
+Reef keeps the plugin ID `orkit-marks` and theme ID `marks` so existing Marks selections and updates carry over.
 
-기존 Marks 사용자의 선택과 업데이트를 유지하기 위해 플러그인 ID는 `orkit-marks`, 아이콘 테마 ID는 `marks`를 그대로 사용합니다.
+[All mappings](icons/theme.json)
+
+[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.md) · [Installation](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Manifest](orca-plugin.json)

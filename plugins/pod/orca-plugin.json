@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-pod",
   "name": "Orkit Pod",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "description": "See which agents need you, track active tasks and resume recent sessions in the current workspace.",
   "engines": {
