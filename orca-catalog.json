@@ -307,12 +307,46 @@
         "ref": "main",
         "path": "plugins/pod"
       },
-      "description": "See which agents need you, track active tasks and resume recent sessions in the current workspace.",
+      "description": "Watch your workspace’s agents in a read-only pixel aquarium.",
       "categories": [
         "agents",
         "productivity"
       ],
       "releases": [
+        {
+          "version": "0.5.0",
+          "commit": "55982ed13505d86ce80b261809bc2a9ba7db1c8d",
+          "contentHash": "42d9e49a8d2925f42a8e190cb65bfac1359d3f38dfa4e3368d82c4213a935560",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/pod/images/icon.png",
+              "alt": "Orkit Pod",
+              "sha256": "85d6a32f097eafc1c7fb0d7aa244318d117d709a495169ff60778b3de18db4d4",
+              "width": 512,
+              "height": 512
+            },
+            "cover": {
+              "path": "plugins/pod/images/cover.png",
+              "alt": "Orkit Pod agent activity in Deep and Salt.",
+              "sha256": "b61fc910f3e3b11ebbaf9e58c361a5290bc99f71e6c01848dd95074511d7b714",
+              "width": 1600,
+              "height": 1000
+            }
+          }
+        },
         {
           "version": "0.4.0",
           "commit": "f9c3f8077541a6bcb7ba22100f406220815e6a13",
@@ -339,23 +373,7 @@
             "agent:read",
             "history:read",
             "agent:launch"
-          ],
-          "images": {
-            "icon": {
-              "path": "plugins/pod/images/icon.png",
-              "alt": "Orkit Pod",
-              "sha256": "85d6a32f097eafc1c7fb0d7aa244318d117d709a495169ff60778b3de18db4d4",
-              "width": 512,
-              "height": 512
-            },
-            "cover": {
-              "path": "plugins/pod/images/cover.png",
-              "alt": "Orkit Pod agent activity in Deep and Salt.",
-              "sha256": "b61fc910f3e3b11ebbaf9e58c361a5290bc99f71e6c01848dd95074511d7b714",
-              "width": 1600,
-              "height": 1000
-            }
-          }
+          ]
         },
         {
           "version": "0.3.0",
