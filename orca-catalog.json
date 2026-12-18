@@ -314,9 +314,9 @@
       ],
       "releases": [
         {
-          "version": "0.2.2",
-          "commit": "e58536124a4743e947177d27b12bb3fcfa3824f5",
-          "contentHash": "86f807c5881f52193122f123dbb7fc37a72c064b6ab31a4ed18cb0930e4ac3c8",
+          "version": "0.3.0",
+          "commit": "9748afffbf56f5a9d43f265593e42b619962d6d7",
+          "contentHash": "52d8208bf7a7faaeb84c681f814b4f8af1e8a29c73834732452943a4ae0a59a7",
           "execution": "trusted-worker",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -356,6 +356,34 @@
               "height": 1000
             }
           }
+        },
+        {
+          "version": "0.2.2",
+          "commit": "e58536124a4743e947177d27b12bb3fcfa3824f5",
+          "contentHash": "86f807c5881f52193122f123dbb7fc37a72c064b6ab31a4ed18cb0930e4ac3c8",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "events",
+              "name": "workspace.changed"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read",
+            "history:read",
+            "agent:launch"
+          ]
         },
         {
           "version": "0.2.1",
