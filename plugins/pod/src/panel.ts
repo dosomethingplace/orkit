@@ -38,7 +38,8 @@ h2[data-state=done]{color:var(--good)}
 .row[aria-pressed=true]{background:var(--soft);border-radius:4px}
 .row[aria-pressed=true] .title{white-space:normal;overflow-wrap:anywhere}
 .meta{color:var(--dim);font-size:11px;margin-top:4px;gap:6px}
-.dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #7895b375}
+:root.light .dot{background:var(--salt)}
+.dot{background:var(--deep);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #7895b375}
 time{margin-left:auto;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 </style>
@@ -99,7 +100,11 @@ function updateDetail() {
   if (!a) return
   const pet = traits(a)
   byId('identity').textContent = (names.get(a.key) || pet.name) + ' · ' + pet.mood + ' ' + pet.species
-  byId('traits').textContent = [pet.palette, pet.pattern, pet.accessory === 'None' ? '' : pet.accessory]
+  byId('traits').textContent = [
+    pet.coat.name,
+    pet.pattern,
+    pet.accessory === 'None' ? '' : pet.accessory
+  ]
     .filter(Boolean)
     .join(' · ')
   detail.querySelector('small')!.textContent = [
@@ -160,7 +165,9 @@ function render() {
       child(row, 'div', a.title, 'title')
       const meta = child(row, 'div', '', 'meta')
       const pet = traits(a)
-      child(meta, 'span', '', 'dot').style.background = pet.accent
+      const dot = child(meta, 'span', '', 'dot')
+      dot.style.setProperty('--salt', pet.coat.salt)
+      dot.style.setProperty('--deep', pet.coat.deep)
       child(meta, 'b', names.get(a.key) || pet.name)
       child(meta, 'span', a.agent + (attention(a) ? ' · ' + labels[a.state] : ''))
       if (a.since > 0) {

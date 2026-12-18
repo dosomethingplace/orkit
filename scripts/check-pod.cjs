@@ -206,21 +206,23 @@ async function run() {
         document.body.style.margin='0'
         document.body.append(canvas)
         const c=canvas.getContext('2d')
-        c.fillStyle='#b1e8dc';c.fillRect(0,0,880,680)
+        c.fillStyle='#284965';c.fillRect(0,0,880,340)
+        c.fillStyle='#b1e8dc';c.fillRect(0,340,880,340)
         c.textAlign='center'
-        const seeds=[1,11,5,92,37,4,8,13,14,10,58,121,35,15,618,459]
+        const seeds=[1,11,5,92,37,19,8,58,14,10,13,121,35,15,618,459]
         seeds.forEach((seed,i)=>{
           const x=i%4*220,y=Math.floor(i/4)*170
           const p=traits({agent:'Codex',seed})
+          const light=i>=8
           c.save()
           c.translate(x+116,y+69)
           c.scale(1.19,1.19)
-          whale(c,p,0,i*.71,false,true)
+          whale(c,p,0,i*.71,false,light)
           c.restore()
-          c.fillStyle='#10161c';c.font='bold 16px system-ui'
+          c.fillStyle=light?'#10161c':'#fbf8ef';c.font='bold 16px system-ui'
           c.fillText(p.name,x+110,y+133)
-          c.fillStyle='#29495e';c.font='12px system-ui'
-          c.fillText(p.mood+' · '+(p.accessory==='None'?p.pattern:p.accessory),x+110,y+152)
+          c.fillStyle=light?'#29495e':'#dbe9f7';c.font='12px system-ui'
+          c.fillText(p.coat.name+' · '+(p.accessory==='None'?p.pattern:p.accessory),x+110,y+152)
         })
       `,
           resolveDir: require('node:path').resolve(root)

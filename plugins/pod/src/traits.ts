@@ -14,7 +14,20 @@ const names =
     ' '
   )
 
-// Use Orkit accents on small details only.
+// Keep the hue across themes, with a brighter tint against deep water.
+const coats = [
+  { name: 'Ink', salt: '#080d11', deep: '#080d11' },
+  { name: 'Iris', salt: '#59429f', deep: '#aa92ff' },
+  { name: 'Lagoon', salt: '#006c6a', deep: '#3cd3b1' },
+  { name: 'Cobalt', salt: '#2547aa', deep: '#669bff' },
+  { name: 'Coral', salt: '#bf4633', deep: '#ff7755' },
+  { name: 'Berry', salt: '#9b305a', deep: '#f17eab' },
+  { name: 'Kelp', salt: '#426222', deep: '#a1cd65' },
+  { name: 'Amber', salt: '#a55214', deep: '#ffb656' }
+] as const
+const pearl = { name: 'Pearl', salt: '#fbf8ef', deep: '#fbf8ef' }
+const frost = { name: 'Frost', salt: '#e2f7f5', deep: '#e2f7f5' }
+
 const accents = {
   Signal: '#ff6939',
   Seafoam: '#75ded0',
@@ -39,16 +52,9 @@ export function rarity(roll: number) {
 export function traits(activity: Activity) {
   const seed = activity.seed ?? hash(activity.key)
   const roll = (field: string) => hash(seed + '/' + field) / 4294967296
-  const pick = <T extends string>(field: string, items: readonly T[]) =>
+  const pick = <const T>(field: string, items: readonly T[]) =>
     items[Math.floor(roll(field) * items.length)]
   const tier = rarity(roll('rarity') * 1000)
-  const species = /codex/i.test(activity.agent)
-    ? 'Orca'
-    : /claude/i.test(activity.agent)
-      ? 'Dolphin'
-      : /gemini/i.test(activity.agent)
-        ? 'Porpoise'
-        : 'Whale'
   const palette =
     tier === 'Legendary'
       ? pick('special', ['Gold', 'Eclipse'])
@@ -63,7 +69,8 @@ export function traits(activity: Activity) {
         : pick('hat', ['Crown', 'Duck', 'Headphones'])
   return {
     seed,
-    species,
+    species: 'Orca' as const,
+    coat: palette === 'Pearl' ? pearl : palette === 'Inverse' ? frost : pick('coat', coats),
     tier,
     palette,
     accent: accents[palette],

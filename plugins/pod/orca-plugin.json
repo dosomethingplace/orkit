@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-pod",
   "name": "Orkit Pod",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "license": "MIT",
   "description": "Watch agent activity in a read-only ocean view. Each session has its own companion.",
   "engines": {

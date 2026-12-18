@@ -8,7 +8,7 @@
 
 ![Agent activity by status](images/cover.png)
 
-Each agent has a companion with its own markings and way of swimming. Select one to see its name, personality and accessories. The same session ID brings back the same companion, even in another terminal. Without a session ID, Pod uses the terminal ID or, as a last resort, the position in the list.
+Every agent gets an orca with a randomly assigned body color, markings and swimming style. Select one to see its name, personality and accessories. The same session ID brings back the same companion, even in another terminal. Without a session ID, Pod uses the terminal ID or, as a last resort, the position in the list.
 
 New companions swim in from the left and head right with the pod. At the surface, **?** means the agent is waiting for input. A companion with **!** trails behind when work is blocked or Orca reports a failure. Orange rings repeat while an agent waits for input. When work finishes, two mint rings spread from the companion as it fades in place. The task stays in the list. Select a companion or task for details. Pause stops only the animation.
 

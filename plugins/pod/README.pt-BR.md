@@ -8,7 +8,7 @@
 
 ![Agentes agrupados por status](images/cover.png)
 
-Cada agente tem um companheiro com manchas e um jeito de nadar próprios. Selecione um para ver o nome, a personalidade e os acessórios. Com o mesmo ID de sessão, o companheiro volta até em outro terminal. Se não houver ID de sessão, o Pod usa o ID do terminal ou, em último caso, a posição na lista.
+Cada agente tem uma orca. A cor do corpo, as manchas e o jeito de nadar são sorteados para cada sessão. Selecione um para ver o nome, a personalidade e os acessórios. Com o mesmo ID de sessão, o companheiro volta até em outro terminal. Se não houver ID de sessão, o Pod usa o ID do terminal ou, em último caso, a posição na lista.
 
 Os novos companheiros chegam pela esquerda e nadam para a direita com o grupo. Quando aguardam uma resposta, exibem **?** perto da superfície. Se houver um bloqueio ou o Orca informar uma falha, ficam um pouco atrás com um **!**. Enquanto aguardam uma resposta, emitem ondas alaranjadas em intervalos regulares. Ao terminar, emitem duas ondas verde-menta e desaparecem aos poucos sem sair do lugar. A tarefa continua na lista. Selecione um companheiro ou uma tarefa para ver os detalhes. A pausa só interrompe a animação.
 

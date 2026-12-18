@@ -91,8 +91,9 @@ export function whale(
   light: boolean,
   portrait?: 'sleep' | 'awake' | 'yawn'
 ) {
-  const body = p.palette === 'Pearl' ? salt : p.palette === 'Inverse' ? '#e2f7f5' : ink
-  const belly = body === ink ? salt : ink
+  const body = light ? p.coat.salt : p.coat.deep
+  const belly = p.tier === 'Epic' ? ink : salt
+  const eye = belly === ink ? salt : ink
   const accent = light
     ? (
         { Mist: '#4d6879', Seafoam: '#11887e', Sky: '#2b63ad', Inverse: '#11887e' } as Partial<
@@ -116,21 +117,13 @@ export function whale(
   fill(c, body, 'M5 0C-4 -3 -5 -14 -19 -13Q-18 -5 -10 0Q-17 5 -20 13Q-6 14 5 0')
   c.restore()
   fill(c, body, fins[p.fin])
-  const nose =
-    p.species === 'Dolphin'
-      ? 'C39 -14 38 -5 43 -4Q62 -3 51 3L37 9'
-      : p.species === 'Porpoise'
-        ? 'C42 -16 47 -3 43 4Q41 8 37 9'
-        : p.species === 'Whale'
-          ? 'C52 -18 52 -14 52 1Q52 11 37 12'
-          : 'C39 -16 52 -7 50 1Q49 6 37 12'
   const outline = new Path2D(
     'M-50 ' +
       (bend - 2) +
       'C-31 ' +
       (bend - 1) +
       ' -20 -21 13 -20Q20 -20 28 -18' +
-      nose +
+      'C39 -16 52 -7 50 1Q49 6 37 12' +
       'C15 32 -7 16 -23 9Q-39 ' +
       (bend + 1) +
       ' -50 ' +
@@ -145,7 +138,7 @@ export function whale(
   fill(c, belly, 'M-25 11C-10 10 4 15 17 6C23 2 24 -3 37 -2Q46 -2 55 2L51 20Q27 29 4 23Z')
   if (p.tier === 'Legendary') fill(c, accent, patches[p.pattern])
   if (blink || (p.eyes === 'Sleepy' && portrait !== 'awake')) {
-    c.strokeStyle = body
+    c.strokeStyle = eye
     c.lineWidth = 1.4
     c.lineCap = 'round'
     c.beginPath()
@@ -153,10 +146,10 @@ export function whale(
     c.quadraticCurveTo(33, 6, 35, 3)
     c.stroke()
   } else {
-    ellipse(c, body, 33, 3.4, p.eyes === 'Wink' ? 1.7 : 2.15, p.eyes === 'Cool' ? 1.4 : 2.15)
+    ellipse(c, eye, 33, 3.4, p.eyes === 'Wink' ? 1.7 : 2.15, p.eyes === 'Cool' ? 1.4 : 2.15)
     if (p.eyes === 'Bright') ellipse(c, belly, 33.6, 2.7, 0.58)
   }
-  if (portrait === 'yawn') ellipse(c, body, 39, 7, 2, 3)
+  if (portrait === 'yawn') ellipse(c, eye, 39, 7, 2, 3)
   c.restore()
   c.save()
   c.translate(7, 8)

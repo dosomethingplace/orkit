@@ -60,3 +60,20 @@ test('rarity bands use parts per thousand', () => {
     assert.equal(rolls.filter((r) => r === tier).length, count)
   }
 })
+
+test('all products share the same orca and colors for a given seed', () => {
+  for (const agent of ['Claude', 'Gemini', 'Other']) {
+    assert.deepEqual(traits({ ...task, agent }), traits(task))
+  }
+})
+
+test('ordinary sessions vary body color independently of accent in both themes', () => {
+  const school = Array.from({ length: 128 }, (_, seed) => traits({ ...task, seed })).filter(
+    (p) => p.tier === 'Common'
+  )
+  for (const mode of ['salt', 'deep'] as const) {
+    assert.ok(new Set(school.map((p) => p.coat[mode])).size >= 5)
+    const peers = school.filter((p) => p.palette === school[0].palette)
+    assert.ok(new Set(peers.map((p) => p.coat[mode])).size > 1)
+  }
+})
