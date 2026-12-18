@@ -1,0 +1,199 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <rect x="0" y="0" width="1600" height="1000" rx="0" fill="#75DED0"/>
+  <g transform="translate(82 60) scale(0.140625)">
+    <g transform="translate(-119 -259) scale(1)">
+      <path fill="#000" fill-rule="evenodd" d="     M120 452 C120 420 146 390 179 390 H210 V342     C210 297 246 260 292 260 H466 C511 260 548 297 548 342 V392     C633 405 703 449 703 494 C703 521 686 542 655 559     C617 580 598 623 571 641 Q557 653 534 653 H177     C145 653 120 628 120 597 Z     M266 390 V347 C266 326 283 309 304 309 H455     C476 309 493 326 493 347 V390 Z"/>
+      <path fill="#fff" d="     M394 514 C408 489 462 445 529 445     C548 445 566 448 577 454 Q583 457 578 464     C548 507 449 537 399 524 Q391 521 394 514 Z     M245 640 C339 621 449 585 486 559     C515 538 531 506 579 494 C614 485 651 492 689 501     C683 522 668 537 644 550 C602 574 573 605 528 623     C481 642 429 640 357 640 Z"/>
+      <circle cx="606.5" cy="511" r="12.8" fill="#000"/>
+      <g fill="#000">
+        <path fill-rule="evenodd" d="M895 345C809 345 743 408 743 494S807 643 895 643 1046 582 1046 494 981 345 895 345ZM895 413C938 413 971 447 971 494S938 575 895 575 819 542 819 494 852 413 895 413Z"/>
+        <path d="M1060 423H1127V453Q1152 413 1189 421V491C1155 485 1128 500 1128 541V638H1060Z"/>
+        <path d="M1205 340H1272V494L1332 423H1411L1336 519 1415 638H1334L1288 567 1272 588V638H1205Z"/>
+        <circle cx="1457" cy="371.5" r="39"/>
+        <path d="M1423 423H1491V638H1423Z"/>
+        <path d="M1507 423H1517Q1536 423 1536 405V366H1604V423H1654V480H1604V548Q1604 588 1654 568V636Q1629 645 1601 642C1558 638 1536 615 1536 568V480H1507Z"/>
+      </g>
+    </g>
+  </g>
+  <text x="73" y="315" font-size="190" font-family="Arial,sans-serif" letter-spacing="-5" font-weight="700" fill="#080D11">Marks</text>
+  <g transform="translate(444 -3) scale(0.73)">
+    <circle cx="1254" cy="244" r="198" fill="#FBF8EF"/>
+    <path fill="#179F98" d="M750 511C900 500 1080 331 1320 352C1440 363 1518 297 1600 257V520H640Z"/>
+    <path fill="#080D11" d="M642 513C843 465 933 378 1098 336C1195 311 1192 181 1294 117Q1310 108 1306 125C1282 239 1300 282 1392 306C1499 333 1575 394 1620 471L1600 520H642Z"/>
+    <path fill="#FBF8EF" d="M1357 341C1391 327 1482 365 1493 390C1439 398 1370 369 1357 341Z"/>
+    <path fill="#FBF8EF" d="M540 520C974 439 1136 525 1385 427C1460 397 1548 399 1600 409V520Z"/>
+    <path fill="#080D11" d="M580 520C911 456 1160 559 1442 443C1504 419 1573 418 1600 420V520Z"/>
+  </g>
+  <rect x="0" y="376" width="1600" height="624" rx="0" fill="#080D11"/>
+  <g transform="translate(0 0) scale(1)">
+    <rect x="0" y="376" width="800" height="624" rx="0" fill="#10161C"/>
+    <text x="78" y="475" font-size="50" font-family="Arial,sans-serif" letter-spacing="-1" font-weight="700" fill="#EDF2F3">Deep</text>
+    <text x="566" y="469" font-size="23" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#A1B0BB">FILE ICONS</text>
+    <rect x="78" y="510" width="643" height="2" rx="0" fill="#313E49"/>
+    <g transform="translate(79 560) scale(5.125)">
+      <path fill="#F36533" d="M1 4Q1 2 3 2H6L8 4H13Q15 4 15 6V12Q15 14 13 14H3Q1 14 1 12Z"/>
+      <path fill="#FFFFFF" d="M5 11Q9 10.7 12 8L11.7 10Q10.8 12 5 11Z"/>
+    </g>
+    <g transform="translate(190 560) scale(5.125)">
+      <path fill="#778A9B" d="M1 4Q1 2 3 2H6L8 4H13Q15 4 15 6V12Q15 14 13 14H3Q1 14 1 12Z"/>
+      <path fill="#468DE7" d="M1 13L3 7Q3.3 6 4.5 6H14Q16 6 15.6 7.7L14 13Q13.7 14 12 14H2Z"/>
+      <path fill="#FFFFFF" d="M5 11Q9 10.7 12 8L11.7 10Q10.8 12 5 11Z"/>
+    </g>
+    <g transform="translate(301 560) scale(5.125)">
+      <path fill="#F36533" d="M.5 7Q.5 5 2.5 5H10Q14 5 15.5 9Q16 10 11.5 13.5H2.5Q.5 13.5 .5 11.5Z"/>
+      <path fill="none" stroke="#F36533" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M4 6V4Q4 2 6 2H8Q10 2 10 4V6"/>
+      <path fill="#FFFFFF" d="M4 12.6Q8 12 10 10Q12 8 15 9.6Q12.5 13 4 12.6Z M7 9Q8 6 12 6.7Q10.5 9 7 9Z"/>
+      <circle fill="#0F1D29" cx="13" cy="10.2" r="0.55"/>
+    </g>
+    <g transform="translate(412 560) scale(5.125)">
+      <path fill="#DC594E" d="M8 0L15 4V12L8 16L1 12V4Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M2 4.5L8 8L14 4.5M8 8V14 M5 2.8L11 6.2V9"/>
+    </g>
+    <g transform="translate(523 560) scale(5.125)">
+      <path fill="#169F98" d="M1 2Q5 1 8 3Q11 1 15 2V14Q11 13 8 15Q5 13 1 14Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M8 4V13 M3 5L5.3 5.4 M3 8L5.3 8.4 M10.7 5.4L13 5"/>
+    </g>
+    <g transform="translate(634 560) scale(5.125)">
+      <path fill="none" stroke="#DC971B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 2Q3.5 2 3.5 4V6Q3.5 8 1.5 8Q3.5 8 3.5 10V12Q3.5 14 6 14 M10 2Q12.5 2 12.5 4V6Q12.5 8 14.5 8Q12.5 8 12.5 10V12Q12.5 14 10 14"/>
+      <circle fill="#DC971B" cx="8" cy="8" r="1.25"/>
+    </g>
+    <g transform="translate(79 693) scale(5.125)">
+      <path fill="#317BE0" d="M4 1H12Q15 1 15 4V12Q15 15 12 15H4Q1 15 1 12V4Q1 1 4 1Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 5H7 M5 5V11 M12.5 5.5Q9 4 9 6.5Q9 7.5 11 8Q13.5 8.7 12.5 10.5Q11.5 12 9 10.8"/>
+    </g>
+    <g transform="translate(190 693) scale(5.125)">
+      <path fill="#F3CA42" d="M4 1H12Q15 1 15 4V12Q15 15 12 15H4Q1 15 1 12V4Q1 1 4 1Z"/>
+      <path fill="none" stroke="#0F1D29" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6.5 5V9Q6.5 12.7 3 10.7 M12.5 5.5Q9 4 9 6.5Q9 7.5 11 8Q13.5 8.7 12.5 10.5Q11.5 12 9 10.8"/>
+    </g>
+    <g transform="translate(301 693) scale(5.125)">
+      <path fill="none" stroke="#169F98" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M14.8 8C14.8 12 1.2 12 1.2 8S14.8 4 14.8 8Z M11.4 14C8 16 1.2 4 4.6 2S14.8 12 11.4 14Z M4.6 14C1.2 12 8 0 11.4 2S8 16 4.6 14Z"/>
+      <circle fill="#169F98" cx="8" cy="8" r="1.55"/>
+    </g>
+    <g transform="translate(412 693) scale(5.125)">
+      <path fill="#29A877" d="M0 2H4L8 9L12 2H16L8 15Z"/>
+      <path fill="#597BAC" d="M4 2H6.6L8 4.5L9.4 2H12L8 9Z"/>
+    </g>
+    <g transform="translate(523 693) scale(5.125)">
+      <path fill="none" stroke="#F36533" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 4L1.5 8L5 12M11 4L14.5 8L11 12M9.5 2L6.5 14"/>
+    </g>
+    <g transform="translate(634 693) scale(5.125)">
+      <path fill="none" stroke="#9462DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6.5 2L4.5 14M11.5 2L9.5 14M2.5 6H14M2 10H13.5"/>
+    </g>
+    <g transform="translate(79 826) scale(5.125)">
+      <path fill="#F36533" d="M7 1Q8 0 9 1L15 7Q16 8 15 9L9 15Q8 16 7 15L1 9Q0 8 1 7Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M5 3L11 9M8 6V12"/>
+      <circle fill="#FFFFFF" cx="8" cy="6" r="1.5"/>
+      <circle fill="#FFFFFF" cx="11" cy="9" r="1.3"/>
+      <circle fill="#FFFFFF" cx="8" cy="12" r="1.3"/>
+    </g>
+    <g transform="translate(190 826) scale(5.125)">
+      <path fill="#468DE7" d="M.5 8H12L15.5 6Q15 14 7 14Q2 14 .5 8Z M2 5H5V7H2Z M6 5H9V7H6Z M6 2H9V4H6Z M10 5H13V7H10Z"/>
+      <circle fill="#FFFFFF" cx="4" cy="10" r="1"/>
+    </g>
+    <g transform="translate(301 826) scale(5.125)">
+      <path fill="#576DEC" d="M2 4C2 0 14 0 14 4V12C14 16 2 16 2 12Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M3 5Q8 8 13 5M3 9Q8 12 13 9"/>
+    </g>
+    <g transform="translate(412 826) scale(5.125)">
+      <path fill="#9462DB" d="M4 1H12Q15 1 15 4V12Q15 15 12 15H4Q1 15 1 12V4Q1 1 4 1Z"/>
+      <path fill="#F6EAFD" d="M2.5 12L6.5 6L9.5 10L11.5 8L14 12Z"/>
+      <circle fill="#FFFFFF" cx="11" cy="5" r="1.6"/>
+    </g>
+    <g transform="translate(523 826) scale(5.125)">
+      <path fill="none" stroke="#D65483" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" d="M2 12Q2 4 8 4Q14 4 14 12M2 4H14"/>
+      <path fill="#D65483" d="M6 2H10V6H6ZM.5 11H4V14.5H.5ZM12 11H15.5V14.5H12Z"/>
+      <circle fill="#D65483" cx="2" cy="4" r="1.4"/>
+      <circle fill="#D65483" cx="14" cy="4" r="1.4"/>
+    </g>
+    <g transform="translate(634 826) scale(5.125)">
+      <circle fill="#229565" cx="8" cy="8" r="7"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8L7 11L12 5"/>
+    </g>
+  </g>
+  <g transform="translate(800 0) scale(1)">
+    <rect x="0" y="376" width="800" height="624" rx="0" fill="#FCFAF5"/>
+    <text x="78" y="475" font-size="50" font-family="Arial,sans-serif" letter-spacing="-1" font-weight="700" fill="#1A232B">Salt</text>
+    <text x="566" y="469" font-size="23" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#546270">FILE ICONS</text>
+    <rect x="78" y="510" width="643" height="2" rx="0" fill="#DBD8CF"/>
+    <g transform="translate(79 560) scale(5.125)">
+      <path fill="#F36533" d="M1 4Q1 2 3 2H6L8 4H13Q15 4 15 6V12Q15 14 13 14H3Q1 14 1 12Z"/>
+      <path fill="#FFFFFF" d="M5 11Q9 10.7 12 8L11.7 10Q10.8 12 5 11Z"/>
+    </g>
+    <g transform="translate(190 560) scale(5.125)">
+      <path fill="#778A9B" d="M1 4Q1 2 3 2H6L8 4H13Q15 4 15 6V12Q15 14 13 14H3Q1 14 1 12Z"/>
+      <path fill="#468DE7" d="M1 13L3 7Q3.3 6 4.5 6H14Q16 6 15.6 7.7L14 13Q13.7 14 12 14H2Z"/>
+      <path fill="#FFFFFF" d="M5 11Q9 10.7 12 8L11.7 10Q10.8 12 5 11Z"/>
+    </g>
+    <g transform="translate(301 560) scale(5.125)">
+      <path fill="#F36533" d="M.5 7Q.5 5 2.5 5H10Q14 5 15.5 9Q16 10 11.5 13.5H2.5Q.5 13.5 .5 11.5Z"/>
+      <path fill="none" stroke="#F36533" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M4 6V4Q4 2 6 2H8Q10 2 10 4V6"/>
+      <path fill="#FFFFFF" d="M4 12.6Q8 12 10 10Q12 8 15 9.6Q12.5 13 4 12.6Z M7 9Q8 6 12 6.7Q10.5 9 7 9Z"/>
+      <circle fill="#0F1D29" cx="13" cy="10.2" r="0.55"/>
+    </g>
+    <g transform="translate(412 560) scale(5.125)">
+      <path fill="#DC594E" d="M8 0L15 4V12L8 16L1 12V4Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M2 4.5L8 8L14 4.5M8 8V14 M5 2.8L11 6.2V9"/>
+    </g>
+    <g transform="translate(523 560) scale(5.125)">
+      <path fill="#169F98" d="M1 2Q5 1 8 3Q11 1 15 2V14Q11 13 8 15Q5 13 1 14Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M8 4V13 M3 5L5.3 5.4 M3 8L5.3 8.4 M10.7 5.4L13 5"/>
+    </g>
+    <g transform="translate(634 560) scale(5.125)">
+      <path fill="none" stroke="#DC971B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 2Q3.5 2 3.5 4V6Q3.5 8 1.5 8Q3.5 8 3.5 10V12Q3.5 14 6 14 M10 2Q12.5 2 12.5 4V6Q12.5 8 14.5 8Q12.5 8 12.5 10V12Q12.5 14 10 14"/>
+      <circle fill="#DC971B" cx="8" cy="8" r="1.25"/>
+    </g>
+    <g transform="translate(79 693) scale(5.125)">
+      <path fill="#317BE0" d="M4 1H12Q15 1 15 4V12Q15 15 12 15H4Q1 15 1 12V4Q1 1 4 1Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 5H7 M5 5V11 M12.5 5.5Q9 4 9 6.5Q9 7.5 11 8Q13.5 8.7 12.5 10.5Q11.5 12 9 10.8"/>
+    </g>
+    <g transform="translate(190 693) scale(5.125)">
+      <path fill="#F3CA42" d="M4 1H12Q15 1 15 4V12Q15 15 12 15H4Q1 15 1 12V4Q1 1 4 1Z"/>
+      <path fill="none" stroke="#0F1D29" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6.5 5V9Q6.5 12.7 3 10.7 M12.5 5.5Q9 4 9 6.5Q9 7.5 11 8Q13.5 8.7 12.5 10.5Q11.5 12 9 10.8"/>
+    </g>
+    <g transform="translate(301 693) scale(5.125)">
+      <path fill="none" stroke="#169F98" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M14.8 8C14.8 12 1.2 12 1.2 8S14.8 4 14.8 8Z M11.4 14C8 16 1.2 4 4.6 2S14.8 12 11.4 14Z M4.6 14C1.2 12 8 0 11.4 2S8 16 4.6 14Z"/>
+      <circle fill="#169F98" cx="8" cy="8" r="1.55"/>
+    </g>
+    <g transform="translate(412 693) scale(5.125)">
+      <path fill="#29A877" d="M0 2H4L8 9L12 2H16L8 15Z"/>
+      <path fill="#597BAC" d="M4 2H6.6L8 4.5L9.4 2H12L8 9Z"/>
+    </g>
+    <g transform="translate(523 693) scale(5.125)">
+      <path fill="none" stroke="#F36533" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 4L1.5 8L5 12M11 4L14.5 8L11 12M9.5 2L6.5 14"/>
+    </g>
+    <g transform="translate(634 693) scale(5.125)">
+      <path fill="none" stroke="#9462DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6.5 2L4.5 14M11.5 2L9.5 14M2.5 6H14M2 10H13.5"/>
+    </g>
+    <g transform="translate(79 826) scale(5.125)">
+      <path fill="#F36533" d="M7 1Q8 0 9 1L15 7Q16 8 15 9L9 15Q8 16 7 15L1 9Q0 8 1 7Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" d="M5 3L11 9M8 6V12"/>
+      <circle fill="#FFFFFF" cx="8" cy="6" r="1.5"/>
+      <circle fill="#FFFFFF" cx="11" cy="9" r="1.3"/>
+      <circle fill="#FFFFFF" cx="8" cy="12" r="1.3"/>
+    </g>
+    <g transform="translate(190 826) scale(5.125)">
+      <path fill="#468DE7" d="M.5 8H12L15.5 6Q15 14 7 14Q2 14 .5 8Z M2 5H5V7H2Z M6 5H9V7H6Z M6 2H9V4H6Z M10 5H13V7H10Z"/>
+      <circle fill="#FFFFFF" cx="4" cy="10" r="1"/>
+    </g>
+    <g transform="translate(301 826) scale(5.125)">
+      <path fill="#576DEC" d="M2 4C2 0 14 0 14 4V12C14 16 2 16 2 12Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M3 5Q8 8 13 5M3 9Q8 12 13 9"/>
+    </g>
+    <g transform="translate(412 826) scale(5.125)">
+      <path fill="#9462DB" d="M4 1H12Q15 1 15 4V12Q15 15 12 15H4Q1 15 1 12V4Q1 1 4 1Z"/>
+      <path fill="#F6EAFD" d="M2.5 12L6.5 6L9.5 10L11.5 8L14 12Z"/>
+      <circle fill="#FFFFFF" cx="11" cy="5" r="1.6"/>
+    </g>
+    <g transform="translate(523 826) scale(5.125)">
+      <path fill="none" stroke="#D65483" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" d="M2 12Q2 4 8 4Q14 4 14 12M2 4H14"/>
+      <path fill="#D65483" d="M6 2H10V6H6ZM.5 11H4V14.5H.5ZM12 11H15.5V14.5H12Z"/>
+      <circle fill="#D65483" cx="2" cy="4" r="1.4"/>
+      <circle fill="#D65483" cx="14" cy="4" r="1.4"/>
+    </g>
+    <g transform="translate(634 826) scale(5.125)">
+      <circle fill="#229565" cx="8" cy="8" r="7"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8L7 11L12 5"/>
+    </g>
+  </g>
+</svg>
