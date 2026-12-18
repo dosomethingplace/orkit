@@ -1,0 +1,129 @@
+{
+  "catalogVersion": 2,
+  "name": "Orkit",
+  "owner": "qpwoei0123",
+  "plugins": [
+    {
+      "id": "qpwoei0123.orkit-tide",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/qpwoei0123/orkit.git",
+        "ref": "main",
+        "path": "plugins/tide"
+      },
+      "description": "Deep and Salt. Two coordinated themes for Orca, from the file tree and diffs to syntax and terminal colors.",
+      "categories": [
+        "themes",
+        "terminal"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "commit": "041f8fad94b940c9a0cb00819b1afce07a3a1f71",
+          "contentHash": "d092246769874acace084e3b12d5daae6eb566dd6192ee7db6338fca9367b406",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Tide",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Salt"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Salt"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/tide/images/icon.png",
+              "alt": "Orkit Tide",
+              "sha256": "aa93c5a691589f766e1644e325550f2e10d9c7635f9c0dea32be8af0271e2262",
+              "width": 512,
+              "height": 512
+            },
+            "cover": {
+              "path": "plugins/tide/images/cover.png",
+              "alt": "Deep and Salt editor palettes against the Orkit swell.",
+              "sha256": "7a43a3d894435ccb62a3cf1594ab5beb2477d6f3fc54467d2f2175403b5f32ee",
+              "width": 1600,
+              "height": 1000
+            }
+          },
+          "themePreview": [
+            {
+              "label": "Orkit Tide · Deep",
+              "base": "dark",
+              "background": "#10161C",
+              "foreground": "#EDF2F3",
+              "accent": "#FF6939",
+              "surface": "#0A1015"
+            },
+            {
+              "label": "Orkit Tide · Salt",
+              "base": "light",
+              "background": "#FCFAF5",
+              "foreground": "#1A232B",
+              "accent": "#B83D13",
+              "surface": "#F0EDE5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qpwoei0123.orkit-marks",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/qpwoei0123/orkit.git",
+        "ref": "main",
+        "path": "plugins/marks"
+      },
+      "description": "Compact file and folder icons drawn on a 16-pixel grid for light and dark workspaces.",
+      "categories": [
+        "themes",
+        "icons"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "commit": "041f8fad94b940c9a0cb00819b1afce07a3a1f71",
+          "contentHash": "652aea7d60731239c5a35dbf2824def717de4618c3ab58f2d0a7b9c456749eba",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Marks",
+          "contributes": [
+            {
+              "kind": "iconThemes",
+              "name": "Orkit Marks"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/marks/images/icon.png",
+              "alt": "Orkit Marks",
+              "sha256": "8fcc62f43ef5d60698d99b96bde8df861b50235c31d3bfaf9655f3ef0429cdb9",
+              "width": 512,
+              "height": 512
+            },
+            "cover": {
+              "path": "plugins/marks/images/cover.png",
+              "alt": "Orkit Marks file and folder icons on ink and salt surfaces.",
+              "sha256": "6af726548555bdd48f070736b0cef6bbc687c2ed01294861dc69767cc775f5f9",
+              "width": 1600,
+              "height": 1000
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -27,17 +27,17 @@ orca plugin dev load ./plugins/marks --json
 
 현재 카탈로그는 **로컬 배포 준비본**입니다. 출처로 지정한 `qpwoei0123/orkit`은 예정 주소입니다. 원격에 카탈로그와 고정된 커밋이 모두 있어야 카탈로그 설치가 가능합니다. 로컬 폴더 등록은 원격 없이 동작합니다.
 
-1. 새 플러그인은 `plugins/<이름>/orca-plugin.json`으로 만듭니다. 기존 항목을 변경하면 해당 플러그인의 버전을 올립니다.
+1. 새 플러그인은 `plugins/<이름>/orca-plugin.json`으로 만들고 [카탈로그](orca-catalog.json)에 `id`, `source`, `categories`, 빈 `releases` 배열을 추가합니다. `source.path`는 플러그인 폴더를 가리킵니다. 기존 플러그인 파일을 변경하면 버전을 올립니다.
 2. Tide나 Marks의 색상과 아이콘이 바뀌면 `node scripts/preview.mjs`로 미리보기 데이터를 갱신하고 표지 이미지를 확인합니다.
-3. 아래 검증을 거쳐 플러그인 파일을 먼저 커밋합니다. `orca plugin release-entry ./plugins/tide --json`처럼 각 플러그인에 대해 실행하면 커밋과 콘텐츠 해시가 나옵니다.
-4. [카탈로그](orca-catalog.json)에서 `source.path`에 플러그인 하위 경로를 넣고 `releases` 맨 앞에 새 항목을 둡니다. 이전 버전의 커밋은 그대로 둡니다. 카탈로그 검증 후 카탈로그 변경을 별도 커밋합니다.
+3. 테스트와 플러그인 검증을 마친 뒤 플러그인 파일을 먼저 커밋합니다.
+4. `node scripts/catalog.mjs --write`로 [카탈로그](orca-catalog.json)를 갱신합니다. [갱신 스크립트](scripts/catalog.mjs)는 Orca의 `release-entry`로 새 버전의 커밋과 해시를 가져오고, 테마 색상표를 추가합니다. 이전 버전의 커밋과 해시는 유지하고 표지와 아이콘은 최신 버전에만 둡니다. 카탈로그 검증 후 변경분을 별도로 커밋합니다.
 
 ```sh
 orca plugin test . --json
 orca plugin check ./plugins/tide --json
 orca plugin check ./plugins/marks --json
 node scripts/preview.mjs --check
-orca plugin validate ./orca-catalog.json --json
+node scripts/catalog.mjs --check
 ```
 
 테스트는 저장소 루트의 [tests](tests/)에 있습니다. 두 플러그인은 모두 데이터만 담고 있으며 실행 권한을 요청하지 않습니다.
