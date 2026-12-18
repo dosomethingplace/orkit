@@ -8,6 +8,8 @@
 
 ![Agentes agrupados por status](images/cover.png)
 
+Cada golfinho representa um agente. Selecione um golfinho ou uma tarefa para ver os detalhes. Na superfície, **?** indica que o agente aguarda uma resposta e **!** indica um bloqueio ou uma falha informada pelo Orca. Ao concluir uma tarefa, o golfinho salta. Você pode pausar a animação sem interromper os agentes.
+
 Abra o **Orkit Pod** na barra lateral do Orca. O espaço de trabalho ativo aparece no topo. Os agentes em espera ou bloqueados aparecem primeiro, seguidos pelos que estão trabalhando e pelos que já terminaram. O tempo indica há quanto tempo o agente está no estado atual ou quando terminou. Se não houver título, o Pod mostra o provedor e a posição na lista.
 
 - Em **New agent**, escolha Codex, Claude Code ou Gemini. Se quiser, escreva uma tarefa e clique em **Start** para iniciar o agente em um terminal em segundo plano. Configure a CLI correspondente no Orca antes de começar.

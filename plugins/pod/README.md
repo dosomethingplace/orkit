@@ -8,6 +8,8 @@
 
 ![Agent activity by status](images/cover.png)
 
+Each dolphin represents an agent. Select a dolphin or a task to see its details. A **?** at the surface means an agent is waiting, and **!** means it is blocked or Orca reported a failure. A leap marks a newly completed task. Use the pause button to stop motion without stopping agents.
+
 Open **Orkit Pod** in the Orca sidebar. The focused workspace appears at the top. Agents that are waiting or blocked come first, followed by working and completed agents. Times show how long an agent has been in its current state or when it finished. If Orca supplies no title, Pod shows the provider and its position in the list.
 
 - **New agent** opens a form. Choose Codex, Claude Code or Gemini, optionally write a task, then press **Start** to launch in a background terminal. The selected CLI must be set up in Orca.

@@ -2,26 +2,57 @@ import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import * as main from './worker'
 
 const workspace = { workspaceId: 'here', displayName: 'Demo', branch: 'main', terminals: [] }
-const session = { hostId: 'local', branch: 'main', createdAt: 5, messageCount: 2, totalTokens: 42, workspaceId: 'here', agent: 'codex', title: 'Previous', sessionId: 's1', updatedAt: 10, running: false }
+const session = {
+  hostId: 'local',
+  branch: 'main',
+  createdAt: 5,
+  messageCount: 2,
+  totalTokens: 42,
+  workspaceId: 'here',
+  agent: 'codex',
+  title: 'Previous',
+  sessionId: 's1',
+  updatedAt: 10,
+  running: false
+}
 
 async function fixture() {
   const host = mockHost({
     capabilities: ['workspace:read', 'agent:read', 'history:read', 'agent:launch'],
     results: {
       'workspace.readContext': workspace,
-      'agents.list': { agents: [{ terminalId: 't1', state: 'waiting', title: 'Terminal', task: { title: 'Check icons' }, agent: 'codex', stateStartedAt: 5 }] },
-      'agent.listSessions': { truncated: false, sessions: [session, { ...session, workspaceId: 'other', sessionId: 's2' }] },
+      'agents.list': {
+        agents: [
+          {
+            terminalId: 't1',
+            state: 'waiting',
+            title: 'Terminal',
+            task: { title: 'Check icons' },
+            agent: 'codex',
+            stateStartedAt: 5
+          }
+        ]
+      },
+      'agent.listSessions': {
+        truncated: false,
+        sessions: [session, { ...session, workspaceId: 'other', sessionId: 's2' }]
+      },
       'agent.launch': { terminalId: 't1' },
       'agent.resume': { started: true, terminalId: 't2' }
     }
   })
-  return { host, worker: await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] }) }
+  return {
+    host,
+    worker: await mountWorker(main, { host, events: ['workspace.changed', 'agent.status.changed'] })
+  }
 }
 
 test('shows the workspace task without reading history and clears on close', async () => {
   const { host, worker } = await fixture()
   assert.deepEqual(await worker.request('pod.board'), {
-    id: 'here', name: 'Demo', agents: [{ title: 'Check icons', agent: 'Codex', state: 'waiting', since: 5 }]
+    id: 'here',
+    name: 'Demo',
+    agents: [{ key: 'terminal:t1', title: 'Check icons', agent: 'Codex', state: 'waiting', since: 5 }]
   })
   assert.deepEqual(host.callsOf('agent.listSessions'), [])
   // Orca delivers current context once on subscription, then once for each change.
@@ -40,7 +71,9 @@ test('launch is explicit and rejects stale workspaces and unknown providers', as
   // @ts-expect-error A forged request bypasses the panel's provider choices.
   await assert.rejects(worker.request('pod.start', { ...input, agent: 'unknown' }))
   await worker.request('pod.start', input)
-  assert.deepEqual(host.callsOf('agent.launch'), [{ workspaceId: 'here', agent: 'claude', prompt: 'Review' }])
+  assert.deepEqual(host.callsOf('agent.launch'), [
+    { workspaceId: 'here', agent: 'claude', prompt: 'Review' }
+  ])
   await worker.deactivate()
 })
 
@@ -54,6 +87,34 @@ test('only resumes a recent session in this workspace and skips running sessions
   assert.deepEqual(await worker.request('pod.resume', input), { started: true })
   host.respond('agent.listSessions', { truncated: false, sessions: [{ ...session, running: true }] })
   assert.deepEqual(await worker.request('pod.resume', input), { started: false })
-  assert.deepEqual(host.callsOf('agent.resume'), [{ workspaceId: 'here', agent: 'codex', sessionId: 's1' }])
+  assert.deepEqual(host.callsOf('agent.resume'), [
+    { workspaceId: 'here', agent: 'codex', sessionId: 's1' }
+  ])
+  await worker.deactivate()
+})
+
+test('reports a live failure only for the matching terminal and status timestamp', async () => {
+  const { host, worker } = await fixture()
+  const task = { terminalId: 't1', title: 'Check', agent: 'codex', state: 'done', stateStartedAt: 42 }
+  host.respond('agents.list', { agents: [task, { ...task, terminalId: 't2' }] })
+  await worker.emit('agent.status.changed', {
+    workspaceId: 'here',
+    terminalId: 't1',
+    paneKey: 'pane',
+    receivedAt: 43,
+    state: 'done',
+    mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 42 }
+  })
+  const board = await worker.request('pod.board')
+  assert.deepEqual(
+    board?.agents.map((a) => a.state),
+    ['failed', 'done']
+  )
+  assert.deepEqual(
+    board?.agents.map((a) => a.agent),
+    ['Codex · 1', 'Codex · 2']
+  )
+  host.respond('agents.list', { agents: [{ ...task, stateStartedAt: 90 }] })
+  assert.equal((await worker.request('pod.board'))?.agents[0].state, 'done')
   await worker.deactivate()
 })
