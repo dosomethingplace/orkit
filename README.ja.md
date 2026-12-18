@@ -1,7 +1,7 @@
 ![Orkit — A toolkit for Orca.](assets/brand/horizon.svg)
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong>
+  <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
 Orkit は Orca 用の[プラグインカタログ](orca-catalog.json)です。Tide でエディターとターミナルの配色を揃え、Marks でファイルやフォルダーを見分けやすくできます。どちらか一方だけでも使えます。

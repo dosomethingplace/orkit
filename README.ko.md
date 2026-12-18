@@ -1,7 +1,7 @@
 ![Orkit — A toolkit for Orca.](assets/brand/horizon.svg)
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>
+  <a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a>
 </p>
 
 Orkit은 Orca용 [플러그인 카탈로그](orca-catalog.json)입니다. Tide로 앱과 터미널의 색을 맞추고, Marks로 파일과 폴더를 구분할 수 있습니다. 두 플러그인은 따로 설치할 수 있습니다.
