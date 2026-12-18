@@ -27,4 +27,4 @@ Instala solo Orkit Tide desde https://github.com/qpwoei0123/orkit
 Sigue las instrucciones de INSTALL.md.
 ```
 
-[Instalación manual](INSTALL.md#manual-installation) · [Catálogo de plugins](orca-catalog.json) · [Cómo contribuir](CONTRIBUTING.md)
+[Instalación manual](INSTALL.md#manual-installation) · [Catálogo de plugins](orca-catalog.json) · [Cómo contribuir](CONTRIBUTING.md) · [MIT](LICENSE) · [Recursos de marca](BRAND.md)

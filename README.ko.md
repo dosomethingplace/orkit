@@ -27,4 +27,4 @@ https://github.com/qpwoei0123/orkit
 INSTALL.md에 따라 Orkit Tide만 설치해 줘.
 ```
 
-[직접 설치하기](INSTALL.md#manual-installation) · [플러그인 카탈로그](orca-catalog.json) · [기여 가이드](CONTRIBUTING.md)
+[직접 설치하기](INSTALL.md#manual-installation) · [플러그인 카탈로그](orca-catalog.json) · [기여 가이드](CONTRIBUTING.md) · [MIT](LICENSE) · [브랜드 자산](BRAND.md)

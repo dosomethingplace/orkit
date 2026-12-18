@@ -26,4 +26,4 @@
 请按照 https://github.com/qpwoei0123/orkit 中的 INSTALL.md 仅安装 Orkit Tide。
 ```
 
-[手动安装](INSTALL.md#manual-installation) · [插件目录](orca-catalog.json) · [贡献指南](CONTRIBUTING.md)
+[手动安装](INSTALL.md#manual-installation) · [插件目录](orca-catalog.json) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE) · [品牌素材](BRAND.md)

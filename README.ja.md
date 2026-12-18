@@ -26,4 +26,4 @@ https://github.com/qpwoei0123/orkit の INSTALL.md に従って Orkit をイン�
 https://github.com/qpwoei0123/orkit の INSTALL.md に従って Orkit Tide だけをインストールしてください。
 ```
 
-[手動でインストール](INSTALL.md#manual-installation) · [プラグインカタログ](orca-catalog.json) · [コントリビューションガイド](CONTRIBUTING.md)
+[手動でインストール](INSTALL.md#manual-installation) · [プラグインカタログ](orca-catalog.json) · [コントリビューションガイド](CONTRIBUTING.md) · [MIT](LICENSE) · [ブランド素材](BRAND.md)
