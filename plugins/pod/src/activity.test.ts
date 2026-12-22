@@ -1,5 +1,6 @@
 import { assert, test } from 'orca/testing'
 import { activityFeed, attention, type Activity } from './activity'
+import { traits } from './traits'
 
 const workspace = { workspaceId: 'here', displayName: 'Demo', branch: 'main', terminals: [] }
 const finished = {
@@ -95,6 +96,215 @@ test('a chat has no terminal, so its failure follows the session', () => {
   assert.deepEqual(states(feed, 90), ['done', 'done'], 'a later run succeeded')
   feed.onStatus({ ...report, mainAgent: { ...failure.mainAgent, outcome: 'success' } })
   assert.deepEqual(states(feed), ['done', 'done'])
+})
+
+// A chat has no session ID until its agent has started, so neither the list nor an event names it.
+const fresh = { terminalId: null, sessionId: null, title: null, agent: 'claude' }
+const working = (stateStartedAt: number, sessionId: string | null = null) => ({
+  ...fresh,
+  sessionId,
+  state: 'working' as const,
+  stateStartedAt
+})
+const done = (stateStartedAt: number, sessionId: string | null = null) => ({
+  ...working(stateStartedAt, sessionId),
+  state: 'done' as const
+})
+const heard = (
+  paneKey: string,
+  state: 'working' | 'done',
+  stateStartedAt: number,
+  details: { outcome?: 'failure' | 'success'; sessionId?: string; workspaceListId?: string } = {}
+) => {
+  const { outcome, ...rest } = details
+  return {
+    workspaceId: 'repo::/path',
+    workspaceListId: 'identity:abc',
+    paneKey,
+    receivedAt: stateStartedAt + 1,
+    state,
+    mainAgent: { state, stateStartedAt, ...(outcome ? { outcome } : {}) },
+    ...rest
+  }
+}
+const look = (feed: ReturnType<typeof activityFeed>, ...agents: ReturnType<typeof working | typeof done>[]) =>
+  feed.snapshot(worktree, agents)!.agents
+const who = (a: Activity) => a.key + ' ' + traits(a).name + ' ' + traits(a).coat.name
+
+test('a chat that fails before it has a session needs attention until it works again', () => {
+  let saved = {}
+  const feed = activityFeed({}, (failures) => (saved = failures))
+  const states = (...agents: Parameters<typeof look>[1][]) => look(feed, ...agents).map((a) => a.state)
+  assert.deepEqual(states(done(100), done(50)), ['done', 'done'])
+  feed.onStatus(heard('a', 'done', 100, { outcome: 'failure' }))
+  assert.deepEqual(states(done(100), done(50)), ['failed', 'done'])
+  assert.equal(look(activityFeed(saved), done(100))[0].state, 'failed', 'remembered')
+  assert.deepEqual(states(done(100, 's1'), done(50)), ['failed', 'done'], 'also once it has a session')
+  assert.deepEqual(states(working(200, 's1'), done(50)), ['working', 'done'])
+  assert.deepEqual(states(done(300, 's1'), done(50)), ['done', 'done'])
+})
+
+test('a failure without a session marks nobody when it is unclear whose it is', () => {
+  const states = (event: ReturnType<typeof heard>, ...agents: Parameters<typeof look>[1][]) => {
+    const feed = activityFeed()
+    feed.onStatus(event)
+    return look(feed, ...agents).map((a) => a.state)
+  }
+  const event = heard('a', 'done', 100, { outcome: 'failure' })
+  assert.deepEqual(states(event, done(100), done(100)), ['done', 'done'], 'two finished at once')
+  assert.deepEqual(states(event, done(100, 's1'), done(100)), ['done', 'done'], 'one got a session since')
+  assert.deepEqual(states(event, done(5000)), ['done'], 'another run')
+  assert.deepEqual(states(event, done(101)), ['done'], 'a neighbor that finished a moment later')
+  assert.deepEqual(states({ ...event, workspaceListId: 'identity:other' }, done(100)), ['done'])
+  const terminal = activityFeed()
+  terminal.onStatus(event)
+  assert.equal(terminal.snapshot(worktree, [{ ...finished, stateStartedAt: 100 }])!.agents[0].state, 'done')
+  // The one that failed closes, which leaves a single chat with that start time.
+  let saved = {}
+  const closing = activityFeed({}, (failures) => (saved = failures))
+  closing.onStatus(event)
+  look(closing, done(100), done(100))
+  assert.equal(look(closing, done(100))[0].state, 'done')
+  assert.deepEqual(saved, {})
+  // The one that failed works again, which leaves a single chat with that start time.
+  const feed = activityFeed()
+  feed.onStatus(event)
+  feed.onStatus(heard('a', 'working', 200))
+  assert.deepEqual(look(feed, working(200), done(100)).map((a) => a.state), ['working', 'done'])
+})
+
+// Orca's storage, as text the way a browser keeps it.
+const shelf = () => {
+  let text = '{}'
+  return {
+    recall: () => JSON.parse(text),
+    remember: (kin: Record<string, number>) => void (text = JSON.stringify(kin)),
+    text: () => text
+  }
+}
+const alone = (row: Parameters<typeof look>[1]) => who(look(activityFeed(), row)[0])
+
+test('a chat stays the same companion when it gets a session, also in a reopened panel', () => {
+  const kinship = shelf()
+  const feed = activityFeed({}, undefined, kinship)
+  const [before] = look(feed, working(100))
+  const [same] = look(feed, working(100, 's1'))
+  assert.equal(who(same), who(before))
+  assert.equal(who(look(feed, done(200, 's1'))[0]), who(before))
+  const reopened = activityFeed({}, undefined, kinship)
+  assert.equal(who(look(reopened, done(200, 's1'))[0]), who(before), 'reopened')
+  const [terminal] = reopened.snapshot(worktree, [{ ...done(300, 's1'), terminalId: 't1' }])!.agents
+  assert.equal(terminal.seed, before.seed, 'also in a terminal')
+  assert.equal((JSON.stringify(same) + kinship.text()).includes('s1'), false)
+  // Also when it changes state in the same moment, and when nothing can be stored.
+  const quick = activityFeed()
+  quick.onStatus(heard('a', 'working', 100))
+  const [started] = look(quick, working(100))
+  quick.onStatus(heard('a', 'done', 200, { sessionId: 's2' }))
+  assert.equal(who(look(quick, done(200, 's2'))[0]), who(started))
+  assert.equal(who(look(quick, done(300, 's2'))[0]), who(started))
+})
+
+test('a session never takes over the companion of a chat that was closed', () => {
+  // Orca sends no event when a chat closes, so both changes can show in one list.
+  for (const event of [true, false]) {
+    const kinship = shelf()
+    const feed = activityFeed({}, undefined, kinship)
+    const [closed] = look(feed, working(100))
+    if (event) feed.onStatus(heard('old', 'working', 900, { sessionId: 'old' }))
+    const [opened] = look(feed, working(900, 'old'))
+    assert.notEqual(who(opened), who(closed))
+    assert.equal(who(opened), alone(working(900, 'old')))
+    assert.equal(kinship.text(), '{}', 'nothing is stored')
+  }
+})
+
+test('chats without a session keep their names when Orca lists them in another order', () => {
+  const feed = activityFeed()
+  feed.onStatus(heard('a', 'working', 100))
+  feed.onStatus(heard('b', 'working', 200))
+  const [b, a] = look(feed, working(200), working(100)).map(who)
+  assert.notEqual(a, b)
+  feed.onStatus(heard('a', 'done', 300))
+  assert.deepEqual(look(feed, done(300), working(200)).map(who), [a, b])
+  feed.onStatus(heard('b', 'done', 400, { sessionId: 's2' }))
+  assert.deepEqual(look(feed, done(400, 's2'), done(300)).map(who), [b, a])
+  assert.deepEqual(look(feed, done(400, 's2')).map(who), [b], 'and when one closes')
+})
+
+test('events tell apart chats that change together, and a closed chat from its successor', () => {
+  const feed = activityFeed()
+  feed.onStatus(heard('a', 'working', 100))
+  feed.onStatus(heard('b', 'working', 200))
+  const [b, a] = look(feed, working(200), working(100)).map(who)
+  feed.onStatus(heard('b', 'done', 300, { sessionId: 'sb' }))
+  feed.onStatus(heard('a', 'done', 400))
+  assert.deepEqual(look(feed, done(400), done(300, 'sb')).map(who), [a, b])
+  // Orca sends no event when a chat closes.
+  feed.onStatus(heard('c', 'working', 500))
+  const [c] = look(feed, working(500), done(300, 'sb')).map(who)
+  assert.ok(c !== a && c !== b)
+})
+
+test('a pane once known stays known while another chat shares its start time', () => {
+  const feed = activityFeed()
+  feed.onStatus(heard('a', 'working', 100))
+  const [a] = look(feed, working(100)).map(who)
+  feed.onStatus(heard('b', 'working', 100, { workspaceListId: 'identity:other' }))
+  assert.deepEqual(look(feed, working(100)).map(who), [a])
+  feed.onStatus(heard('a', 'done', 300))
+  assert.deepEqual(look(feed, done(300)).map(who), [a])
+})
+
+test('without a clue, chats that change together never take each other’s name', () => {
+  const feed = activityFeed()
+  const before = look(feed, working(200), working(100)).map(who)
+  const after = look(feed, done(400, 's1'), done(300, 's2')).map(who)
+  assert.equal(new Set([...before, ...after]).size, 4)
+})
+
+test('chats that share their start time keep apart when one of them gets a session', () => {
+  const kinship = shelf()
+  const feed = activityFeed({}, undefined, kinship)
+  const before = look(feed, done(500), done(500)).map((a) => a.key)
+  assert.equal(new Set(before).size, 2)
+  assert.deepEqual(look(feed, done(500), done(500)).map((a) => a.key), before, 'nothing changed')
+  // Only one of them has reported, which does not tell which row it is.
+  feed.onStatus(heard('a', 'done', 500, { sessionId: 's1' }))
+  const after = look(feed, done(500, 's1'), done(500)).map((a) => a.key)
+  assert.equal(new Set([...before, ...after]).size, 4)
+  assert.equal(kinship.text(), '{}')
+  assert.deepEqual(look(feed, done(500, 's1'), done(500)).map((a) => a.key), after)
+})
+
+test('a chat of another agent that started in the same moment is somebody else', () => {
+  const feed = activityFeed()
+  const [claude] = look(feed, working(100))
+  const [codex] = look(feed, { ...working(100, 's1'), agent: 'codex' })
+  assert.notEqual(codex.key, claude.key)
+})
+
+test('the companions of sessions in use are stored longest, whatever another window stores', () => {
+  const kinship = shelf()
+  const one = activityFeed({}, undefined, kinship)
+  const other = activityFeed({}, undefined, kinship)
+  const [mine] = look(one, working(1))
+  look(one, working(1, 'mine'))
+  for (let i = 0; i < 400; i++) {
+    look(other, working(1000 + i))
+    look(other, working(1000 + i, 'theirs' + i))
+    if (i % 100 === 0) look(one, done(2000 + i, 'mine'))
+  }
+  const later = activityFeed({}, undefined, kinship)
+  assert.equal(who(look(later, done(3000, 'mine'))[0]), who(mine))
+  assert.equal(Object.keys(kinship.recall()).length, 256)
+})
+
+test('a list that failed to load does not make Pod forget who is who', () => {
+  const feed = activityFeed()
+  const [before] = look(feed, working(100))
+  assert.deepEqual(feed.snapshot(worktree)!.agents, [])
+  assert.equal(who(look(feed, working(100, 's1'))[0]), who(before))
 })
 
 test('a new outcome replaces a failure, a report without an outcome does not', () => {

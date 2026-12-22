@@ -31,7 +31,7 @@ function standIn({ states, titles = [], chats, locale, outage, latency }) {
   window.workspace = { workspaceId: 'identity:orkit', displayName: 'Orkit', branch: 'main', terminals: [] }
   window.agents = states.map((state, i) => ({
     terminalId: chats ? null : 'terminal' + i,
-    sessionId: 'session' + i,
+    sessionId: chats === 'new' ? null : 'session' + i,
     title: chats ? null : (titles[i] ?? 'Task ' + i),
     agent: 'claude',
     state,
@@ -44,11 +44,12 @@ function standIn({ states, titles = [], chats, locale, outage, latency }) {
       workspaceListId: 'identity:orkit',
       paneKey: 'pane' + i,
       terminalId: terminalId ?? undefined,
-      sessionId,
+      sessionId: sessionId ?? undefined,
       title: title ?? undefined,
       state,
       receivedAt: Date.now(),
-      mainAgent: { state, stateStartedAt: stateStartedAt - 1 },
+      // A terminal's agent keeps its own clock. A chat's status and its agent share one.
+      mainAgent: { state, stateStartedAt: terminalId ? stateStartedAt - 1 : stateStartedAt },
       ...details
     })
   }
@@ -197,6 +198,46 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.match(await page.textContent('#news'), /^[\w ]+, Waiting$/)
     await report(page, 0, { mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 1 } })
     assert.deepEqual(await headings(page), ['Needs attention2', 'Completed1'])
+  })
+
+  // The agent of a new chat has not started yet, so Orca knows no session to name it by.
+  test('a new chat whose agent cannot start needs attention until it works again', async (t) => {
+    const page = await open(t, ['done', 'done'], { chats: 'new' })
+    const names = await page.locator('.row .title').allTextContents()
+    const fail = (i) =>
+      page.evaluate((i) => {
+        const { stateStartedAt } = window.agents[i]
+        window.report(i, { mainAgent: { state: 'done', outcome: 'failure', stateStartedAt } })
+      }, i)
+    await fail(1)
+    await page.clock.runFor(300)
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Completed1'])
+    const failed = page.locator('.row', { hasText: 'Failed' })
+    assert.equal(await failed.locator('.title').textContent(), names[1])
+    await page.evaluate(() => (window.agents[1].sessionId = 'late'))
+    await page.click('#refresh')
+    assert.equal(await failed.locator('.title').textContent(), names[1], 'also once it has a session')
+    await become(page, 1, 'working')
+    assert.deepEqual(await headings(page), ['Working1', 'Completed1'])
+  })
+
+  test('a new chat keeps its name, looks, selection and place when it gets a session', async (t) => {
+    const page = await open(t, ['working', 'working'], { chats: 'new', reduced: true })
+    const rows = () =>
+      page.locator('.row').evaluateAll((rows) =>
+        rows.map((row) => row.dataset.key + row.getAttribute('aria-pressed') + row.innerHTML)
+      )
+    await page.locator('.row').first().click()
+    await fitted(page)
+    const before = [await rows(), await picture(page)]
+    await page.evaluate(() => (window.agents[0].sessionId = 'late'))
+    await report(page, 0)
+    assert.deepEqual(await rows(), before[0])
+    assert.ok((await picture(page)) === before[1], 'the sea is the same')
+    // The other one reports later, which puts it first in Orca's list.
+    const name = await chosen(page).locator('.title').textContent()
+    await become(page, 1, 'waiting')
+    assert.equal(await chosen(page).locator('.title').textContent(), name)
   })
 
   test('the name under a sleeper belongs to it and is never covered', async (t) => {

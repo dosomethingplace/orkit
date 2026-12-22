@@ -83,7 +83,11 @@ const message = byId('message')
 const list = byId('list'),
   detail = byId('detail'),
   canvas = document.querySelector('canvas')!
-const feed = activityFeed(recall('failures', {}), (failures) => remember('failures', failures))
+const feed = activityFeed(
+  recall('failures', {}),
+  (failures) => remember('failures', failures),
+  { recall: () => recall('kin', {}), remember: (kin) => remember('kin', kin) }
+)
 let names = new Map<string, string>()
 let board: Board | null = null
 let workspaceId: string | undefined
@@ -283,7 +287,7 @@ async function refresh() {
 }
 async function load(token: number) {
   let ws: HostResult<'workspace.readContext'> = null
-  let agents: HostResult<'agents.list'>['agents'] = []
+  let agents: HostResult<'agents.list'>['agents'] | undefined
   let failure: HostCallError | undefined
   // Catch only failed host calls. A bug in Pod itself should reach Orca's plugin log.
   try {

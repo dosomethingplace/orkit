@@ -28,45 +28,161 @@ function displayName(agent: string | null) {
 const bare = (title: string) =>
   title.replace(/^(?:[✳✦⏲◇✋▲◐-◓\u2800-\u28ff\ufe0f\s]|[*.]\s)+/, '').trim()
 
+type Row = HostResult<'agents.list'>['agents'][number]
+type Kept = Record<string, number>
+// A chat as Pod last saw it. Its pane is known once an event has told.
+type Chat = Pick<Row, 'agent' | 'stateStartedAt'> & {
+  seed: number
+  // The seed of its session, once it has one.
+  own?: number
+  pane?: string
+}
+
+const seedOf = (...identity: unknown[]) => hash(JSON.stringify(identity))
+// Maps keep their order, so this drops the oldest entry.
+function trim(map: Map<unknown, unknown>) {
+  while (map.size > 256) map.delete(map.keys().next().value)
+}
+
 export function activityFeed(
-  saved: Record<string, number> = {},
-  save: (failures: Record<string, number>) => void = () => {}
+  saved: Kept = {},
+  save: (failures: Kept) => void = () => {},
+  // The seeds that chats had before they got a session. Every open Pod shares them, so read them anew.
+  kinship: { recall: () => Kept; remember: (kin: Kept) => void } = {
+    recall: () => ({}),
+    remember: () => {}
+  }
 ) {
   // Only live events carry the outcome, so keep the time each agent was last seen failing.
   // Match on its terminal, or on its session for a chat, which has no terminal. An event names its
   // workspace by a different id than readContext does.
+  // A chat whose agent never started has neither. Its failure goes by its workspace and start time.
   const failures = new Map(Object.entries(saved))
+  // The chats last seen in each workspace.
+  const chats = new Map<string, Chat[]>()
+  // What the last event told about each pane without a terminal. The list never names a chat's pane.
+  const panes = new Map<string, { start: number; sessionId?: string }>()
+
   function onStatus(event: PluginEvents['agent.status.changed']) {
-    const { mainAgent, receivedAt } = event
-    const id = event.terminalId || event.sessionId
-    if (!id || !mainAgent) return
+    const { mainAgent, receivedAt, workspaceListId } = event
+    if (!mainAgent) return
+    const at = (start: number) => workspaceListId && workspaceListId + '@' + start
+    const start = at(mainAgent.stateStartedAt)
+    const id = event.terminalId || event.sessionId || start
+    // Whatever a chat reports replaces the failure it had before its session.
+    const past = [id, start]
+    if (!event.terminalId) {
+      const last = panes.get(event.paneKey)
+      if (last) past.push(at(last.start))
+      panes.delete(event.paneKey)
+      panes.set(event.paneKey, {
+        start: mainAgent.stateStartedAt,
+        sessionId: event.sessionId ?? last?.sessionId
+      })
+      trim(panes)
+    }
+    if (!id) return
     const failed = mainAgent.state === 'done' && mainAgent.outcome === 'failure'
-    if (!failures.delete(id) && !failed) return
+    const known = past.filter((id) => id && failures.delete(id))
+    if (!known.length && !failed) return
     if (failed) failures.set(id, receivedAt)
-    if (failures.size > 256) failures.delete(failures.keys().next().value!)
+    trim(failures)
     save(Object.fromEntries(failures))
   }
-  function snapshot(
-    ws: HostResult<'workspace.readContext'>,
-    agents: HostResult<'agents.list'>['agents']
-  ): Board | null {
+
+  // The chats that failed before they had a session. Orca gives a chat and its event the same start
+  // time. When two chats share it, there is no telling which one failed. Forget that failure, or it
+  // would fall to whichever chat stays longer.
+  function neverStarted(place: string | undefined, rows: Row[]) {
+    const finished = rows.filter((row) => !row.terminalId && row.state === 'done')
+    return finished.filter(({ stateStartedAt }) => {
+      const id = place + '@' + stateStartedAt
+      if (!failures.has(id)) return false
+      if (finished.filter((row) => row.stateStartedAt === stateStartedAt).length === 1) return true
+      failures.delete(id)
+      save(Object.fromEntries(failures))
+      return false
+    })
+  }
+
+  // Give each row the seed of its companion. A chat keeps its seed when it gets a session, but only
+  // if it is surely the same chat. A new companion is better than somebody else's.
+  function recognise(place: string, rows: Row[]) {
+    const before = chats.get(place) ?? []
+    const kin = new Map(Object.entries(kinship.recall()))
+    const order = [...kin.keys()].join()
+    const now = rows.map((row) => {
+      const own = row.sessionId ? seedOf(row.agent, row.sessionId) : undefined
+      // Not just the number, because objects sort those and the oldest has to stay first.
+      const name = 'chat:' + own
+      const related = kin.get(name)
+      if (related !== undefined) {
+        kin.delete(name)
+        kin.set(name, related)
+      }
+      const seen = before.find((chat) => own !== undefined && chat.own === own)
+      const fits = [...panes].filter(([, { start, sessionId }]) =>
+        row.sessionId && sessionId ? sessionId === row.sessionId : start === row.stateStartedAt
+      )
+      const pane = fits.length === 1 ? fits[0][0] : undefined
+      return { row, own, name, pane, seed: seen?.seed ?? related }
+    })
+    type Now = (typeof now)[number]
+
+    const lost = before.filter((chat) => chat.own === undefined)
+    const strangers = now.filter((one) => !one.row.terminalId && one.seed === undefined)
+    // The pane tells. Without it, the same start time does.
+    const same = (chat: Chat, { row, pane }: Now) =>
+      chat.pane && pane
+        ? chat.pane === pane
+        : chat.agent === row.agent && chat.stateStartedAt === row.stateStartedAt
+    const found = strangers.map((one) => {
+      const fits = lost.filter((chat) => same(chat, one))
+      const rivals = strangers.filter((other) => fits.some((chat) => same(chat, other)))
+      // Chats that share their start stay in order while none of them changes.
+      const unchanged = rivals.length === fits.length && rivals.every(({ own }) => own === undefined)
+      return unchanged || (fits.length === 1 && rivals.length === 1) ? fits[rivals.indexOf(one)] : undefined
+    })
+    strangers.forEach((one, i) => {
+      const chat = found[i]
+      one.seed = chat?.seed ?? one.own
+      one.pane ??= chat?.pane
+      if (chat && one.own !== undefined) kin.set(one.name, chat.seed)
+      // Name a new chat by its start, so that it keeps its name when the panel opens again.
+      for (let n = 0; one.seed === undefined; n++) {
+        const seed = seedOf(one.row.agent, one.row.stateStartedAt, n)
+        if (![...before, ...now].some((other) => other.seed === seed)) one.seed = seed
+      }
+    })
+    trim(kin)
+    if ([...kin.keys()].join() !== order) kinship.remember(Object.fromEntries(kin))
+    chats.set(
+      place,
+      now
+        .filter(({ row }) => !row.terminalId)
+        .map(({ row, own, pane, seed }) => ({ ...row, own, pane, seed: seed! }))
+    )
+    return now.map(({ seed, own }) => seed ?? own)
+  }
+
+  // Leave out the agents when they could not be loaded.
+  function snapshot(ws: HostResult<'workspace.readContext'>, agents?: Row[]): Board | null {
     if (!ws) return null
+    const id = ws.workspaceId || ws.displayName + '@' + ws.branch
+    const seeds = agents && recognise(id, agents)
+    const failedEarly = neverStarted(ws.workspaceId, agents ?? [])
     const keys = new Set<string>()
     return {
-      id: ws.workspaceId || ws.displayName + '@' + ws.branch,
+      id,
       name: ws.displayName,
-      agents: agents.map((a, index) => {
-        const seed = a.sessionId ? hash(JSON.stringify([a.agent, a.sessionId])) : undefined
-        let key = a.terminalId
-          ? 'terminal:' + a.terminalId
-          : a.sessionId
-            ? 'session:' + seed
-            : 'slot:' + index
+      agents: (agents ?? []).map((a, index) => {
+        const seed = seeds?.[index]
+        let key = a.terminalId ? 'terminal:' + a.terminalId : 'chat:' + seed
         if (keys.has(key)) key += ':' + index
         keys.add(key)
         // A later run of the same agent starts after the failure was received.
         const failedAt = failures.get(a.terminalId || a.sessionId || '') ?? -1
-        const failed = a.state === 'done' && a.stateStartedAt <= failedAt
+        const failed = a.state === 'done' && (a.stateStartedAt <= failedAt || failedEarly.includes(a))
         const agent = displayName(a.agent)
         const title = bare(
           a.task?.title || a.title || ws.terminals.find((t) => t.id === a.terminalId)?.title || ''
