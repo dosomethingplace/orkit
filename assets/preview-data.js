@@ -3,7 +3,7 @@ const palettes = {
   "dark": {
     "--background": "#10161C",
     "--editor-surface": "#10161C",
-    "--tab-active": "#10161C",
+    "--tab-active": "#402920",
     "--foreground": "#EDF2F3",
     "--tab-active-foreground": "#EDF2F3",
     "--muted-foreground": "#A1B0BB",
@@ -43,7 +43,7 @@ const palettes = {
   "light": {
     "--background": "#FCFAF5",
     "--editor-surface": "#FCFAF5",
-    "--tab-active": "#FCFAF5",
+    "--tab-active": "#FBD4C2",
     "--foreground": "#1A232B",
     "--tab-active-foreground": "#1A232B",
     "--muted-foreground": "#546270",
@@ -53,8 +53,8 @@ const palettes = {
     "--accent": "#E3E9EA",
     "--border": "#DBD8CF",
     "--sidebar-border": "#DBD8CF",
-    "--sidebar": "#F0EDE5",
-    "--worktree-sidebar-active": "#F9E4D8",
+    "--sidebar": "#F3F0E9",
+    "--worktree-sidebar-active": "#FBD4C2",
     "--tab-bar": "#F5F2EB",
     "--diff-added": "#176C44",
     "--diff-added-background": "#E1F2E6",

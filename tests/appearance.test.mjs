@@ -86,7 +86,7 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
   test(id + ' keeps text legible on work surfaces, selections and diffs', () => {
     for (const surface of ['card', 'popover', 'primary', 'secondary', 'accent', 'muted',
       'sidebar', 'sidebar-primary', 'sidebar-accent', 'worktree-sidebar', 'worktree-sidebar-accent',
-      'tab-active', 'tab-inactive', 'chat-inline-code', 'chat-selection', 'host-badge']) {
+      'tab-active', 'chat-inline-code', 'chat-selection', 'host-badge']) {
       readable(t['--' + surface + '-foreground'], t['--' + surface], surface)
     }
     for (const surface of ['background', 'chat-user-message', 'chat-code-block', 'editor-selection']) {
@@ -98,7 +98,7 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
       }
     }
     for (const state of ['added', 'modified', 'deleted', 'renamed', 'untracked', 'copied', 'ignored']) {
-      for (const surface of ['sidebar', 'worktree-sidebar-active']) {
+      for (const surface of ['sidebar', 'worktree-sidebar-active', 'tab-active']) {
         readable(t['--git-decoration-' + state], t['--' + surface], state + ' ' + surface)
       }
     }
@@ -108,6 +108,16 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     for (const rule of theme.tokenColors) {
       readable(rule.settings.foreground, t['--editor-surface'], rule.name)
     }
+  })
+
+  test(id + ' makes the open tab stand out, with the left sidebar open or closed', () => {
+    // Orca paints the tab strip like the sidebar while the sidebar is closed.
+    for (const strip of ['tab-bar', 'sidebar', 'worktree-sidebar']) {
+      const ratio = contrast(t['--tab-active'], t['--' + strip])
+      assert.ok(ratio >= 1.2, 'open tab on ' + strip + ' = ' + ratio.toFixed(3))
+      readable(t['--tab-inactive-foreground'], t['--' + strip], 'other tabs on ' + strip)
+    }
+    assert.equal(t['--tab-inactive'], undefined, 'a fixed color gives every other tab a box once the strip changes')
   })
 
   test(id + ' supplies complete ANSI colors and legible cursor and selection', () => {

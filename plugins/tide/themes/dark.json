@@ -4,7 +4,7 @@
   "tokens": {
     "--background": "#10161C",
     "--editor-surface": "#10161C",
-    "--tab-active": "#10161C",
+    "--tab-active": "#402920",
     "--foreground": "#EDF2F3",
     "--card-foreground": "#EDF2F3",
     "--popover-foreground": "#EDF2F3",
@@ -64,7 +64,6 @@
     "--chat-inline-code-foreground": "#FFA57D",
     "--theme-accent-foreground": "#FFA57D",
     "--tab-bar": "#11181E",
-    "--tab-inactive": "#11181E",
     "--chat-bold-foreground": "#FFFFFF",
     "--chat-code-block": "#0B1117",
     "--chat-selection": "#344E62",
