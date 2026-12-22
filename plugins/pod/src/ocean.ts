@@ -2,6 +2,7 @@ import { portrait } from './portrait'
 import { water } from './water'
 import { whale, ellipse } from './whale'
 import { asking, attention, type Board } from './activity'
+import { failedSign, roles } from './colors'
 import {
   restingBubble,
   echoSeconds,
@@ -118,10 +119,11 @@ export function ocean(
     if (attention(a)) {
       // The outer disc keeps the badge apart from the sun, the moon and the waves.
       ellipse(c, light ? '#fbf8ef' : '#10161c', -38, -31, 13.5)
-      ellipse(c, '#ff6939', -38, -31, 11)
+      const theme = light ? 'salt' : 'deep'
+      ellipse(c, asking(a) ? '#ff6939' : roles[theme].failed, -38, -31, 11)
       c.textAlign = 'center'
       c.font = 'bold 15px system-ui'
-      c.fillStyle = '#080d11'
+      c.fillStyle = asking(a) ? '#080d11' : failedSign[theme]
       c.fillText(asking(a) ? '?' : '!', -38, -26)
     }
     c.restore()

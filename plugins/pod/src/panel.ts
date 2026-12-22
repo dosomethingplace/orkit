@@ -1,21 +1,26 @@
 import type { HostCallError, HostResult } from 'orca/host'
 import { activityFeed, attention, placeOf, type Activity, type Board } from './activity'
+import { roles } from './colors'
 import { recall, remember } from './memory'
 import { ocean } from './ocean'
 import { strings } from './strings'
 import { traits, nicknames } from './traits'
 
 const text = strings(orca.locale)
+const paints = (colors: Record<string, string>) =>
+  Object.entries(colors)
+    .map(([role, color]) => `--${role}:${color}`)
+    .join(';')
 document.documentElement.lang = text.lang
 document.body.innerHTML = `
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:var(--orca-background,#10161c);--ink:var(--orca-foreground,#edf2f3);--dim:var(--orca-muted-foreground,#a1b0bb);--line:var(--orca-border,#313e49);--soft:var(--orca-accent,#2b3b47);--warn:#ff8157;--good:#75ded0}
-:root.light{color-scheme:light;--bg:var(--orca-background,#fcfaf5);--ink:var(--orca-foreground,#1a232b);--dim:var(--orca-muted-foreground,#546270);--line:var(--orca-border,#dbd8cf);--soft:var(--orca-accent,#e3e9ea);--warn:#99410f;--good:#087069}
+:root{color-scheme:dark;--bg:var(--orca-background,#10161c);--ink:var(--orca-foreground,#edf2f3);--dim:var(--orca-muted-foreground,#a1b0bb);--line:var(--orca-border,#313e49);--soft:var(--orca-accent,#2b3b47);${paints(roles.deep)}}
+:root.light{color-scheme:light;--bg:var(--orca-background,#fcfaf5);--ink:var(--orca-foreground,#1a232b);--dim:var(--orca-muted-foreground,#546270);--line:var(--orca-border,#dbd8cf);--soft:var(--orca-accent,#e3e9ea);${paints(roles.salt)}}
 body{margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/19px var(--orca-font-sans,system-ui,sans-serif)}
 button{font:inherit;color:inherit;border:0;border-radius:4px;background:transparent;cursor:pointer}
 button:hover,.row[aria-pressed=true]{background:var(--soft);color:var(--orca-accent-foreground,var(--ink))}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 header,.meta{display:flex;align-items:center}
 header{padding:10px 14px;gap:7px}
 header button{padding:5px;color:var(--dim)}
@@ -34,15 +39,16 @@ canvas{display:block;height:100%;width:100%}
 @media (max-height:600px){#detail{padding:8px 12px}#detail strong{-webkit-line-clamp:1}#traits{display:none}}
 #message{padding:14px 14px 0;color:var(--dim)}
 #message:empty{display:none}
-#message.error{color:var(--warn)}
+#message.error{color:var(--failed)}
 main{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:0 6px 34px}
 /* The traits of a selected row take the spare line at the end. */
 main:has([aria-pressed=true]){padding-bottom:14px}
 h2{font-size:11px;line-height:16px;letter-spacing:.08em;margin:14px 8px 4px;text-transform:uppercase;color:var(--dim)}
 h2:is(:lang(ko),:lang(ja),:lang(zh)){letter-spacing:0}
 h2 span{font-variant-numeric:tabular-nums;float:right}
-h2[data-state=attention]{color:var(--warn)}
-h2[data-state=done]{color:var(--good)}
+h2[data-state=attention]{color:var(--attention)}
+h2[data-state=working]{color:var(--working)}
+h2[data-state=done]{color:var(--done)}
 .row{border-bottom:1px solid var(--line);border-radius:0;font-weight:500;display:block;width:100%;text-align:left;padding:10px 8px}
 .row:not(:has(+.row)){border-color:transparent}
 .row:is(:hover,:focus-visible,[aria-pressed=true]){border-radius:6px}
@@ -53,6 +59,7 @@ h2[data-state=done]{color:var(--good)}
 .row:is(:hover,[aria-pressed=true]) :is(.meta,.traits){color:color-mix(in srgb,currentColor 85%,transparent)}
 .meta>*{flex:none}
 .meta>.who{flex:0 1 auto}
+.row[data-state=failed]:not(:hover,[aria-pressed=true]) .who{color:var(--failed)}
 .dot{background:var(--deep);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #7895b375}
 :root.light .dot{background:var(--salt)}
 time{margin-left:auto;font-variant-numeric:tabular-nums}
@@ -212,6 +219,7 @@ function rowFor(a: Activity) {
     rows.set(a.key, row)
   }
   const part = (selector: string) => row.querySelector<HTMLElement>(selector)!
+  row.dataset.state = a.state
   const { coat, mood } = traits(a)
   // Without a title, the companion's own name tells the rows apart.
   const name = names.get(a.key)!

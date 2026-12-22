@@ -983,6 +983,61 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.ok((await picture(themed)) !== deep, 'Salt is another sea')
   })
 
+  test('every state has its color in both themes, and a chosen row keeps the color of the theme', async (t) => {
+    const colors = {
+      dark: { attention: '#ff8157', failed: '#ff8990', working: '#8fc4ff', done: '#74d7d4', sign: '#080d11' },
+      light: { attention: '#b33910', failed: '#ac263b', working: '#155fa6', done: '#006c72', sign: '#fbf8ef' }
+    }
+    const rgb = (hex) => `rgb(${hex.slice(1).match(/../g).map((byte) => parseInt(byte, 16)).join(', ')})`
+    const page = await open(t, ['waiting', 'done', 'working', 'done'], { reduced: true })
+    await report(page, 1, { mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 1 } })
+    await page.mouse.move(0, 0)
+    const css = (selector, name) =>
+      page.locator(selector).evaluate((node, name) => getComputedStyle(node)[name], name)
+    const who = (i) => row(page, i).locator('.who').evaluate((node) => getComputedStyle(node).color)
+    for (const [mode, { attention, failed, working, done, sign }] of Object.entries(colors)) {
+      // Which colors the sea writes ? and ! in, each on the disc painted last.
+      const badges = await page.evaluate((mode) => {
+        const c = document.querySelector('canvas').getContext('2d')
+        const badges = {}
+        let disc
+        const { fill, fillText } = c
+        c.fill = (...args) => ((disc = c.fillStyle), fill.apply(c, args))
+        c.fillText = (text) => /^[?!]$/.test(text) && (badges[text] = [disc, c.fillStyle])
+        window.useTheme(mode)
+        Object.assign(c, { fill, fillText })
+        return badges
+      }, mode)
+      assert.deepEqual(badges, { '?': ['#ff6939', '#080d11'], '!': [failed, sign] }, mode)
+      assert.equal(await css('h2[data-state=attention]', 'color'), rgb(attention))
+      assert.equal(await css('h2[data-state=working]', 'color'), rgb(working))
+      assert.equal(await css('h2[data-state=done]', 'color'), rgb(done))
+      assert.equal(await who(1), rgb(failed))
+      assert.notEqual(await who(0), rgb(failed))
+      await row(page, 1).hover()
+      const pointed = await who(1)
+      assert.notEqual(pointed, rgb(failed), 'under the pointer')
+      await page.mouse.move(0, 0)
+      await row(page, 1).click()
+      await page.mouse.move(0, 0)
+      assert.equal(await who(1), pointed, 'chosen')
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Tab')
+      assert.deepEqual(
+        [await css(':focus-visible', 'outlineColor'), await css(':focus-visible', 'outlineWidth')],
+        [rgb(attention), '2px']
+      )
+      assert.equal(await css(':focus-visible', 'outlineOffset'), '-2px')
+      await page.evaluate(() => (window.outage = { code: 'unavailable', retryable: false }))
+      await page.click('#refresh')
+      assert.equal(await css('#message.error', 'color'), rgb(failed))
+      page.errors.splice(0)
+      await page.evaluate(() => (window.outage = undefined))
+      await page.click('#refresh')
+      await page.mouse.move(0, 0)
+    }
+  })
+
   test('the time on each row moves on by itself', async (t) => {
     const page = await open(t, ['working', 'done'], { reduced: true })
     assert.deepEqual(await page.locator('time').allTextContents(), ['12m', '12m ago'])
