@@ -2,9 +2,9 @@
   "manifestVersion": 2,
   "id": "orkit-pod",
   "name": "Orkit Pod",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "license": "MIT",
-  "description": "Watch agent activity in a read-only ocean view. Each session has its own companion.",
+  "description": "Agent status as an ocean. Each coding agent is an orca that surfaces when it needs you and naps when it is done. Read-only.",
   "engines": {
     "orca": ">=1.4.313"
   },
@@ -35,6 +35,18 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Orkit Pod in Deep and Salt, with swimming orcas, waiting ripples and resting bubbles."
-  }
+    "alt": "Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."
+  },
+  "screenshots": [
+    {
+      "path": "images/panel-deep.png",
+      "alt": "Two Pod panels in Deep, with three and with seven agents. Those that need attention lead the list, and their orcas wait at the surface with a question mark.",
+      "caption": "Who needs you, first."
+    },
+    {
+      "path": "images/panel-salt.png",
+      "alt": "Two Pod panels in Salt. The same blue orca swims while its agent works and rests in a bubble once it is done. Its selected row shows its name and traits.",
+      "caption": "Same session, same orca."
+    }
+  ]
 }

@@ -1,116 +1,149 @@
-import type { Board } from './protocol'
-import { attention, elapsed, labels } from './motion'
-import { traits, nicknames } from './traits'
-import { activityFeed } from './activity'
+import type { HostCallError, HostResult } from 'orca/host'
+import { activityFeed, attention, type Activity, type Board } from './activity'
+import { recall, remember } from './memory'
 import { ocean } from './ocean'
+import { strings } from './strings'
+import { traits, nicknames } from './traits'
 
+const text = strings(orca.locale)
+document.documentElement.lang = text.lang
 document.body.innerHTML = `
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#10161c;--ink:#ecf5ff;--dim:#a2b6ca;--line:#24354a;--accent:#95dced;--soft:#14273a;--warn:#ff8157;--good:#75ded0}
-:root.light{color-scheme:light;--bg:#fcfaf5;--ink:#142b3e;--dim:#50687b;--line:#dbe2e5;--accent:#98d9ec;--soft:#e2f1f6;--warn:#99410f;--good:#087069}
-body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,sans-serif}
-button{font:inherit;color:inherit}
-button{border:1px solid var(--line);border-radius:4px;background:transparent;padding:7px 12px}
-button{font-weight:550;cursor:pointer;white-space:nowrap}
-button:hover{background:var(--soft)}
-button:focus-visible{outline:2px solid #31adc0}
-header,.meta{display:flex;align-items:center;gap:8px}
+:root{color-scheme:dark;--bg:var(--orca-background,#10161c);--ink:var(--orca-foreground,#edf2f3);--dim:var(--orca-muted-foreground,#a1b0bb);--line:var(--orca-border,#313e49);--soft:var(--orca-accent,#2b3b47);--warn:#ff8157;--good:#75ded0}
+:root.light{color-scheme:light;--bg:var(--orca-background,#fcfaf5);--ink:var(--orca-foreground,#1a232b);--dim:var(--orca-muted-foreground,#546270);--line:var(--orca-border,#dbd8cf);--soft:var(--orca-accent,#e3e9ea);--warn:#99410f;--good:#087069}
+body{margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/19px var(--orca-font-sans,system-ui,sans-serif)}
+button{font:inherit;color:inherit;border:0;border-radius:4px;background:transparent;cursor:pointer}
+button:hover,.row[aria-pressed=true]{background:var(--soft);color:var(--orca-accent-foreground,var(--ink))}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+header,.meta{display:flex;align-items:center}
 header{padding:10px 14px;gap:7px}
-#name,.title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{padding:5px;color:var(--dim)}
 #name{font-weight:650;flex:1}
+#name,.title,.who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 svg{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-header button{padding:5px;border:0;color:var(--dim)}
-#sea{position:relative;isolation:isolate;height:max(320px,calc(100vh - 260px),57vh);overflow:hidden}
+/* The sea takes every pixel the list leaves free. A long list scrolls below it. */
+#sea{position:relative;isolation:isolate;flex:1 0 clamp(180px,46vh,520px);min-height:0;overflow:hidden}
 canvas{display:block;height:100%;width:100%}
-#detail{position:absolute;bottom:12px;left:12px;right:12px;border-radius:12px;padding:12px 14px;color:white;background:#10161cf5;border:1px solid #c9ffff38;pointer-events:none;overflow-wrap:anywhere}
-#identity{color:#fbf8ef;font: 600 14px/1.5 system-ui}
-#traits{font:12px/1.5 system-ui;color:#75ded0;margin-top:4px}
+#detail{position:absolute;left:12px;right:12px;max-width:340px;border-radius:12px;padding:12px 14px;color:white;background:#10161cf5;border:1px solid #c9ffff38;pointer-events:none;overflow-wrap:anywhere;line-height:1.45}
+#identity{color:#fbf8ef;font-weight:600;font-size:14px}
 #detail small{color:#a1b0bb;display:block;margin-bottom:4px}
-main{padding:0 14px 18px}
-#message{color:var(--dim);font-size:12px}
-#message:not(:empty){padding:6px 0}
-h2{font-size:11px;letter-spacing:.08em;margin:14px 0 4px;text-transform:uppercase;color:var(--dim)}
+#detail strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#traits{font-size:12px;color:#75ded0;margin-top:4px}
+/* In a short sea, keep the card off the companion it describes. */
+@media (max-height:600px){#detail{padding:8px 12px}#detail strong{-webkit-line-clamp:1}#traits{display:none}}
+#message{padding:14px 14px 0;color:var(--dim)}
+#message:empty{display:none}
+#message.error{color:var(--warn)}
+main{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:0 6px 34px}
+/* The traits of a selected row take the spare line at the end. */
+main:has([aria-pressed=true]){padding-bottom:14px}
+h2{font-size:11px;line-height:16px;letter-spacing:.08em;margin:14px 8px 4px;text-transform:uppercase;color:var(--dim)}
+h2:is(:lang(ko),:lang(ja),:lang(zh)){letter-spacing:0}
 h2 span{font-variant-numeric:tabular-nums;float:right}
-h2[data-state=waiting]{color:var(--warn)}
+h2[data-state=attention]{color:var(--warn)}
 h2[data-state=done]{color:var(--good)}
-.row{border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:500;display:block;width:100%;text-align:left;padding:10px 5px}
-.row[aria-pressed=true]{background:var(--soft);border-radius:4px}
+.row{border-bottom:1px solid var(--line);border-radius:0;font-weight:500;display:block;width:100%;text-align:left;padding:10px 8px}
+.row:not(:has(+.row)){border-color:transparent}
+.row:is(:hover,:focus-visible,[aria-pressed=true]){border-radius:6px}
 .row[aria-pressed=true] .title{white-space:normal;overflow-wrap:anywhere}
-.meta{color:var(--dim);font-size:11px;margin-top:4px;gap:6px}
-:root.light .dot{background:var(--salt)}
+.meta{gap:6px}
+.meta,.traits{color:var(--dim);font-size:11px;line-height:16px;margin-top:4px}
+/* Only --orca-accent-foreground is sure to read on --orca-accent. */
+.row:is(:hover,[aria-pressed=true]) :is(.meta,.traits){color:color-mix(in srgb,currentColor 85%,transparent)}
+.meta>*{flex:none}
+.meta>.who{flex:0 1 auto}
 .dot{background:var(--deep);width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #7895b375}
+:root.light .dot{background:var(--salt)}
 time{margin-left:auto;font-variant-numeric:tabular-nums}
+.row:not([aria-pressed=true]) .traits{display:none}
+#empty{margin:14px 8px 4px;color:var(--dim)}
+#message,#empty{text-wrap:balance}
+:is(#message,#empty):lang(ko){word-break:keep-all}
+:is(#message,#empty):lang(ja){word-break:auto-phrase}
+#news{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 </style>
 <header>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M1 15C4 15 6 13 9 12C12 11 11 5 16 3C15 8 16 10 19 11C21 12 22 13 23 14C17 13 16 17 8 16L1 15Z M1 18C10 22 15 14 23 17V19C16 17 10 24 1 20Z"/></svg>
   <div id="name">Pod</div>
   <button id="motion"></button>
-  <button id="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 20 15M20 4V10H14"/></svg></button>
+  <button id="refresh" title="${text.refresh}" aria-label="${text.refresh}"><svg viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 20 15M20 4V10H14"/></svg></button>
 </header>
 <div id="sea">
- <canvas aria-label="Agent activity. Select a task in the list for details."></canvas>
+ <canvas role="img" aria-label="Pod"></canvas>
  <div id="detail" hidden><div id="identity"></div><small></small><strong></strong><div id="traits"></div></div>
 </div>
-<main>
- <div id="message" role="status"></div>
- <section id="list"></section>
-</main>`
+<div id="message" role="status"></div>
+<main id="list"></main>
+<div id="news" role="status"></div>`
 
 const byId = (id: string) => document.getElementById(id)!
 const message = byId('message')
 const list = byId('list'),
-  detail = byId('detail')
-const feed = activityFeed()
+  detail = byId('detail'),
+  canvas = document.querySelector('canvas')!
+const feed = activityFeed(recall('failures', {}), (failures) => remember('failures', failures))
 let names = new Map<string, string>()
 let board: Board | null = null
+let workspaceId: string | undefined
+let timer: ReturnType<typeof setTimeout> | undefined
 let loading = 0,
+  // Whether the open workspace has loaded, and whom the latest news was about.
+  loaded = false,
+  told: string[] = [],
   picked = '',
   hovered = ''
 const sea = ocean(
-  document.querySelector('canvas')!,
+  canvas,
   select,
   (key) => {
     hovered = key
+    // Open the card in the half of the sea its companion is not in.
+    const low = sea.low(key)
+    detail.style.top = low ? '12px' : 'auto'
+    detail.style.bottom = low ? 'auto' : '12px'
     updateDetail()
-  },
-  (height) => {
-    byId('sea').style.minHeight = height + 'px'
   }
 )
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-let paused = reduced.matches
+let paused = recall('paused', reduced.matches)
 function motion(value: boolean) {
   paused = value
   const button = byId('motion')
-  button.title = value ? 'Play animation' : 'Pause animation'
+  button.title = value ? text.play : text.pause
   button.setAttribute('aria-label', button.title)
   button.innerHTML =
     '<svg viewBox="0 0 24 24"><path d="' + (value ? 'M6 4L19 12L6 20Z' : 'M8 5V19M16 5V19') + '"/></svg>'
   sea.pause(value)
 }
+// Remember only a choice that differs from the system setting, so later changes there still count.
+function choose(value: boolean) {
+  motion(value)
+  remember('paused', value === reduced.matches ? null : value)
+}
 motion(paused)
-reduced.onchange = () => motion(reduced.matches)
-byId('motion').onclick = () => motion(!paused)
+reduced.onchange = () => choose(reduced.matches)
+byId('motion').onclick = () => choose(!paused)
 
+const age = (since: number, state: string) =>
+  state === 'done' ? text.ago(Date.now() - since) : text.elapsed(Date.now() - since)
+function looks(a: Activity) {
+  const { coat, pattern, accessory } = traits(a)
+  return [coat.name, pattern, accessory === 'None' ? '' : accessory].filter(Boolean).join(' · ')
+}
+// The card belongs to the pointer. A selected companion shows its traits in its row instead.
 function updateDetail() {
-  const a = board?.agents.find((a) => a.key === (hovered || picked))
+  const a = board?.agents.find((a) => a.key === hovered)
   detail.hidden = !a
   if (!a) return
-  const pet = traits(a)
-  byId('identity').textContent = (names.get(a.key) || pet.name) + ' · ' + pet.mood + ' ' + pet.species
-  byId('traits').textContent = [
-    pet.coat.name,
-    pet.pattern,
-    pet.accessory === 'None' ? '' : pet.accessory
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  byId('identity').textContent = names.get(a.key) + ' · ' + traits(a).mood + ' Orca'
+  byId('traits').textContent = looks(a)
   detail.querySelector('small')!.textContent = [
+    // "12m ago" already says it, and "Completed" is a plural in some languages.
+    a.state === 'done' ? '' : text[a.state],
     a.agent,
-    labels[a.state],
-    a.since > 0 ? elapsed(Date.now() - a.since) + (a.state === 'done' ? ' ago' : '') : ''
+    a.since > 0 ? age(a.since, a.state) : ''
   ]
     .filter(Boolean)
     .join(' · ')
@@ -118,106 +151,164 @@ function updateDetail() {
 }
 function select(key: string) {
   picked = picked === key ? '' : key
-  hovered = ''
   sea.pick(picked)
-  list
-    .querySelectorAll('button')
-    .forEach((row) => row.setAttribute('aria-pressed', String(row.dataset.key === picked)))
-  updateDetail()
+  mark()
+  rows.get(picked)?.scrollIntoView({ block: 'nearest' })
+}
+// A selected row unfolds its title. The list keeps its height and scrolls, so the sea holds still
+// unless that row alone needs more.
+function mark() {
+  const press = (key: string) =>
+    rows.forEach((row) => row.setAttribute('aria-pressed', String(row.dataset.key === key)))
+  const { scrollTop } = list
+  press('')
+  list.style.height = ''
+  const height = list.scrollHeight
+  press(picked)
+  const row = rows.get(picked)
+  if (row) list.style.height = Math.max(height, row.offsetHeight) + 'px'
+  list.scrollTop = scrollTop
+}
+document.onkeydown = (event) => {
+  if (event.key === 'Escape' && picked) select('')
 }
 function tick() {
   document.querySelectorAll('time').forEach((el) => {
-    el.textContent = elapsed(Date.now() - Number(el.dataset.since)) + (el.dataset.ago ? ' ago' : '')
+    el.textContent = age(Number(el.dataset.since), el.dataset.state!)
   })
   updateDetail()
 }
 setInterval(tick, 1000)
-function child(parent: HTMLElement, tag: string, text: string, style = '') {
-  const node = document.createElement(tag)
-  node.className = style
-  node.textContent = text
-  parent.append(node)
-  return node
+
+// Rows and headings outlive a refresh, so a press, the focus and the scroll position do too.
+const headings = (['attention', 'working', 'done'] as const).map((state) => {
+  const heading = document.createElement('h2')
+  heading.dataset.state = state
+  heading.append(text[state], document.createElement('span'))
+  return heading
+})
+const empty = document.createElement('p')
+empty.id = 'empty'
+const rows = new Map<string, HTMLButtonElement>()
+function rowFor(a: Activity) {
+  let row = rows.get(a.key)
+  if (!row) {
+    row = document.createElement('button')
+    row.className = 'row'
+    row.dataset.key = a.key
+    row.innerHTML = `<div class="title"></div>
+<div class="meta"><span class="dot"></span><b></b><span class="who"></span><time></time></div>
+<div class="traits"></div>`
+    row.onclick = () => select(a.key)
+    rows.set(a.key, row)
+  }
+  const part = (selector: string) => row.querySelector<HTMLElement>(selector)!
+  const { coat, mood } = traits(a)
+  part('.title').textContent = a.title
+  part('.dot').style.setProperty('--salt', coat.salt)
+  part('.dot').style.setProperty('--deep', coat.deep)
+  part('b').textContent = names.get(a.key)!
+  part('.who').textContent = (attention(a) ? text[a.state] + ' · ' : '') + a.agent
+  part('.traits').textContent = mood + ' Orca · ' + looks(a)
+  const time = part('time')
+  time.hidden = a.since <= 0
+  time.dataset.since = String(a.since)
+  time.dataset.state = a.state
+  return row
 }
 function render() {
   byId('name').textContent = board?.name || 'Pod'
-  const focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.key : null
-  list.replaceChildren()
   const agents = board?.agents || []
-  names = nicknames(agents)
-  if (!agents.length)
-    child(list, 'p', board ? 'No agents here yet.' : 'Open a workspace to see its agents.', 'meta')
-  for (const [state, title] of [
-    ['waiting', 'Needs attention'],
-    ['working', 'Working'],
-    ['done', 'Completed']
-  ]) {
-    const items = agents.filter((a) => (state === 'waiting' ? attention(a) : a.state === state))
+  const next: Element[] = []
+  const summary: string[] = []
+  for (const heading of headings) {
+    const items = agents.filter((a) => (attention(a) ? 'attention' : a.state) === heading.dataset.state)
     if (!items.length) continue
-    const heading = child(list, 'h2', title)
-    heading.dataset.state = state
-    child(heading, 'span', String(items.length))
-    for (const a of items) {
-      const row = document.createElement('button')
-      row.className = 'row'
-      row.dataset.key = a.key
-      row.setAttribute('aria-pressed', String(picked === a.key))
-      child(row, 'div', a.title, 'title')
-      const meta = child(row, 'div', '', 'meta')
-      const pet = traits(a)
-      const dot = child(meta, 'span', '', 'dot')
-      dot.style.setProperty('--salt', pet.coat.salt)
-      dot.style.setProperty('--deep', pet.coat.deep)
-      child(meta, 'b', names.get(a.key) || pet.name)
-      child(meta, 'span', a.agent + (attention(a) ? ' · ' + labels[a.state] : ''))
-      if (a.since > 0) {
-        const time = child(meta, 'time', '')
-        time.dataset.since = String(a.since)
-        if (a.state === 'done') time.dataset.ago = 'true'
-      }
-      row.onclick = () => select(a.key)
-      list.append(row)
-      if (focus === a.key) row.focus({ preventScroll: true })
-    }
+    heading.querySelector('span')!.textContent = String(items.length)
+    next.push(heading, ...items.map(rowFor))
+    summary.push(heading.firstChild!.textContent + ': ' + items.length)
   }
+  if (!agents.length && !message.textContent) {
+    empty.textContent = board ? text.empty : text.closed
+    next.push(empty)
+  }
+  canvas.setAttribute('aria-label', summary.join(', ') || message.textContent || empty.textContent!)
+  const focused = document.activeElement
+  for (const node of [...list.children]) if (!next.includes(node)) node.remove()
+  next.forEach((node, i) => {
+    if (list.children[i] !== node) list.insertBefore(node, list.children[i] ?? null)
+  })
+  for (const [key, row] of rows) if (!row.isConnected) rows.delete(key)
+  mark()
+  // Moving a row drops its focus. Restore it only once the list is complete, or the page jumps.
+  if (focused instanceof HTMLElement && focused.isConnected) focused.focus({ preventScroll: true })
   tick()
 }
 
+// One refresh answers a burst of reports, because Orca limits how often a panel may ask.
+// Whatever is planned already stays, so a report never cuts short the wait after a refusal.
+function refreshIn(ms: number) {
+  timer ??= setTimeout(refresh, ms)
+}
 async function refresh() {
   const token = ++loading
+  clearTimeout(timer)
+  timer = undefined
+  let ws: HostResult<'workspace.readContext'> = null
+  let agents: HostResult<'agents.list'>['agents'] = []
+  let failure: HostCallError | undefined
+  // Catch only failed host calls. A bug in Pod itself should reach Orca's plugin log.
   try {
-    const ws = await orca.host.call('workspace.readContext')
+    ws = await orca.host.call('workspace.readContext')
     if (token !== loading) return
-    const agents = ws
-      ? (await orca.host.call('agents.list', ws.workspaceId ? { workspaceId: ws.workspaceId } : {}))
-          .agents
-      : []
-    if (token !== loading) return
-    const next = feed.snapshot(ws, agents)
-    message.textContent = ''
-    if (next?.id !== board?.id) {
-      picked = hovered = ''
-      sea.pick('')
-    }
-    board = next
-    if (!board?.agents.some((a) => a.key === picked)) select('')
-    if (!board?.agents.some((a) => a.key === hovered)) hovered = ''
-    sea.update(board)
-    render()
-  } catch {
-    if (token !== loading) return
-    picked = hovered = ''
-    board = null
-    sea.update(null)
-    render()
-    list.replaceChildren()
-    message.textContent = 'Unable to load agents. Check Pod permissions and refresh.'
+    workspaceId = ws?.workspaceId
+    if (ws) agents = (await orca.host.call('agents.list', workspaceId ? { workspaceId } : {})).agents
+  } catch (error) {
+    failure = error as HostCallError
   }
+  if (token !== loading) return
+  const next = feed.snapshot(ws, agents)
+  clearTimeout(patience)
+  message.textContent = failure ? text.error : ''
+  message.className = failure ? 'error' : ''
+  if (failure) {
+    console.error(failure)
+    if (failure.retryable) refreshIn(failure.retryAfterMs || 3000)
+    // Keep the last known pod, unless the workspace is already a different one.
+    if (!next || next.id === board?.id) return
+  }
+  const earlier = new Set(board?.agents.filter(attention).map((a) => a.key))
+  const reset = next?.id !== board?.id
+  if (reset) {
+    picked = hovered = ''
+    sea.pick('')
+  }
+  board = next
+  names = nicknames(board?.agents || [])
+  const present = (key: string) => board?.agents.some((a) => a.key === key)
+  if (picked && !present(picked)) select('')
+  if (!present(hovered)) hovered = ''
+  render()
+  sea.update(board, names)
+  // Tell a screen reader who has just started to need a person, but not who already did on opening.
+  const calls = board?.agents.filter(attention) || []
+  const fresh = reset || !loaded ? [] : calls.filter((a) => !earlier.has(a.key))
+  loaded = !failure
+  // Keep the news while it holds for anyone, because every change to it is read aloud.
+  if (!fresh.length && calls.some((a) => told.includes(a.key))) return
+  told = fresh.map((a) => a.key)
+  byId('news').textContent = fresh
+    .map((a) => names.get(a.key) + ', ' + text[a.state] + ': ' + a.title)
+    .join('. ')
 }
+// Mention the wait only when the first answer is slow, so a normal start does not flash.
+const patience = setTimeout(() => (message.textContent = text.loading), 400)
 byId('refresh').onclick = refresh
 orca.on('workspace.changed', refresh)
 orca.on('agent.status.changed', (event) => {
   feed.onStatus(event)
-  return refresh()
+  // Orca reports the agents of every workspace.
+  if (workspaceId && event.workspaceListId && event.workspaceListId !== workspaceId) return
+  refreshIn(250)
 })
 void refresh()

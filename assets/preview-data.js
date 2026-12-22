@@ -22,9 +22,12 @@ const palettes = {
     "--diff-removed-background": "#382128",
     "--code-comments": "#A1B0BB",
     "--code-keywords": "#FF8157",
-    "--code-numbers": "#C6AEFF",
+    "--code-operators": "#BECBD3",
+    "--code-numbers": "#B694FD",
     "--code-strings": "#97DBAB",
     "--code-functions": "#8FC4FF",
+    "--code-types": "#FFCF83",
+    "--code-properties": "#74D7D4",
     "--ansi-background": "#10161C",
     "--ansi-foreground": "#EDF2F3",
     "--ansi-cursor": "#FF6939",
@@ -32,7 +35,7 @@ const palettes = {
     "--ansi-green": "#97DBAB",
     "--ansi-yellow": "#FFCF83",
     "--ansi-blue": "#8FC4FF",
-    "--ansi-magenta": "#C6AEFF",
+    "--ansi-magenta": "#B694FD",
     "--ansi-cyan": "#74D7D4",
     "--swell": "url(\"plugins/tide/images/dark-swell.png\")",
     "--swell-opacity": 0.14
@@ -59,9 +62,12 @@ const palettes = {
     "--diff-removed-background": "#FCE7E6",
     "--code-comments": "#546270",
     "--code-keywords": "#B33910",
-    "--code-numbers": "#7142A3",
+    "--code-operators": "#41515B",
+    "--code-numbers": "#5A2A90",
     "--code-strings": "#176C44",
     "--code-functions": "#155FA6",
+    "--code-types": "#885300",
+    "--code-properties": "#006C72",
     "--ansi-background": "#FCFAF5",
     "--ansi-foreground": "#1A232B",
     "--ansi-cursor": "#B83D13",
@@ -69,10 +75,10 @@ const palettes = {
     "--ansi-green": "#176C44",
     "--ansi-yellow": "#885300",
     "--ansi-blue": "#155FA6",
-    "--ansi-magenta": "#7142A3",
+    "--ansi-magenta": "#5A2A90",
     "--ansi-cyan": "#006C72",
     "--swell": "url(\"plugins/tide/images/light-swell.png\")",
     "--swell-opacity": 0.1
   }
 }
-const icons = ["archive.svg","assets-open.svg","assets.svg","code.svg","config.svg","container.svg","css.svg","database.svg","docs-open.svg","docs.svg","document.svg","file.svg","folder-open.svg","folder.svg","font.svg","git.svg","html.svg","image.svg","java.svg","js.svg","json.svg","jsx.svg","key.svg","license.svg","lock.svg","markdown.svg","media.svg","orkit.svg","package.svg","python.svg","readme.svg","shell.svg","source-open.svg","source.svg","table.svg","test-folder-open.svg","test-folder.svg","test.svg","ts.svg","vector.svg","vue.svg"]
+const icons = ["archive.svg","assets-open.svg","assets.svg","code.svg","config.svg","container.svg","css.svg","database.svg","docs-open.svg","docs.svg","document.svg","file.svg","folder-open.svg","folder.svg","font.svg","git.svg","html.svg","image.svg","java.svg","js.svg","json.svg","jsx.svg","key.svg","license.svg","lock.svg","markdown.svg","media.svg","orkit.svg","package.svg","python.svg","quiet-open.svg","quiet.svg","readme.svg","shell.svg","source-open.svg","source.svg","table.svg","test-folder-open.svg","test-folder.svg","test.svg","ts.svg","vector.svg","vue.svg"]

@@ -6,16 +6,26 @@
 
 <h3 align="center">Automate everything. Watch it all day.</h3>
 
-![Orkit Pod in Deep and Salt, with swimming orcas, waiting ripples and resting bubbles](images/cover.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/qpwoei0123/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>
 
-Every agent gets an orca with a randomly assigned body color, markings and swimming style. Select one to see its name, personality and accessories. The same session ID brings back the same companion, even in another terminal. Without a session ID, Pod uses the terminal ID or, as a last resort, the position in the list.
+[Install Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community)
 
-New companions swim in from the left and head right with the pod. At the surface, **?** means the agent is waiting for input. A companion with **!** trails behind when work is blocked or Orca reports a failure. Orange rings repeat while an agent waits for input. When work finishes, two mint rings spread from the companion as it fades in place. The task stays in the list. Select a companion or task for details. Pause stops only the animation.
+Every agent in the current workspace gets an orca: Claude Code, Codex, Gemini and any other that Orca reports. The ocean shows who is working and who is waiting for you.
 
-Completed companions rest in bubbles along the left edge while Orca lists them. Hover over a face to wake it and see its last task. When work resumes, ripples spread from the bubble as the companion swims out.
+| In the ocean | What it means |
+| --- | --- |
+| Swimming with the pod | **Working**. New orcas swim in from the left. |
+| **?** at the surface, orange rings | Your turn: **Waiting** or **Blocked**. |
+| **!** at the surface | Orca reported a failure: **Failed**. |
+| Two mint rings, fading out | Just finished. |
+| Asleep in a bubble | **Completed**. It swims back out when work resumes. |
 
-Open **Orkit Pod** in the Orca sidebar. The focused workspace appears at the top. Agents that are waiting or blocked come first, followed by working and completed agents. Times show how long an agent has been in its current state or when it finished. If Orca supplies no title, Pod shows the provider and its position in the list.
+Pod notices failures only while its panel is open.
 
-Pod requires Orca 1.4.313 or later. It runs in a sandboxed panel with read-only access to the workspace and agent status. It never reads session history, starts agents or resumes sessions.
+Point at an orca to see its name, personality and current task. Click it to find that task in the list. Pause stops the animation, not the list. Pod starts paused if your system reduces motion, and remembers what you choose.
+
+The same session always brings back the same orca, even in another terminal. The list follows Orca’s theme and speaks the six languages above.
+
+Open **Orkit Pod** in the right sidebar. Pod requires Orca 1.4.313 or later. It runs in a sandboxed panel with read-only access to the workspace and agent status. It never reads session history, starts agents or resumes sessions.
 
 [Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.md) · [Installation](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Permissions](orca-plugin.json)

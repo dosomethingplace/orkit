@@ -1,0 +1,61 @@
+# Orkit 브랜드 가이드
+
+[English](README.md)
+
+![Orkit — A toolkit for Orca.](horizon.svg)
+
+여행 가방 손잡이가 달린 범고래가 Orkit의 심볼입니다. 표지에는 늘 해와 물결, 그리고 물 위로 솟은 무언가가 있습니다. 파일을 어디까지 써도 되는지는 [라이선스](../../BRAND.md)에 정리해 두었습니다.
+
+## 로고
+
+- 밝은 배경과 브랜드 색 위에는 [검은 로고](lockup.svg), 어두운 배경에는 [반전 로고](lockup-inverse.svg)를 씁니다. [심볼](symbol.svg)만 쓸 때는 밝은 배경에 둡니다.
+- 로고 둘레에는 i의 점 하나만큼, 대략 로고 높이의 5분의 1을 비워 둡니다.
+- 로고 높이는 20px 이상으로 합니다. 더 작아야 한다면 심볼만 씁니다.
+- 로고는 순수한 검정과 흰색입니다. 색을 바꾸거나 외곽선을 두르거나 기울이거나 다시 그리지 않습니다.
+
+## 색
+
+| 이름 | 값 | 짙은 색 | 쓰는 곳 |
+| --- | --- | --- | --- |
+| Ink | `#080D11` | | 그림 속 검정, 표지의 플러그인 이름 |
+| Pearl | `#FBF8EF` | | 그림 속 흰색, 헤더 배경 |
+| Deep | `#10161C` | | 어두운 화면 |
+| Salt | `#FCFAF5` | | 밝은 화면 |
+| Signal | `#FF6939` | `#D3461F` | Tide |
+| Seafoam | `#75DED0` | `#169F98` | Reef |
+| Sky | `#82B8FF` | `#3472BD` | Pod |
+
+짙은 색은 뒤쪽 언덕과 범고래에 씁니다. 테마와 아이콘에서는 잘 보이도록 색을 조금 조절해도 됩니다. 예를 들어 키워드는 Deep에서 `#FF8157`, Salt에서 `#B33910`입니다.
+
+## 글자
+
+플러그인 이름과 Deep·Salt 라벨은 [Figtree](https://fonts.google.com/specimen/Figtree) ExtraBold입니다. 로고 글자와 어울리도록 자간을 좁힙니다. 헤더 문구는 Figtree SemiBold입니다. 둘 다 패스로 변환해 넣기 때문에 어디서 열어도 모양이 같고, 폰트 파일을 저장소에 둘 필요도 없습니다. 코드 예시는 Menlo 텍스트로 남겨 둡니다.
+
+## 표지와 아이콘
+
+- 플러그인 이름은 **Orkit** 뒤에 짧은 단어 하나를 붙입니다. 변형은 **Orkit Tide · Deep**처럼 가운뎃점으로 잇습니다.
+- 해 앞에는 플러그인을 상징하는 그림을 하나만 둡니다. Tide는 등지느러미, Reef는 산호, Pod는 함께 헤엄치는 범고래 세 마리입니다. 로고와 이름, 아래쪽 예시는 왼쪽 끝을 x = 82에 맞춥니다.
+- 아래쪽에는 Deep과 Salt를 나란히 놓고 플러그인의 실제 색, 아이콘, 패널을 그대로 보여 줍니다.
+- 카탈로그 아이콘은 플러그인 색 위에 가방 범고래를 올립니다.
+- Reef의 파일 아이콘은 16칸 격자 위에 평평한 도형으로 그립니다. Orca 파일 트리에 나오는 크기인 12px로 보고 판단합니다.
+
+## 원본과 내보내기
+
+| | 원본 | 결과물 |
+| --- | --- | --- |
+| Tide 표지 | [tide-cover.svg](artwork/tide-cover.svg) | [cover.png](../../plugins/tide/images/cover.png), 1600×1000 |
+| Reef 표지 | [marks-cover.svg](artwork/marks-cover.svg) | [cover.png](../../plugins/marks/images/cover.png), 1600×1000 |
+| Pod 표지 | [pod-cover.svg](artwork/pod-cover.svg)와 실제 패널 | [cover.png](../../plugins/pod/images/cover.png), 1600×1000 |
+| 카탈로그 아이콘 | [Tide](artwork/tide-icon.svg) · [Reef](artwork/marks-icon.svg) · [Pod](artwork/pod-icon.svg) | 각 플러그인의 `images/icon.png`, 512×512 |
+| Tide 배경 | [Deep](artwork/dark-swell.svg) · [Salt](artwork/light-swell.svg) | [Deep](../../plugins/tide/images/dark-swell.png) · [Salt](../../plugins/tide/images/light-swell.png), 2560×1440 |
+| 링크 미리보기 | [social.svg](artwork/social.svg) | [social.png](social.png), 1280×640 |
+
+Menlo가 들어 있는 macOS에서 내보냅니다. `CHROME_BIN`에 Chromium 실행 파일 경로를 넣고 저장소 루트에서 아래 명령을 실행합니다. 크기와 경로는 파일에 맞게 바꿉니다.
+
+```sh
+"$CHROME_BIN" --headless --hide-scrollbars --window-size=1600,1000 \
+  --screenshot="$PWD/plugins/tide/images/cover.png" \
+  "file://$PWD/assets/brand/artwork/tide-cover.svg"
+```
+
+Pod 표지는 [shoot-pod.cjs](../../scripts/shoot-pod.cjs)가 실행 중인 패널 위에 `pod-cover.svg`를 겹쳐서 찍습니다. 내보낸 이미지는 배포하기 전에 꼭 눈으로 확인하고, 해당 플러그인의 버전을 올립니다. 링크 미리보기 이미지는 GitHub 저장소 설정에서 직접 올려야 합니다.

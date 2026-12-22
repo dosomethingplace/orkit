@@ -6,10 +6,22 @@
 
 <h3 align="center">Para quienes se fijan en los pequeños detalles.</h3>
 
+<p align="center">
+  <a href="https://orca.dev">Orca</a> es una app para trabajar con varios agentes de programación a la vez en macOS, Windows y Linux.<br>
+  Orkit le añade temas, iconos de archivos y un mar donde ver trabajar a tus agentes.
+</p>
+
 | [Orkit Tide](plugins/tide/README.es.md) | [Orkit Reef](plugins/marks/README.es.md) | [Orkit Pod](plugins/pod/README.es.md) |
 | --- | --- | --- |
-| [![Resaltado de sintaxis y paletas de la terminal en Deep y Salt](plugins/tide/images/cover.png)](plugins/tide/README.es.md) | [![Iconos de archivos y carpetas sobre fondos claros y oscuros](plugins/marks/images/cover.png)](plugins/marks/README.es.md) | [![Orcas nadando, ondas de espera y burbujas de descanso en Deep y Salt](plugins/pod/images/cover.png)](plugins/pod/README.es.md) |
-| Deep para el modo oscuro y Salt para el modo claro, con paletas a juego para la terminal. | 41 iconos SVG para archivos y carpetas. | Sigue a tus agentes en el mar de Orkit. |
+| [![Resaltado de sintaxis y paletas de la terminal en Deep y Salt](plugins/tide/images/cover.png)](plugins/tide/README.es.md) | [![Iconos de archivos y carpetas sobre fondos claros y oscuros](plugins/marks/images/cover.png)](plugins/marks/README.es.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Orkit Pod en Deep y Salt. Una orca espera en la superficie rodeada de ondas naranjas, otras nadan y dos duermen en burbujas."></picture>](plugins/pod/README.es.md) |
+| Dos temas, Deep para el modo oscuro y Salt para el claro, con paletas a juego para la terminal. | 43 iconos SVG para archivos y carpetas. | Cada agente es una orca: mira cómo nada mientras trabaja. |
+| [Instalar Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community) | [Instalar Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community) | [Instalar Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community) |
+
+## Instalar
+
+Abre un plugin con los enlaces de arriba, pulsa **Open in Orca** en su página y luego **Instalar** en Orca. La primera vez, Orca te pregunta si quieres añadir el catálogo de la comunidad.
+
+Tide y Reef se aplican al momento. Para deshacerlo, pulsa **Volver** en el aviso que aparece unos segundos o elige otro tema más tarde en **Ajustes → Apariencia**. Pod se abre desde la barra lateral derecha.
 
 ## Instalar con tu agente
 
@@ -27,4 +39,4 @@ Instala solo Orkit Tide desde https://github.com/qpwoei0123/orkit
 Sigue las instrucciones de INSTALL.md.
 ```
 
-[Instalación manual](INSTALL.md#manual-installation) · [Catálogo de plugins](orca-catalog.json) · [Cómo contribuir](CONTRIBUTING.md) · [MIT](LICENSE) · [Recursos de marca](BRAND.md)
+[Instalación manual](INSTALL.md#manual-installation) · [Catálogo de plugins](orca-catalog.json) · [Versiones](https://github.com/qpwoei0123/orkit/releases) · [Cómo contribuir](CONTRIBUTING.md) · [MIT](LICENSE) · [Recursos de marca](BRAND.md)

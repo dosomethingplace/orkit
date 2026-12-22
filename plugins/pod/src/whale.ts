@@ -2,7 +2,7 @@ import type { Pet } from './traits'
 
 type Context = CanvasRenderingContext2D
 const ink = '#080d11',
-  salt = '#fbf8ef'
+  pearl = '#fbf8ef'
 const { sin, cos } = Math
 
 function fill(c: Context, color: string, d: string) {
@@ -92,8 +92,8 @@ export function whale(
   portrait?: 'sleep' | 'awake' | 'yawn'
 ) {
   const body = light ? p.coat.salt : p.coat.deep
-  const belly = p.tier === 'Epic' ? ink : salt
-  const eye = belly === ink ? salt : ink
+  const belly = p.tier === 'Epic' ? ink : pearl
+  const eye = belly === ink ? pearl : ink
   const accent = light
     ? (
         { Mist: '#4d6879', Seafoam: '#11887e', Sky: '#2b63ad', Inverse: '#11887e' } as Partial<

@@ -1,22 +1,18 @@
-<?xml version="1.0"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-  <rect x="0" y="0" width="1600" height="1000" rx="0" fill="#FF6939"/>
-  <g transform="translate(82 60) scale(0.140625)">
-    <g transform="translate(-119 -259) scale(1)">
-      <path fill="#000" fill-rule="evenodd" d="     M120 452 C120 420 146 390 179 390 H210 V342     C210 297 246 260 292 260 H466 C511 260 548 297 548 342 V392     C633 405 703 449 703 494 C703 521 686 542 655 559     C617 580 598 623 571 641 Q557 653 534 653 H177     C145 653 120 628 120 597 Z     M266 390 V347 C266 326 283 309 304 309 H455     C476 309 493 326 493 347 V390 Z"/>
-      <path fill="#fff" d="     M394 514 C408 489 462 445 529 445     C548 445 566 448 577 454 Q583 457 578 464     C548 507 449 537 399 524 Q391 521 394 514 Z     M245 640 C339 621 449 585 486 559     C515 538 531 506 579 494 C614 485 651 492 689 501     C683 522 668 537 644 550 C602 574 573 605 528 623     C481 642 429 640 357 640 Z"/>
-      <circle cx="606.5" cy="511" r="12.8" fill="#000"/>
-      <g fill="#000">
-        <path fill-rule="evenodd" d="M895 345C809 345 743 408 743 494S807 643 895 643 1046 582 1046 494 981 345 895 345ZM895 413C938 413 971 447 971 494S938 575 895 575 819 542 819 494 852 413 895 413Z"/>
-        <path d="M1060 423H1127V453Q1152 413 1189 421V491C1155 485 1128 500 1128 541V638H1060Z"/>
-        <path d="M1205 340H1272V494L1332 423H1411L1336 519 1415 638H1334L1288 567 1272 588V638H1205Z"/>
-        <circle cx="1457" cy="371.5" r="39"/>
-        <path d="M1423 423H1491V638H1423Z"/>
-        <path d="M1507 423H1517Q1536 423 1536 405V366H1604V423H1654V480H1604V548Q1604 588 1654 568V636Q1629 645 1601 642C1558 638 1536 615 1536 568V480H1507Z"/>
-      </g>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-labelledby="title">
+  <title id="title">Orkit Tide · color themes, Deep and Salt</title>
+  <rect width="1600" height="376" fill="#FF6939"/>
+  <g transform="translate(82 60) scale(0.140625) translate(-119 -259)">
+    <path fill="#000" fill-rule="evenodd" d="M120 452 C120 420 146 390 179 390 H210 V342 C210 297 246 260 292 260 H466 C511 260 548 297 548 342 V392 C633 405 703 449 703 494 C703 521 686 542 655 559 C617 580 598 623 571 641 Q557 653 534 653 H177 C145 653 120 628 120 597 Z M266 390 V347 C266 326 283 309 304 309 H455 C476 309 493 326 493 347 V390 Z"/>
+    <path fill="#fff" d="M394 514 C408 489 462 445 529 445 C548 445 566 448 577 454 Q583 457 578 464 C548 507 449 537 399 524 Q391 521 394 514 Z M245 640 C339 621 449 585 486 559 C515 538 531 506 579 494 C614 485 651 492 689 501 C683 522 668 537 644 550 C602 574 573 605 528 623 C481 642 429 640 357 640 Z"/>
+    <circle cx="606.5" cy="511" r="12.8" fill="#000"/>
+    <g fill="#000"><path fill-rule="evenodd" d="M895 345C809 345 743 408 743 494S807 643 895 643 1046 582 1046 494 981 345 895 345ZM895 413C938 413 971 447 971 494S938 575 895 575 819 542 819 494 852 413 895 413Z"/>
+    <path d="M1060 423H1127V453Q1152 413 1189 421V491C1155 485 1128 500 1128 541V638H1060Z"/>
+    <path d="M1205 340H1272V494L1332 423H1411L1336 519 1415 638H1334L1288 567 1272 588V638H1205Z"/>
+    <circle cx="1457" cy="371.5" r="39"/>
+    <path d="M1423 423H1491V638H1423Z"/>
+    <path d="M1507 423H1517Q1536 423 1536 405V366H1604V423H1654V480H1604V548Q1604 588 1654 568V636Q1629 645 1601 642C1558 638 1536 615 1536 568V480H1507Z"/></g>
   </g>
-  <text x="73" y="315" font-size="190" font-family="Arial,sans-serif" letter-spacing="-5" font-weight="700" fill="#080D11">Tide</text>
+  <path fill="#080D11" d="M152.7 315H121.6V207.8H82V179H192.4V207.8H152.7ZM231.6 315H201.3V217.9H231.6ZM216.5 205.4Q209.7 205.4 204.5 200.3Q199.4 195.1 199.4 188.3Q199.4 181.1 204.5 176.2Q209.7 171.2 216.5 171.2Q223.4 171.2 228.5 176.2Q233.5 181.1 233.5 188.3Q233.5 195.1 228.5 200.3Q223.4 205.4 216.5 205.4ZM283.5 317.3Q269.9 317.3 260.1 311.2Q250.3 305.1 244.9 293.6Q239.6 282.2 239.6 266.4Q239.6 250.5 244.9 239.1Q250.3 227.8 260.1 221.6Q269.9 215.5 283.5 215.5Q292.6 215.5 299.5 219.1Q306.4 222.7 311.1 229.3V179H341.4V315H312.5L311.7 302.8Q307.2 309.8 300 313.5Q292.8 317.3 283.5 317.3ZM291.5 289.4Q296.9 289.4 301.1 286.8Q305.3 284.3 307.9 279.5Q310.5 274.8 311.1 269V263.9Q310.5 258.1 307.9 253.4Q305.3 248.7 301 246.1Q296.7 243.5 291.3 243.5Q285.5 243.5 280.9 246.4Q276.3 249.3 273.7 254.5Q271.1 259.6 271.1 266.4Q271.1 273.2 273.8 278.4Q276.5 283.5 281.1 286.4Q285.6 289.4 291.5 289.4ZM400.6 317.3Q385.4 317.3 373.8 310.8Q362.1 304.3 355.5 292.9Q348.9 281.4 348.9 266.4Q348.9 251.3 355.6 239.8Q362.3 228.3 374 221.9Q385.6 215.5 401 215.5Q414.8 215.5 425.8 222.1Q436.9 228.7 443.4 241.8Q449.9 254.8 449.9 274.2H380.4Q381.3 282.6 387.3 287.5Q393.2 292.5 401.4 292.5Q408.5 292.5 413.5 289.3Q418.5 286.1 420.4 281.2L447.2 290.3Q443.3 299.5 436.2 305.5Q429.1 311.5 420 314.4Q410.9 317.3 400.6 317.3ZM381.2 254H418.3Q417.5 248.2 414.6 244.8Q411.7 241.4 407.8 239.9Q403.9 238.5 400 238.5Q396.3 238.5 392.2 239.9Q388.1 241.4 385.1 244.8Q382.1 248.2 381.2 254Z"/>
   <g transform="translate(444 -3) scale(0.73)">
     <circle cx="1254" cy="244" r="198" fill="#FBF8EF"/>
     <path fill="#D3461F" d="M750 511C900 500 1080 331 1320 352C1440 363 1518 297 1600 257V520H640Z"/>
@@ -25,69 +21,56 @@
     <path fill="#FBF8EF" d="M540 520C974 439 1136 525 1385 427C1460 397 1548 399 1600 409V520Z"/>
     <path fill="#080D11" d="M580 520C911 456 1160 559 1442 443C1504 419 1573 418 1600 420V520Z"/>
   </g>
-  <rect x="0" y="376" width="1600" height="624" rx="0" fill="#080D11"/>
-  <g transform="translate(0 0) scale(1)">
-    <rect x="0" y="376" width="800" height="624" rx="0" fill="#10161C"/>
-    <text x="78" y="475" font-size="50" font-family="Arial,sans-serif" letter-spacing="-1" font-weight="700" fill="#EDF2F3">Deep</text>
-    <text x="566" y="469" font-size="23" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#A1B0BB">UI + ANSI</text>
-    <rect x="78" y="510" width="643" height="2" rx="0" fill="#313E49"/>
-    <text x="80" y="581" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#A1B0BB">1</text>
-    <text x="145" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#FF8157">export</text>
-    <text x="300.918" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#FF8157">const</text>
-    <text x="434.562" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#EDF2F3">tide</text>
-    <text x="545.932" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#BECBD3">=</text>
-    <text x="590.48" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#EDF2F3">{</text>
-    <text x="80" y="636" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#A1B0BB">2</text>
-    <text x="189.548" y="636" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#74D7D4">name:</text>
-    <text x="323.192" y="636" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#97DBAB">'Orkit'</text>
-    <text x="479.11" y="636" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#EDF2F3">,</text>
-    <text x="80" y="691" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#A1B0BB">3</text>
-    <text x="189.548" y="691" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#74D7D4">height:</text>
-    <text x="367.74" y="691" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#C6AEFF">2.4</text>
-    <text x="434.562" y="691" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#EDF2F3">,</text>
-    <text x="80" y="746" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#A1B0BB">4</text>
-    <text x="189.548" y="746" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#74D7D4">active:</text>
-    <text x="367.74" y="746" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#C6AEFF">true</text>
-    <text x="80" y="801" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#A1B0BB">5</text>
-    <text x="145" y="801" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#EDF2F3">}</text>
-    <rect x="78" y="850" width="643" height="2" rx="0" fill="#313E49"/>
-    <rect x="78" y="898" width="93" height="38" rx="9" fill="#FF8990"/>
-    <rect x="188" y="898" width="93" height="38" rx="9" fill="#FFCF83"/>
-    <rect x="298" y="898" width="93" height="38" rx="9" fill="#97DBAB"/>
-    <rect x="408" y="898" width="93" height="38" rx="9" fill="#74D7D4"/>
-    <rect x="518" y="898" width="93" height="38" rx="9" fill="#8FC4FF"/>
-    <rect x="628" y="898" width="93" height="38" rx="9" fill="#C6AEFF"/>
+  <g font-family="Menlo,monospace" font-weight="700">
+    <rect y="376" width="800" height="624" fill="#10161C"/>
+    <path fill="#EDF2F3" d="M93.8 475H82V439H93.8Q99.5 439 103.9 441.3Q108.3 443.6 110.7 447.7Q113.2 451.7 113.2 457Q113.2 462.2 110.7 466.3Q108.3 470.4 103.9 472.7Q99.5 475 93.8 475ZM90.3 446.8V467.2H93.8Q96.1 467.2 98.1 466.4Q100.2 465.7 101.6 464.3Q103.1 463 104 461.1Q104.8 459.2 104.8 457Q104.8 454.8 104 452.9Q103.1 451 101.6 449.7Q100.2 448.3 98.1 447.6Q96.1 446.8 93.8 446.8ZM128.7 475.6Q124.7 475.6 121.6 473.9Q118.5 472.2 116.8 469.1Q115 466.1 115 462.1Q115 458.1 116.8 455.1Q118.6 452.1 121.7 450.4Q124.7 448.7 128.8 448.7Q132.5 448.7 135.4 450.4Q138.3 452.2 140 455.6Q141.8 459.1 141.8 464.2H123.3Q123.6 466.4 125.2 467.7Q126.7 469 128.9 469Q130.8 469 132.1 468.2Q133.4 467.3 133.9 466.1L141 468.5Q140 470.9 138.1 472.5Q136.3 474.1 133.8 474.8Q131.4 475.6 128.7 475.6ZM123.6 458.9H133.4Q133.2 457.3 132.4 456.4Q131.6 455.5 130.6 455.1Q129.6 454.7 128.5 454.7Q127.6 454.7 126.5 455.1Q125.4 455.5 124.6 456.4Q123.8 457.3 123.6 458.9ZM156.5 475.6Q152.5 475.6 149.4 473.9Q146.3 472.2 144.5 469.1Q142.8 466.1 142.8 462.1Q142.8 458.1 144.6 455.1Q146.3 452.1 149.4 450.4Q152.5 448.7 156.6 448.7Q160.2 448.7 163.2 450.4Q166.1 452.2 167.8 455.6Q169.5 459.1 169.5 464.2H151.1Q151.4 466.4 152.9 467.7Q154.5 469 156.7 469Q158.6 469 159.9 468.2Q161.2 467.3 161.7 466.1L168.8 468.5Q167.8 470.9 165.9 472.5Q164 474.1 161.6 474.8Q159.2 475.6 156.5 475.6ZM151.3 458.9H161.1Q160.9 457.3 160.2 456.4Q159.4 455.5 158.4 455.1Q157.3 454.7 156.3 454.7Q155.3 454.7 154.3 455.1Q153.2 455.5 152.4 456.4Q151.6 457.3 151.3 458.9ZM180.2 485.3H172.2V449.3H179.7L180 452.6Q181.3 450.7 183.1 449.7Q185 448.7 187.5 448.7Q191.1 448.7 193.7 450.3Q196.3 451.9 197.7 454.9Q199.1 457.9 199.1 462.1Q199.1 466.3 197.7 469.3Q196.3 472.4 193.7 474Q191.1 475.6 187.5 475.6Q185.1 475.6 183.2 474.7Q181.4 473.7 180.2 471.9ZM185.4 468.2Q187 468.2 188.1 467.4Q189.3 466.7 190.1 465.3Q190.8 463.9 190.8 462.1Q190.8 460.3 190.1 459Q189.4 457.6 188.2 456.8Q187 456.1 185.5 456.1Q183.9 456.1 182.7 456.8Q181.5 457.6 180.8 459Q180.2 460.4 180.2 462.1Q180.2 463.9 180.8 465.3Q181.5 466.7 182.7 467.4Q183.9 468.2 185.4 468.2Z"/>
+    <text x="721" y="475" text-anchor="end" font-size="23" fill="#A1B0BB">UI + ANSI</text>
+    <path stroke="#313E49" stroke-width="2" d="M82 511H721M82 851H721"/>
+    <g font-size="30" fill="#A1B0BB">
+      <text x="80" y="581">1</text>
+      <text x="80" y="636">2</text>
+      <text x="80" y="691">3</text>
+      <text x="80" y="746">4</text>
+      <text x="80" y="801">5</text>
+    </g>
+    <g font-size="37" fill="#EDF2F3">
+      <text x="145" y="581"><tspan fill="#FF8157">export const</tspan> tide <tspan fill="#BECBD3">=</tspan> {</text>
+      <text x="189.548" y="636"><tspan fill="#74D7D4">name</tspan><tspan fill="#BECBD3">:</tspan> <tspan fill="#97DBAB">'Orkit'</tspan><tspan fill="#BECBD3">,</tspan></text>
+      <text x="189.548" y="691"><tspan fill="#74D7D4">height</tspan><tspan fill="#BECBD3">:</tspan> <tspan fill="#B694FD">2.4</tspan><tspan fill="#BECBD3">,</tspan></text>
+      <text x="189.548" y="746"><tspan fill="#74D7D4">active</tspan><tspan fill="#BECBD3">:</tspan> <tspan fill="#B694FD">true</tspan></text>
+      <text x="145" y="801">}</text>
+    </g>
+    <rect x="82" y="898" width="94" height="38" rx="9" fill="#FF8990"/>
+    <rect x="191" y="898" width="94" height="38" rx="9" fill="#FFCF83"/>
+    <rect x="300" y="898" width="94" height="38" rx="9" fill="#97DBAB"/>
+    <rect x="409" y="898" width="94" height="38" rx="9" fill="#74D7D4"/>
+    <rect x="518" y="898" width="94" height="38" rx="9" fill="#8FC4FF"/>
+    <rect x="627" y="898" width="94" height="38" rx="9" fill="#B694FD"/>
   </g>
-  <g transform="translate(800 0) scale(1)">
-    <rect x="0" y="376" width="800" height="624" rx="0" fill="#FCFAF5"/>
-    <text x="78" y="475" font-size="50" font-family="Arial,sans-serif" letter-spacing="-1" font-weight="700" fill="#1A232B">Salt</text>
-    <text x="566" y="469" font-size="23" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#546270">UI + ANSI</text>
-    <rect x="78" y="510" width="643" height="2" rx="0" fill="#DBD8CF"/>
-    <text x="80" y="581" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#546270">1</text>
-    <text x="145" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#B33910">export</text>
-    <text x="300.918" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#B33910">const</text>
-    <text x="434.562" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#1A232B">tide</text>
-    <text x="545.932" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#41515B">=</text>
-    <text x="590.48" y="581" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#1A232B">{</text>
-    <text x="80" y="636" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#546270">2</text>
-    <text x="189.548" y="636" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#006C72">name:</text>
-    <text x="323.192" y="636" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#176C44">'Orkit'</text>
-    <text x="479.11" y="636" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#1A232B">,</text>
-    <text x="80" y="691" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#546270">3</text>
-    <text x="189.548" y="691" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#006C72">height:</text>
-    <text x="367.74" y="691" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#7142A3">2.4</text>
-    <text x="434.562" y="691" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#1A232B">,</text>
-    <text x="80" y="746" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#546270">4</text>
-    <text x="189.548" y="746" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#006C72">active:</text>
-    <text x="367.74" y="746" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#7142A3">true</text>
-    <text x="80" y="801" font-size="30" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#546270">5</text>
-    <text x="145" y="801" font-size="37" font-family="Menlo,monospace" letter-spacing="0" font-weight="500" fill="#1A232B">}</text>
-    <rect x="78" y="850" width="643" height="2" rx="0" fill="#DBD8CF"/>
-    <rect x="78" y="898" width="93" height="38" rx="9" fill="#AC263B"/>
-    <rect x="188" y="898" width="93" height="38" rx="9" fill="#885300"/>
-    <rect x="298" y="898" width="93" height="38" rx="9" fill="#176C44"/>
-    <rect x="408" y="898" width="93" height="38" rx="9" fill="#006C72"/>
-    <rect x="518" y="898" width="93" height="38" rx="9" fill="#155FA6"/>
-    <rect x="628" y="898" width="93" height="38" rx="9" fill="#7142A3"/>
+  <g transform="translate(800)" font-family="Menlo,monospace" font-weight="700">
+    <rect y="376" width="800" height="624" fill="#FCFAF5"/>
+    <path fill="#1A232B" d="M96 475.6Q93.4 475.6 91 474.9Q88.6 474.2 86.7 473Q84.8 471.8 83.5 470.3Q82.3 468.8 82 467L90.2 464.7Q90.7 466.2 92.2 467.3Q93.6 468.4 95.7 468.5Q97.8 468.5 99.3 467.5Q100.7 466.5 100.7 464.8Q100.7 463.5 99.7 462.6Q98.7 461.6 96.8 461.1L91.7 459.8Q89 459.1 87.1 457.7Q85.1 456.2 84 454.1Q82.9 452.1 82.9 449.4Q82.9 444.2 86.3 441.3Q89.8 438.4 96 438.4Q99.5 438.4 102.1 439.3Q104.6 440.3 106.5 442.1Q108.3 444 109.4 446.8L101.2 449.2Q100.8 447.8 99.5 446.7Q98.1 445.5 95.9 445.5Q93.8 445.5 92.6 446.5Q91.4 447.5 91.4 449.3Q91.4 450.6 92.3 451.5Q93.3 452.3 95 452.7L100.1 454Q104.5 455.1 106.9 458.1Q109.4 461 109.4 464.8Q109.4 468.2 107.8 470.6Q106.2 473 103.2 474.3Q100.3 475.6 96 475.6ZM121.1 475.6Q116.5 475.6 114 473.6Q111.5 471.5 111.5 467.7Q111.5 463.7 114.1 461.7Q116.7 459.7 121.4 459.7H127.7Q127.5 457.6 126.5 456.5Q125.6 455.3 123.5 455.3Q122 455.3 120.9 456Q119.9 456.6 119.1 457.8L112.1 455.5Q113 453.6 114.5 452.1Q116 450.5 118.2 449.6Q120.4 448.7 123.3 448.7Q127.4 448.7 130.1 450.2Q132.9 451.7 134.3 454.3Q135.7 457 135.7 460.7L135.6 475H128.1L128 472.4Q126.9 474 125.2 474.8Q123.5 475.6 121.1 475.6ZM122.8 469.5Q124.3 469.5 125.5 468.9Q126.6 468.3 127.2 467.3Q127.9 466.2 127.9 465V464.8H124.5Q121.9 464.8 120.8 465.5Q119.6 466.3 119.6 467.5Q119.6 468.5 120.5 469Q121.3 469.5 122.8 469.5ZM147.6 475H139.5V439H147.6ZM162.8 475.6Q158.3 475.6 156 473.4Q153.8 471.2 153.8 467.2V456H149.8V449.3H153.8V441.3H161.8V449.3H167.7V456H161.8V465.2Q161.8 466.7 162.4 467.4Q162.9 468.2 164.1 468.2Q164.6 468.2 165.2 467.9Q165.8 467.7 166.3 467.3L169.1 473.2Q167.9 474.2 166.2 474.9Q164.4 475.6 162.8 475.6Z"/>
+    <text x="721" y="475" text-anchor="end" font-size="23" fill="#546270">UI + ANSI</text>
+    <path stroke="#DBD8CF" stroke-width="2" d="M82 511H721M82 851H721"/>
+    <g font-size="30" fill="#546270">
+      <text x="80" y="581">1</text>
+      <text x="80" y="636">2</text>
+      <text x="80" y="691">3</text>
+      <text x="80" y="746">4</text>
+      <text x="80" y="801">5</text>
+    </g>
+    <g font-size="37" fill="#1A232B">
+      <text x="145" y="581"><tspan fill="#B33910">export const</tspan> tide <tspan fill="#41515B">=</tspan> {</text>
+      <text x="189.548" y="636"><tspan fill="#006C72">name</tspan><tspan fill="#41515B">:</tspan> <tspan fill="#176C44">'Orkit'</tspan><tspan fill="#41515B">,</tspan></text>
+      <text x="189.548" y="691"><tspan fill="#006C72">height</tspan><tspan fill="#41515B">:</tspan> <tspan fill="#5A2A90">2.4</tspan><tspan fill="#41515B">,</tspan></text>
+      <text x="189.548" y="746"><tspan fill="#006C72">active</tspan><tspan fill="#41515B">:</tspan> <tspan fill="#5A2A90">true</tspan></text>
+      <text x="145" y="801">}</text>
+    </g>
+    <rect x="82" y="898" width="94" height="38" rx="9" fill="#AC263B"/>
+    <rect x="191" y="898" width="94" height="38" rx="9" fill="#885300"/>
+    <rect x="300" y="898" width="94" height="38" rx="9" fill="#176C44"/>
+    <rect x="409" y="898" width="94" height="38" rx="9" fill="#006C72"/>
+    <rect x="518" y="898" width="94" height="38" rx="9" fill="#155FA6"/>
+    <rect x="627" y="898" width="94" height="38" rx="9" fill="#5A2A90"/>
   </g>
 </svg>

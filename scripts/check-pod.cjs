@@ -1,309 +1,680 @@
-// Run with Playwright, Chromium and esbuild available. No Orca workspace or agent is contacted.
+// Check the Pod panel in Chromium against a stand-in for Orca. No workspace or agent is contacted.
+// Pass a folder to check another copy of Pod, such as an earlier version.
 const { chromium } = require('playwright')
 const { buildSync } = require('esbuild')
 const assert = require('node:assert/strict')
 const { join } = require('node:path')
-const root = process.argv[2] || 'plugins/pod'
-const code = buildSync({ entryPoints: [join(root, 'src/panel.ts')], bundle: true, write: false })
-  .outputFiles[0].text
+const { after, before, describe, test } = require('node:test')
 
-// Use the same panel renderer and session seeds for the two halves of the cover.
-async function renderCover(browser, output) {
-  const header = require('node:fs').readFileSync(
-    join(__dirname, '../assets/brand/artwork/pod-cover.svg'),
-    'utf8'
-  )
-  const bundle = buildSync({
-    stdin: {
-      contents: "import {ocean} from './src/ocean'; window.ocean = ocean",
-      resolveDir: require('node:path').resolve(root)
+const pod = process.argv[2] || join(__dirname, '../plugins/pod')
+const code = buildSync({
+  entryPoints: [join(pod, 'src/panel.ts')],
+  bundle: true,
+  write: false,
+  // Pod's own settings extend a file that only the Orca CLI writes.
+  tsconfigRaw: {}
+}).outputFiles[0].text
+let browser
+before(async () => {
+  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
+})
+after(() => browser?.close())
+
+// Runs in the page. Answers like Orca 1.4.313, including the parts that are easy to get wrong:
+// events name a workspace by another id than readContext does and arrive from every workspace,
+// the list has the newest status first, and each subscriber first gets the current context.
+function standIn({ states, titles = [], locale, outage, latency }) {
+  const listeners = {}
+  window.calls = 0
+  window.outage = outage
+  window.latency = latency ?? {}
+  window.workspace = { workspaceId: 'identity:orkit', displayName: 'Orkit', branch: 'main', terminals: [] }
+  window.agents = states.map((state, i) => ({
+    terminalId: 'terminal' + i,
+    sessionId: 'session' + i,
+    title: titles[i] ?? 'Task ' + i,
+    agent: 'claude',
+    state,
+    stateStartedAt: Date.now() - 754000 - i
+  }))
+  window.report = (i, details) => {
+    const { terminalId, sessionId, title, state, stateStartedAt } = window.agents[i]
+    listeners['agent.status.changed']({
+      workspaceId: 'repo::/orkit',
+      workspaceListId: 'identity:orkit',
+      paneKey: 'pane' + i,
+      terminalId,
+      sessionId,
+      title,
+      state,
+      receivedAt: Date.now(),
+      mainAgent: { state, stateStartedAt: stateStartedAt - 1 },
+      ...details
+    })
+  }
+  window.become = (i, state) => {
+    Object.assign(window.agents[i], { state, stateStartedAt: Date.now() })
+    window.report(i)
+  }
+  // Resolves once the panel has loaded the workspace.
+  window.focusWorkspace = (workspace, agents = []) => {
+    Object.assign(window, { workspace, agents })
+    return listeners['workspace.changed']({ context: workspace })
+  }
+  window.useTheme = (mode) => {
+    document.documentElement.className = mode
+    listeners.theme()
+  }
+  const answers = {
+    'workspace.readContext': () => window.workspace,
+    'agents.list': ({ workspaceId }) => {
+      if (workspaceId !== window.workspace.workspaceId) throw Error('No such workspace')
+      return { agents: [...window.agents].sort((a, b) => b.stateStartedAt - a.stateStartedAt) }
+    }
+  }
+  window.orca = {
+    locale,
+    on(name, listener) {
+      listeners[name] = listener
+      if (name === 'workspace.changed') queueMicrotask(() => listener({ context: window.workspace }))
     },
-    bundle: true,
-    write: false
-  }).outputFiles[0].text
-  const page = await browser.newPage({ viewport: { width: 800, height: 500 }, deviceScaleFactor: 2 })
-  await page.setContent(`<style>
-    * { margin: 0 }
-    header { height: 188px; overflow: hidden }
-    svg { width: 800px; height: 500px }
-    main { display: flex }
-    section { position: relative }
-    b { position: absolute; top: 16px; left: 39px; font: 700 25px Arial; color: #fbf8ef }
-    section + section b { color: #10161c }
-    canvas { display: block; width: 400px; height: 312px }
-  </style>
-  <header>${header}</header>
-  <main><section><canvas></canvas><b>Deep</b></section><section><canvas></canvas><b>Salt</b></section></main>`)
-  await page.addScriptTag({ content: bundle })
-  await page.evaluate(async () => {
-    const raf = window.requestAnimationFrame.bind(window)
-    window.orca = { on: () => {} }
-    // Step the animation clock manually after the canvas has received its initial size.
-    for (const [index, canvas] of [...document.querySelectorAll('canvas')].entries()) {
-      const light = index === 1
-      document.documentElement.classList.toggle('light', light)
-      let frame
-      window.requestAnimationFrame = (callback) => {
-        frame = callback
-        return 1
+    host: {
+      async call(method, params) {
+        window.calls++
+        const { outage, latency } = window
+        if (outage && (outage.method ?? method) === method) throw Object.assign(Error(outage.code), outage)
+        // A slow answer describes the moment of the question.
+        const answer = structuredClone(answers[method](params))
+        if (latency[method]) await new Promise((resolve) => setTimeout(resolve, latency[method]))
+        return answer
       }
-      const noop = () => {}
-      const pod = window.ocean(canvas, noop, noop, noop)
-      const seeds = light ? [1, 37] : [19, 8, 11]
-      const states = light ? ['working', 'done'] : ['waiting', 'working', 'done']
-      const agents = seeds.map((seed, i) => ({
-        key: String(seed),
-        seed,
-        agent: 'Codex',
-        title: 'Sample',
-        state: states[i],
-        since: 0
-      }))
-      pod.update({ id: 'preview', name: 'Orkit', agents })
-      pod.pause(false)
-      await new Promise((resolve) => raf(() => raf(resolve)))
-      for (let n = 1; n <= (light ? 110 : 42); n++) frame((n * 1000) / 30)
     }
-    window.requestAnimationFrame = raf
-  })
-  await page.screenshot({ path: join(output, 'pod-cover.png') })
-  await page.close()
-}
-
-async function run() {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
-  try {
-    const page = await browser.newPage({ viewport: { width: 360, height: 900 } })
-    const errors = []
-    page.on('pageerror', (e) => {
-      console.error(e)
-      errors.push(e.message)
-    })
-    page.setDefaultTimeout(2500)
-    await page.evaluate(() => {
-      window.calls = []
-      window.board = {
-        id: 'one',
-        name: 'Orkit',
-        agents: [
-          { key: '1', title: 'Review the release plan', agent: 'Codex', seed: 13, state: 'waiting' },
-          { key: '2', title: 'Refine the sidebar', agent: 'Codex', state: 'working' },
-          { key: '3', title: 'Check icon contrast', agent: 'Codex', state: 'working' }
-        ].map((a, i) => ({ ...a, since: Date.now() - (i + 1) * 62000 }))
-      }
-      const events = {}
-      window.refresh = () => events['workspace.changed']()
-      window.orca = {
-        on: (name, cb) => {
-          events[name] = cb
-          if (name === 'theme') window.theme = cb
-        },
-        host: {
-          call: async (method, params) => {
-            if (method === 'workspace.readContext')
-              return (
-                window.board && {
-                  workspaceId: window.board.id,
-                  displayName: window.board.name,
-                  terminals: [],
-                  branch: 'main'
-                }
-              )
-            if (method === 'agents.list' && params.workspaceId === window.board.id)
-              return {
-                agents: window.board.agents.map((a) => ({
-                  ...a,
-                  terminalId: a.key,
-                  agent: a.agent.toLowerCase(),
-                  stateStartedAt: a.since
-                }))
-              }
-            window.calls.push(method)
-            throw Error('Unexpected host call ' + method)
-          }
-        }
-      }
-      window.statusChange = () =>
-        events['agent.status.changed']({ workspaceId: 'two', state: 'done', terminalId: '3' })
-    })
-    await page.addScriptTag({ content: code })
-    const click = (selector) => page.click(selector)
-    await page.waitForSelector('.row')
-    const shot = async (name) => {
-      if (process.env.POD_SHOTS)
-        await page.screenshot({ path: join(process.env.POD_SHOTS, name + '.png') })
-    }
-    await page.waitForTimeout(380)
-    await shot('night')
-    const liveFrame = await page.evaluate(() => document.querySelector('canvas').toDataURL())
-    await page.waitForTimeout(180)
-    assert.ok(
-      await page.evaluate((old) => document.querySelector('canvas').toDataURL() !== old, liveFrame),
-      'swimming scene should animate'
-    )
-    const roster = await page.locator('.meta b').allTextContents()
-    assert.equal(new Set(roster).size, 3)
-    await page.evaluate(async () => {
-      window.board.agents.reverse()
-      await window.refresh()
-    })
-    assert.deepEqual(await page.locator('.meta b').allTextContents(), [roster[0], roster[2], roster[1]])
-    await page.evaluate(async () => {
-      window.board.agents.reverse()
-      await window.refresh()
-    })
-    await click('#motion')
-    const snapshot = () => page.evaluate(() => document.querySelector('canvas').toDataURL())
-    const still = await snapshot()
-    await page.waitForTimeout(120)
-    assert.equal((await snapshot()) === still, true)
-    const rect = await page.locator('canvas').boundingBox()
-    await page.mouse.click(rect.x + rect.width / 2, rect.y + Math.min(158, rect.height * 0.225) + 12)
-    assert.equal(await page.textContent('#detail strong'), 'Review the release plan')
-    await click('[data-key="terminal:2"]')
-    assert.equal(await page.textContent('#detail strong'), 'Refine the sidebar')
-    assert.ok((await page.textContent('#identity')).includes(roster[1]))
-    assert.ok((await page.textContent('#traits')).length > 0)
-    await page.evaluate(() => {
-      document.documentElement.className = 'light'
-      window.theme()
-    })
-    await shot('day')
-    await page.evaluate(async () => {
-      const original = window.board.agents
-      window.board.agents = ['codex', 'claude', 'gemini', 'other'].map((agent, i) => ({
-        ...original[1],
-        agent,
-        key: 'pet' + i
-      }))
-      await window.refresh()
-      window.board.agents = original
-      await window.refresh()
-    })
-    assert.equal(await page.locator('form,textarea,select,#actions,#history,#new').count(), 0)
-    assert.equal(await page.locator('main button:not(.row)').count(), 0)
-    await click('#refresh')
-    await page.evaluate(async () => {
-      window.board.id = 'two'
-      await window.refresh()
-      window.board.agents[2].state = 'done'
-      await window.statusChange()
-    })
-    assert.equal(await page.isVisible('#detail'), false)
-    assert.deepEqual(await page.locator('h2').allTextContents(), [
-      'Needs attention1',
-      'Working1',
-      'Completed1'
-    ])
-    await click('#motion')
-    await page.evaluate(async () => {
-      window.board.agents.splice(1)
-      await window.refresh()
-    })
-    await page.setViewportSize({ width: 290, height: 1080 })
-    await page.waitForTimeout(160)
-    await shot('tall')
-    assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
-    await page.evaluate(async () => {
-      window.board.agents = []
-      await window.refresh()
-    })
-    assert.match(await page.textContent('#list'), /No agents/)
-    await page.evaluate(async () => {
-      window.board.id = 'solo'
-      window.board.agents = [
-        { key: 'solo', title: 'Review changes', agent: 'Codex', state: 'working', since: Date.now() }
-      ]
-      await window.refresh()
-    })
-    await page.waitForTimeout(160)
-    await shot('solo')
-    assert.match(await page.textContent('#list'), /Review changes/)
-    assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
-    await page.evaluate(async () => {
-      window.board.id = 'rest'
-      window.board.agents = ['Check icons', 'Review colors', 'Update docs'].map((title, i) => ({
-        key: String(i),
-        title,
-        agent: 'Codex',
-        state: 'done',
-        since: Date.now()
-      }))
-      await window.refresh()
-    })
-    await page.waitForTimeout(150)
-    await shot('rest')
-    const sea = await page.locator('canvas').boundingBox()
-    const x = sea.x + 40,
-      y = sea.y + (158 + sea.height * 0.91) / 2
-    await page.mouse.move(x, y)
-    assert.equal(await page.textContent('#detail strong'), 'Review colors')
-    assert.equal(await page.isVisible('#detail'), true)
-    await page.mouse.click(x, y)
-    await page.mouse.move(x + 160, y)
-    assert.equal(await page.getAttribute('[data-key="terminal:1"]', 'aria-pressed'), 'true')
-    await shot('awake')
-    await page.mouse.click(x + 160, y)
-    await page.evaluate(async () => {
-      window.board.agents[1].state = 'working'
-      await window.refresh()
-    })
-    await page.waitForTimeout(260)
-    await shot('burst')
-    await page.evaluate(async () => {
-      window.board = null
-      await window.refresh()
-    })
-    assert.deepEqual(await page.evaluate(() => window.calls), [])
-    assert.match(await page.textContent('#list'), /Open a workspace/)
-    // Render a contact sheet of the real companions with reproducible example seeds.
-    if (process.env.POD_SHOTS) {
-      await renderCover(browser, process.env.POD_SHOTS)
-      const sheet = await browser.newPage({ viewport: { width: 880, height: 680 } })
-      const draw = buildSync({
-        stdin: {
-          contents: `
-        import {whale} from './src/whale'
-        import {traits} from './src/traits'
-        const canvas=document.createElement('canvas')
-        canvas.width=880;canvas.height=680
-        document.body.style.margin='0'
-        document.body.append(canvas)
-        const c=canvas.getContext('2d')
-        c.fillStyle='#284965';c.fillRect(0,0,880,340)
-        c.fillStyle='#b1e8dc';c.fillRect(0,340,880,340)
-        c.textAlign='center'
-        const seeds=[1,11,5,92,37,19,8,58,14,10,13,121,35,15,618,459]
-        seeds.forEach((seed,i)=>{
-          const x=i%4*220,y=Math.floor(i/4)*170
-          const p=traits({agent:'Codex',seed})
-          const light=i>=8
-          c.save()
-          c.translate(x+116,y+69)
-          c.scale(1.19,1.19)
-          whale(c,p,0,i*.71,false,light)
-          c.restore()
-          c.fillStyle=light?'#10161c':'#fbf8ef';c.font='bold 16px system-ui'
-          c.fillText(p.name,x+110,y+133)
-          c.fillStyle=light?'#29495e':'#dbe9f7';c.font='12px system-ui'
-          c.fillText(p.coat.name+' · '+(p.accessory==='None'?p.pattern:p.accessory),x+110,y+152)
-        })
-      `,
-          resolveDir: require('node:path').resolve(root)
-        },
-        bundle: true,
-        write: false
-      }).outputFiles[0].text
-      await sheet.addScriptTag({ content: draw })
-      await sheet.screenshot({ path: join(process.env.POD_SHOTS, 'school.png') })
-    }
-    assert.deepEqual(errors, [])
-    console.log('Browser interactions passed')
-  } finally {
-    await browser.close()
   }
 }
-run().catch((e) => {
-  console.error(e)
-  process.exitCode = 1
+
+// Open a panel with one agent per state, twelve minutes old. Its clock moves only when a case says so.
+async function open(t, states, options = {}) {
+  const { width = 290, height = 700, reduced, style = '', locale = 'en', titles, outage, latency } = options
+  let { context } = options
+  if (!context) {
+    context = await browser.newContext({ viewport: { width, height } })
+    context.setDefaultTimeout(5000)
+    await context.clock.install({ time: '2026-01-01T09:00:00Z' })
+    await context.clock.pauseAt('2026-01-01T09:00:01Z')
+  }
+  const page = await context.newPage()
+  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' })
+  // Everything the panel logs. A case removes what it expects, and nothing may be left.
+  page.errors = []
+  page.on('pageerror', (error) => page.errors.push(error.message))
+  page.on('console', (entry) => entry.type() === 'error' && page.errors.push(entry.text()))
+  t.after(async () => {
+    await context.close()
+    assert.deepEqual(page.errors, [])
+  })
+  // Orca gives every plugin an origin of its own, which localStorage needs.
+  const body = `<!doctype html><html class="dark" style="${style}"><body></body></html>`
+  await page.route('**', (route) => route.fulfill({ contentType: 'text/html', body }))
+  await page.goto('http://pod.test')
+  await page.evaluate(standIn, { states, titles, locale, outage, latency })
+  await page.addScriptTag({ content: code })
+  await fitted(page)
+  return page
+}
+// Let an agent report or change its state. The panel answers a burst of reports with one refresh.
+async function report(page, i, details) {
+  await page.evaluate(([i, details]) => window.report(i, details), [i, details])
+  await page.clock.runFor(300)
+}
+async function become(page, i, state) {
+  await page.evaluate(([i, state]) => window.become(i, state), [i, state])
+  await page.clock.runFor(300)
+}
+// The sea is redrawn a moment after its size changes.
+const fitted = (page) =>
+  page.waitForFunction(() => {
+    const { width, height, clientWidth, clientHeight } = document.querySelector('canvas')
+    const ratio = Math.min(devicePixelRatio, 2)
+    return width === Math.round(clientWidth * ratio) && height === Math.round(clientHeight * ratio)
+  })
+const picture = (page) => page.evaluate(() => document.querySelector('canvas').toDataURL())
+const headings = (page) => page.locator('h2').allTextContents()
+const row = (page, i) => page.locator(`[data-key="terminal:terminal${i}"]`)
+const chosen = (page) => page.locator('.row[aria-pressed=true]')
+
+// Point at every part of the sea. Returns where each companion is and how much of the sea it takes,
+// by the title on its card.
+const companions = (page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector('canvas')
+    const card = document.querySelector('#detail')
+    const { left, top, right, bottom } = canvas.getBoundingClientRect()
+    const point = (type, clientX, clientY) =>
+      canvas.dispatchEvent(new PointerEvent(type, { clientX, clientY }))
+    const found = {}
+    for (let y = top; y < bottom; y += 6)
+      for (let x = left; x < right; x += 6) {
+        point('pointermove', x, y)
+        if (!card.hidden) (found[card.querySelector('strong').textContent] ??= []).push([x, y])
+      }
+    point('pointerleave', 0, 0)
+    const middle = (spots, axis) => spots.reduce((sum, spot) => sum + spot[axis], 0) / spots.length
+    return Object.fromEntries(
+      Object.entries(found).map(([title, spots]) => [
+        title,
+        { x: middle(spots, 0), y: middle(spots, 1), area: spots.length }
+      ])
+    )
+  })
+
+const long = 'Move the billing worker to the new queue '.repeat(3).trim()
+
+describe('Pod panel', { concurrency: 4 }, () => {
+  test('a failure in a Git worktree needs attention until the agent runs again', async (t) => {
+    const page = await open(t, ['done', 'working'])
+    await report(page, 0, { mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 1 } })
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    assert.match(await row(page, 0).textContent(), /Failed/)
+
+    await page.close()
+    const reopened = await open(t, ['done', 'working'], { context: page.context() })
+    assert.deepEqual(await headings(reopened), ['Needs attention1', 'Working1'], 'remembered')
+    await reopened.clock.runFor(1000)
+    await become(reopened, 0, 'working')
+    await become(reopened, 0, 'done')
+    assert.deepEqual(await headings(reopened), ['Working1', 'Completed1'])
+  })
+
+  test('whoever needs a person shows without scrolling, however long the list is', async (t) => {
+    const eight = [...Array(5).fill('working'), 'done', 'waiting', 'blocked']
+    const page = await open(t, eight, { width: 350, height: 900 })
+    const visible = (i) =>
+      row(page, i).evaluate((row) => {
+        const list = row.parentElement.getBoundingClientRect()
+        const { top, bottom } = row.getBoundingClientRect()
+        return top >= list.top && bottom <= Math.min(list.bottom, innerHeight)
+      })
+    assert.deepEqual([await visible(6), await visible(7)], [true, true])
+    await page.setViewportSize({ width: 290, height: 500 })
+    assert.equal(await visible(6), true, 'the first request in a small panel')
+  })
+
+  test('the sea keeps its place while the list below it scrolls', async (t) => {
+    for (const height of [500, 900]) {
+      const page = await open(t, Array(16).fill('working'), { height })
+      const sea = () => page.locator('#sea').boundingBox()
+      const start = await sea()
+      assert.ok(start.height >= height * 0.45)
+      await row(page, 15).click()
+      assert.ok((await page.locator('main').evaluate((list) => list.scrollTop)) > 0)
+      assert.deepEqual(await sea(), start)
+    }
+  })
+
+  test('the list keeps its scroll position, focus and selection when an agent reports', async (t) => {
+    const page = await open(t, Array(16).fill('working'), { titles: [long] })
+    await row(page, 0).click()
+    const scroll = () => page.locator('main').evaluate((list) => list.scrollTop)
+    const focused = () => page.evaluate(() => document.activeElement.dataset.key)
+    await page.locator('main').evaluate((list) => (list.scrollTop = list.scrollHeight))
+    const before = await scroll()
+    assert.ok(before > 0)
+    await report(page, 3)
+    assert.equal(await scroll(), before)
+    assert.equal(await focused(), 'terminal:terminal0')
+    await become(page, 0, 'waiting')
+    assert.equal(await focused(), 'terminal:terminal0', 'also when its row moves to another group')
+    assert.equal(await chosen(page).locator('.title').textContent(), long, 'and it stays selected')
+  })
+
+  test('rows move to the group of their new state and leave with their agent', async (t) => {
+    const page = await open(t, ['working', 'working', 'done'])
+    const list = () =>
+      page.locator('main > *').evaluateAll((all) =>
+        all.map((one) => one.querySelector('.title')?.textContent ?? one.textContent)
+      )
+    await become(page, 1, 'waiting')
+    const asking = ['Needs attention1', 'Task 1']
+    assert.deepEqual(await list(), [...asking, 'Working1', 'Task 0', 'Completed1', 'Task 2'])
+    await page.clock.runFor(1000)
+    await become(page, 0, 'done')
+    assert.deepEqual(await list(), [...asking, 'Completed2', 'Task 0', 'Task 2'])
+    await page.evaluate(() => window.agents.splice(1, 1))
+    await report(page, 0)
+    assert.deepEqual(await list(), ['Completed2', 'Task 0', 'Task 2'])
+  })
+
+  test('a press counts even when an agent reports before the release', async (t) => {
+    const page = await open(t, ['working', 'working', 'working'])
+    await row(page, 1).hover()
+    await page.mouse.down()
+    await report(page, 2)
+    await page.mouse.up()
+    assert.equal(await chosen(page).locator('.title').textContent(), 'Task 1')
+  })
+
+  test('choosing a row shows its traits there, and Escape or a second press puts them away', async (t) => {
+    const page = await open(t, ['waiting', 'working'])
+    await row(page, 1).click()
+    assert.match(await chosen(page).innerText(), /Task 1[^]+Orca · /)
+    assert.equal(await page.locator('.traits:visible').count(), 1)
+    assert.equal(await page.isVisible('#detail'), false)
+    await page.keyboard.press('Escape')
+    assert.equal(await chosen(page).count(), 0)
+    await row(page, 0).click()
+    await row(page, 0).click()
+    assert.equal(await chosen(page).count(), 0)
+  })
+
+  test('the sea holds still while a row unfolds its long title', async (t) => {
+    const page = await open(t, ['working', 'waiting', 'working'], { height: 900, titles: [long] })
+    const sea = () => page.locator('#sea').boundingBox()
+    const start = await sea()
+    const folded = await row(page, 0).boundingBox()
+    await row(page, 0).click()
+    assert.ok((await row(page, 0).boundingBox()).height > folded.height + 40)
+    assert.deepEqual(await sea(), start)
+    await report(page, 2)
+    assert.deepEqual(await sea(), start, 'also after a report')
+    // A finished agent brings a heading, which the sea makes room for with or without a selection.
+    await become(page, 2, 'done')
+    const later = await sea()
+    assert.ok(later.height < start.height)
+    await page.keyboard.press('Escape')
+    assert.deepEqual(await sea(), later)
+  })
+
+  test('a single agent shows its whole title and traits when chosen', async (t) => {
+    const page = await open(t, ['working'], { width: 220, height: 900, titles: [long] })
+    await row(page, 0).click()
+    const list = await page.locator('main').boundingBox()
+    const { y, height } = await row(page, 0).boundingBox()
+    assert.ok(y >= list.y && y + height <= list.y + list.height)
+  })
+
+  test('choosing a companion in the sea brings its row into view', async (t) => {
+    const page = await open(t, [...Array(9).fill('waiting'), 'working', 'done'])
+    const sea = await companions(page)
+    for (const title of ['Task 9', 'Task 10']) {
+      await page.mouse.click(sea[title].x, sea[title].y)
+      assert.equal(await chosen(page).locator('.title').textContent(), title)
+      const list = await page.locator('main').boundingBox()
+      const { y, height } = await chosen(page).boundingBox()
+      assert.ok(y >= list.y && y + height <= list.y + list.height + 1, title)
+    }
+  })
+
+  test('the card opens away from the companion under the pointer', async (t) => {
+    for (const height of [500, 900]) {
+      const page = await open(t, ['waiting', 'working', 'working', 'done'], { height })
+      const sea = await companions(page)
+      assert.equal(Object.keys(sea).length, 4)
+      for (const [title, { x, y }] of Object.entries(sea)) {
+        await page.mouse.move(x, y)
+        assert.equal(await page.textContent('#detail strong'), title)
+        const card = await page.locator('#detail').boundingBox()
+        assert.ok(y < card.y || y > card.y + card.height, title + ' at ' + height)
+      }
+      await page.mouse.move(5, height - 5)
+      assert.equal(await page.isVisible('#detail'), false)
+    }
+  })
+
+  test('the card stays open while other agents report', async (t) => {
+    const page = await open(t, ['waiting', 'working'])
+    const { x, y } = (await companions(page))['Task 0']
+    await page.mouse.move(x, y)
+    await report(page, 1)
+    assert.equal(await page.isVisible('#detail'), true)
+    assert.equal(await page.textContent('#detail strong'), 'Task 0')
+  })
+
+  test('a companion keeps its name and lane when its agent asks and resumes', async (t) => {
+    const page = await open(t, Array(5).fill('working'), { reduced: true })
+    const names = () =>
+      page.locator('.row').evaluateAll((rows) =>
+        rows.map((row) => row.dataset.key + ' ' + row.querySelector('b').textContent).sort()
+      )
+    const before = [await picture(page), await names()]
+    await become(page, 3, 'waiting')
+    await become(page, 3, 'working')
+    await fitted(page)
+    assert.deepEqual(await names(), before[1])
+    assert.ok((await picture(page)) === before[0], 'everyone is back in place')
+  })
+
+  test('a companion swims to its new place instead of jumping', async (t) => {
+    const page = await open(t, ['working', 'working', 'working'])
+    const place = async () => (await companions(page))['Task 1']
+    const start = await place()
+    await become(page, 1, 'waiting')
+    await fitted(page)
+    const soon = await place()
+    await page.clock.runFor(3000)
+    const end = await place()
+    const between = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
+    assert.ok(between(start, end) > 60, 'it surfaces')
+    assert.ok(between(start, soon) < between(start, end) / 2)
+  })
+
+  test('companions shrink little by little when another one joins', async (t) => {
+    const page = await open(t, Array(4).fill('working'), { width: 350, height: 900 })
+    const size = async () => (await companions(page))['Task 0'].area
+    const start = await size()
+    await page.evaluate(() => window.agents.push({ ...window.agents[0], terminalId: 'new', title: 'New' }))
+    await report(page, 1)
+    await fitted(page)
+    const soon = await size()
+    await page.clock.runFor(3000)
+    const end = await size()
+    assert.ok(end < start * 0.8, 'the sea gets crowded')
+    assert.ok(start - soon < (start - end) / 2)
+  })
+
+  test('whoever swims past a sleeper stays in front of its Zs', async (t) => {
+    const page = await open(t, ['working', 'done', 'working', 'done'], { reduced: true })
+    const swimmers = [await row(page, 0), await row(page, 2)].map((row) => row.locator('b').textContent())
+    const texts = await page.evaluate(() => {
+      const c = document.querySelector('canvas').getContext('2d')
+      const texts = []
+      c.fillText = (text) => texts.push(text)
+      window.useTheme('dark')
+      return texts
+    })
+    assert.deepEqual(texts, ['Z', 'z', 'Z', 'z', ...(await Promise.all(swimmers))])
+  })
+
+  test('Pause holds the scene still and is remembered', async (t) => {
+    const page = await open(t, ['working'])
+    const moves = async (page) => {
+      const before = await picture(page)
+      await page.clock.runFor(100)
+      return (await picture(page)) !== before
+    }
+    assert.equal(await moves(page), true)
+    await page.click('#motion')
+    assert.equal(await moves(page), false)
+    await page.close()
+    const reopened = await open(t, ['working'], { context: page.context() })
+    assert.equal(await moves(reopened), false)
+    await reopened.click('[aria-label="Play animation"]')
+    assert.equal(await moves(reopened), true)
+  })
+
+  test('reduced motion pauses the scene, and choosing Play still counts next time', async (t) => {
+    const button = (page) => page.getAttribute('#motion', 'aria-label')
+    const page = await open(t, ['working'])
+    assert.equal(await button(page), 'Pause animation')
+    await page.click('#motion')
+    await page.click('#motion')
+    await page.close()
+    const later = await open(t, ['working'], { context: page.context(), reduced: true })
+    assert.equal(await button(later), 'Play animation', 'back to the system setting is no choice')
+    await later.emulateMedia({ reducedMotion: 'no-preference' })
+    await later.waitForSelector('[aria-label="Pause animation"]')
+
+    const reduced = await open(t, ['working'], { reduced: true })
+    assert.equal(await button(reduced), 'Play animation')
+    await reduced.click('#motion')
+    await reduced.close()
+    const reopened = await open(t, ['working'], { context: reduced.context(), reduced: true })
+    assert.equal(await button(reopened), 'Pause animation')
+  })
+
+  test('a paused scene still marks who asks with ? and rings, and who failed with !', async (t) => {
+    const page = await open(t, ['working'], { reduced: true })
+    await page.evaluate(() => {
+      const c = document.querySelector('canvas').getContext('2d')
+      c.stroke = () => c.strokeStyle === '#ff935e' && window.seen.add('rings')
+      c.fillText = (text) => /^[?!]$/.test(text) && window.seen.add(text)
+    })
+    const marks = async (state, details) => {
+      await page.evaluate((state) => {
+        window.seen = new Set()
+        window.agents[0].state = state
+      }, state)
+      await report(page, 0, details)
+      return page.evaluate(() => [...window.seen].sort().join(' '))
+    }
+    assert.equal(await marks('waiting'), '? rings')
+    assert.equal(await marks('blocked'), '? rings')
+    assert.equal(await marks('working'), '')
+    const mainAgent = { state: 'done', outcome: 'failure', stateStartedAt: 1 }
+    assert.equal(await marks('done', { mainAgent }), '!')
+  })
+
+  test('a paused scene fits a new panel size at once', async (t) => {
+    const states = ['waiting', 'waiting', 'working', 'done']
+    const page = await open(t, states, { width: 480, height: 900, reduced: true })
+    await page.setViewportSize({ width: 240, height: 600 })
+    await fitted(page)
+    const fresh = await open(t, states, { width: 240, height: 600, reduced: true })
+    assert.ok((await picture(page)) === (await picture(fresh)))
+  })
+
+  test('the sea stays sharp when the panel moves to a denser display', async (t) => {
+    const page = await open(t, ['working'])
+    const display = await page.context().newCDPSession(page)
+    const density = { width: 290, height: 700, deviceScaleFactor: 2, mobile: false }
+    await display.send('Emulation.setDeviceMetricsOverride', density)
+    await page.clock.runFor(50)
+    assert.equal(await page.locator('canvas').evaluate((canvas) => canvas.width), 580)
+  })
+
+  test('agents of other workspaces change nothing and cost no host calls', async (t) => {
+    const page = await open(t, ['working'])
+    await page.evaluate(() => (window.calls = 0))
+    await report(page, 0, { workspaceId: 'repo::/other', workspaceListId: 'identity:other' })
+    assert.equal(await page.evaluate(() => window.calls), 0)
+    await become(page, 0, 'waiting')
+    assert.deepEqual(await headings(page), ['Needs attention1'])
+  })
+
+  test('busy agents stay up to date within the calls that Orca allows', async (t) => {
+    const page = await open(t, ['working', 'working'], { reduced: true })
+    await page.evaluate(() => {
+      window.calls = 0
+      setInterval(() => window.report(0), 80)
+    })
+    await page.clock.runFor(9000)
+    await become(page, 1, 'waiting')
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    await page.clock.runFor(700)
+    const calls = await page.evaluate(() => window.calls)
+    assert.ok(calls <= 120, calls + ' calls in ten seconds')
+  })
+
+  test('a failed refresh says so, keeps the pod and recovers by itself', async (t) => {
+    const page = await open(t, ['working', 'done'])
+    await page.evaluate(() => (window.outage = { code: 'rate_limited', retryable: true, retryAfterMs: 900 }))
+    await report(page, 0)
+    assert.match(await page.textContent('#message.error'), /Couldn't load agents/)
+    assert.equal(await page.locator('.row').count(), 2)
+    assert.match(page.errors.splice(0).join(), /rate_limited/)
+    await page.evaluate(() => {
+      window.outage = undefined
+      window.calls = 0
+    })
+    await become(page, 0, 'waiting')
+    assert.equal(await page.evaluate(() => window.calls), 0, 'it waits as long as Orca asks')
+    await page.clock.runFor(1000)
+    assert.equal(await page.textContent('#message'), '')
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Completed1'])
+    assert.equal(await page.evaluate(() => window.calls), 2, 'one refresh is enough')
+  })
+
+  test('pressing Refresh replaces the retry that was planned', async (t) => {
+    const outage = { code: 'unavailable', retryable: true, retryAfterMs: 500 }
+    const page = await open(t, ['working'], { outage })
+    page.errors.splice(0)
+    await page.evaluate(() => {
+      window.outage = undefined
+      window.calls = 0
+    })
+    await page.click('#refresh')
+    await page.clock.runFor(1000)
+    assert.deepEqual(await headings(page), ['Working1'])
+    assert.equal(await page.evaluate(() => window.calls), 2)
+  })
+
+  test('a failed first load says so instead of showing an empty pod', async (t) => {
+    const page = await open(t, ['working'], { outage: { code: 'unavailable', retryable: false } })
+    assert.match(await page.textContent('#message.error'), /Couldn't load agents/)
+    assert.equal(await page.textContent('main'), '')
+    assert.match(page.errors.splice(0).join(), /unavailable/)
+    await page.evaluate(() => (window.outage = undefined))
+    await page.click('#refresh')
+    assert.equal(await page.textContent('#message'), '')
+    assert.deepEqual(await headings(page), ['Working1'])
+  })
+
+  test('loading is mentioned only once it takes a while', async (t) => {
+    const quick = await open(t, ['working'])
+    await quick.clock.runFor(1000)
+    assert.equal(await quick.textContent('#message'), '')
+    const page = await open(t, ['working'], { latency: { 'agents.list': 500 } })
+    await page.clock.runFor(350)
+    assert.equal(await page.textContent('#message'), '')
+    await page.clock.runFor(100)
+    assert.equal(await page.textContent('#message'), 'Looking for the pod…')
+    await page.clock.runFor(200)
+    assert.equal(await page.textContent('#message'), '')
+    assert.deepEqual(await headings(page), ['Working1'])
+  })
+
+  const other = { workspaceId: 'identity:other', displayName: 'Other', branch: 'main', terminals: [] }
+  test('another workspace never shows the agents of the last one', async (t) => {
+    const page = await open(t, ['working', 'working'])
+    await row(page, 0).click()
+    await page.evaluate((other) => window.focusWorkspace(other), other)
+    assert.equal(await page.textContent('#name'), 'Other')
+    assert.equal(await page.textContent('main'), 'No agents here yet.')
+    await page.evaluate((other) => {
+      window.outage = { code: 'unavailable', retryable: false, method: 'agents.list' }
+      return window.focusWorkspace({ ...other, workspaceId: 'identity:third', displayName: 'Third' })
+    }, other)
+    assert.equal(await page.textContent('#name'), 'Third')
+    assert.equal(await page.textContent('main'), '', 'not even when loading fails')
+    const label = await page.getAttribute('canvas', 'aria-label')
+    assert.equal(label, await page.textContent('#message.error'), 'a screen reader hears why')
+    assert.match(page.errors.splice(0).join(), /unavailable/)
+    await page.evaluate(() => (window.outage = undefined))
+    await page.evaluate(() => window.focusWorkspace(null))
+    assert.equal(await page.textContent('main'), 'Open a workspace to see its agents.')
+  })
+
+  test('a slow answer about the last workspace changes nothing', async (t) => {
+    for (const method of ['workspace.readContext', 'agents.list']) {
+      const page = await open(t, ['working', 'working'])
+      await page.evaluate((method) => (window.latency = { [method]: 500 }), method)
+      await page.click('#refresh')
+      await page.evaluate((other) => {
+        window.latency = {}
+        return window.focusWorkspace(other, [window.agents[1]])
+      }, other)
+      await page.clock.runFor(1000)
+      assert.equal(await page.textContent('#name'), 'Other', method)
+      assert.deepEqual(await headings(page), ['Working1'], method)
+      await page.evaluate(() => (window.agents[0].state = 'waiting'))
+      await report(page, 0, { workspaceListId: 'identity:other' })
+      assert.deepEqual(await headings(page), ['Needs attention1'], 'reports still count')
+    }
+  })
+
+  test('a drawing problem reaches the log and leaves the list usable', async (t) => {
+    const page = await open(t, ['working', 'working'], { reduced: true })
+    await page.evaluate(() => {
+      CanvasRenderingContext2D.prototype.ellipse = () => {
+        throw Error('drawing problem')
+      }
+    })
+    await become(page, 0, 'waiting')
+    await fitted(page)
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    assert.match(page.errors.splice(0).join(), /drawing problem/)
+  })
+
+  test('narrow rows shorten labels before the coat, the state and the time', async (t) => {
+    for (const locale of ['en', 'ko', 'ja', 'zh-CN', 'es', 'pt-BR']) {
+      const page = await open(t, ['waiting', 'blocked', 'done'], { locale })
+      for (const width of [220, 290]) {
+        await page.setViewportSize({ width, height: 700 })
+        const where = locale + ' at ' + width
+        const rows = await page.locator('.row').evaluateAll((rows) =>
+          rows.map((row) => ({
+            dot: row.querySelector('.dot').offsetWidth,
+            label: row.querySelector('.who').clientWidth,
+            spare:
+              row.getBoundingClientRect().right -
+              row.querySelector('time').getBoundingClientRect().right
+          }))
+        )
+        assert.equal(rows.length, 3)
+        for (const { dot, label, spare } of rows)
+          assert.ok(dot === 9 && label >= 40 && spare >= 0, where)
+        assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), where)
+      }
+    }
+  })
+
+  test('the panel speaks the language of Orca', async (t) => {
+    const page = await open(t, ['waiting', 'done'], { locale: 'ko' })
+    assert.equal(await page.getAttribute('html', 'lang'), 'ko')
+    assert.equal(await page.getAttribute('#motion', 'aria-label'), '애니메이션 일시정지')
+    assert.deepEqual(await headings(page), ['확인 필요1', '완료1'])
+    assert.equal(await row(page, 0).locator('.who').textContent(), '응답 대기 · Claude Code')
+    assert.deepEqual(await page.locator('time').allTextContents(), ['12분', '12분 전'])
+  })
+
+  test('the list follows the theme of Orca and the sea only whether it is dark', async (t) => {
+    const style = '--orca-background:#123456;--orca-accent:#ffd866;--orca-accent-foreground:#101010'
+    const [themed, plain] = await Promise.all(
+      [style, ''].map((style) => open(t, ['working'], { style, reduced: true }))
+    )
+    const css = (selector, name) =>
+      themed.locator(selector).evaluate((node, name) => getComputedStyle(node)[name], name)
+    await themed.click('.row')
+    assert.equal(await css('body', 'backgroundColor'), 'rgb(18, 52, 86)')
+    assert.equal(await css('.row', 'backgroundColor'), 'rgb(255, 216, 102)')
+    assert.equal(await css('.row', 'color'), 'rgb(16, 16, 16)')
+    await plain.click('.row')
+    await Promise.all([fitted(themed), fitted(plain)])
+    const deep = await picture(themed)
+    assert.ok(deep === (await picture(plain)))
+    await themed.evaluate(() => window.useTheme('light'))
+    assert.ok((await picture(themed)) !== deep, 'Salt is another sea')
+  })
+
+  test('the time on each row moves on by itself', async (t) => {
+    const page = await open(t, ['working', 'done'], { reduced: true })
+    assert.deepEqual(await page.locator('time').allTextContents(), ['12m', '12m ago'])
+    await page.clock.runFor(120000)
+    assert.deepEqual(await page.locator('time').allTextContents(), ['14m', '14m ago'])
+  })
+
+  test('screen readers hear who starts to need a person, and nothing else', async (t) => {
+    const page = await open(t, ['waiting', 'working', 'working'])
+    const news = () => page.textContent('#news')
+    assert.equal(await news(), '', 'whoever waits on opening is in the list')
+    await become(page, 1, 'done')
+    assert.equal(await news(), '')
+    await become(page, 2, 'blocked')
+    assert.match(await news(), /^\w+, Blocked: Task 2$/)
+    assert.equal(await page.getAttribute('canvas', 'role'), 'img')
+    assert.equal(await page.getAttribute('canvas', 'aria-label'), 'Needs attention: 2, Completed: 1')
+    await become(page, 2, 'working')
+    assert.equal(await news(), '', 'an answered request is not left behind while another one waits')
+  })
+
+  test('whoever waits already is no news after a failed start', async (t) => {
+    const outage = { code: 'unavailable', retryable: true, retryAfterMs: 500, method: 'agents.list' }
+    const page = await open(t, ['waiting', 'working'], { outage })
+    page.errors.splice(0)
+    await page.evaluate(() => (window.outage = undefined))
+    await page.clock.runFor(1000)
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    assert.equal(await page.textContent('#news'), '')
+    await become(page, 1, 'waiting')
+    assert.match(await page.textContent('#news'), /^\w+, Waiting: Task 1$/)
+  })
 })

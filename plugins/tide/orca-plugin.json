@@ -2,9 +2,9 @@
   "manifestVersion": 2,
   "id": "orkit-tide",
   "name": "Orkit Tide",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "license": "MIT",
-  "description": "Deep and Salt. Two coordinated themes for Orca, from the file tree and diffs to syntax and terminal colors.",
+  "description": "Deep (dark) and Salt (light). Two matching themes for Orca, from the file tree and diffs to syntax, with terminal palettes to go with them.",
   "engines": {
     "orca": ">=1.4.246"
   },

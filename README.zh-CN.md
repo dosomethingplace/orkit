@@ -6,14 +6,26 @@
 
 <h3 align="center">献给留意细微之处的你。</h3>
 
+<p align="center">
+  <a href="https://orca.dev">Orca</a> 是一款让多个编程智能体并行工作的应用，支持 macOS、Windows 和 Linux。<br>
+  Orkit 为它添上主题、文件图标，还有一片能看到智能体工作的海。
+</p>
+
 | [Orkit Tide](plugins/tide/README.zh-CN.md) | [Orkit Reef](plugins/marks/README.zh-CN.md) | [Orkit Pod](plugins/pod/README.zh-CN.md) |
 | --- | --- | --- |
-| [![Deep 和 Salt 的语法高亮与终端配色](plugins/tide/images/cover.png)](plugins/tide/README.zh-CN.md) | [![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png)](plugins/marks/README.zh-CN.md) | [![Deep 和 Salt 主题下游动的虎鲸、等待回复的波纹和休息中的虎鲸气泡](plugins/pod/images/cover.png)](plugins/pod/README.zh-CN.md) |
-| 深色主题 Deep 和浅色主题 Salt，均配有对应的终端配色。 | 41 个文件和文件夹 SVG 图标。 | 从鲸鱼的游姿了解智能体状态。 |
+| [![Deep 和 Salt 的语法高亮与终端配色](plugins/tide/images/cover.png)](plugins/tide/README.zh-CN.md) | [![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png)](plugins/marks/README.zh-CN.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep 和 Salt 主题下的 Orkit Pod。一头虎鲸浮在水面，被橙色波纹环绕，等待回复；其他虎鲸在游动，两头在气泡里睡觉。"></picture>](plugins/pod/README.zh-CN.md) |
+| 深色主题 Deep 和浅色主题 Salt，均配有对应的终端配色。 | 43 个文件和文件夹 SVG 图标。 | 看虎鲸怎么游，就知道智能体的状态。 |
+| [安装 Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community) | [安装 Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community) | [安装 Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community) |
 
-## 让编程助手安装
+## 安装
 
-将以下内容粘贴给编程助手，再选择要安装的插件。
+通过上方链接打开插件页面，点击 **Open in Orca**，再在 Orca 中点击 **安装**。首次使用时，Orca 会询问是否添加社区目录。
+
+Tide 和 Reef 安装后立即生效。在随后短暂出现的提示中点击 **切换回去**，即可恢复原来的主题。之后也可以在 **设置 → 外观** 中更改。Pod 在右侧边栏中打开。
+
+## 让智能体安装
+
+将以下内容粘贴给你的编程智能体，再选择要安装的插件。
 
 ```text
 请按照 https://github.com/qpwoei0123/orkit 中的 INSTALL.md 安装 Orkit。
@@ -26,4 +38,4 @@
 请按照 https://github.com/qpwoei0123/orkit 中的 INSTALL.md 仅安装 Orkit Tide。
 ```
 
-[手动安装](INSTALL.md#manual-installation) · [插件目录](orca-catalog.json) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE) · [品牌素材](BRAND.md)
+[手动安装](INSTALL.md#manual-installation) · [插件目录](orca-catalog.json) · [版本发布](https://github.com/qpwoei0123/orkit/releases) · [贡献指南](CONTRIBUTING.md) · [MIT](LICENSE) · [品牌素材](BRAND.md)

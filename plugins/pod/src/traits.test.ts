@@ -1,6 +1,6 @@
 import { assert, test } from 'orca/testing'
 import { traits, rarity, nicknames } from './traits'
-import type { Activity } from './protocol'
+import type { Activity } from './activity'
 
 const task: Activity = {
   agent: 'Codex',
@@ -10,13 +10,11 @@ const task: Activity = {
   since: 37,
   seed: 466
 }
-test('a pet follows its seed, independent of status, task, order and provider counter', () => {
+test('a pet follows its seed, independent of status, task and terminal', () => {
   const original = traits(task)
-  assert.equal(original.species, 'Orca')
   assert.deepEqual(
     traits({
       ...task,
-      agent: 'Codex · 8',
       key: 'terminal:6',
       title: 'Changed',
       state: 'done',

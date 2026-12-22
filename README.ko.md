@@ -6,10 +6,22 @@
 
 <h3 align="center">작은 차이를 알아보는 사람들을 위해.</h3>
 
+<p align="center">
+  <a href="https://orca.dev">Orca</a>는 macOS, Windows, Linux에서 코딩 에이전트 여러 개를 나란히 돌리는 앱입니다.<br>
+  Orkit은 여기에 테마와 파일 아이콘, 그리고 에이전트가 일하는 모습을 구경할 수 있는 바다를 더합니다.
+</p>
+
 | [Orkit Tide](plugins/tide/README.ko.md) | [Orkit Reef](plugins/marks/README.ko.md) | [Orkit Pod](plugins/pod/README.ko.md) |
 | --- | --- | --- |
-| [![Deep과 Salt의 코드 색상과 터미널 팔레트](plugins/tide/images/cover.png)](plugins/tide/README.ko.md) | [![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](plugins/marks/images/cover.png)](plugins/marks/README.ko.md) | [![Deep과 Salt 바다에서 헤엄치는 범고래와 응답 대기 파동, 쉬는 고래의 말풍선](plugins/pod/images/cover.png)](plugins/pod/README.ko.md) |
-| 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 파일과 폴더를 구분하는 SVG 아이콘 41개 | 고래의 움직임으로 보는 에이전트 상태 |
+| [![Deep과 Salt의 코드 색상과 터미널 팔레트](plugins/tide/images/cover.png)](plugins/tide/README.ko.md) | [![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](plugins/marks/images/cover.png)](plugins/marks/README.ko.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep과 Salt의 Orkit Pod. 범고래 한 마리가 수면에서 주황색 물결에 둘러싸여 답을 기다리고, 다른 고래들은 헤엄치고, 두 마리는 말풍선에서 잡니다."></picture>](plugins/pod/README.ko.md) |
+| 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 파일과 폴더를 구분하는 SVG 아이콘 43개 | 범고래의 움직임으로 보는 에이전트 상태 |
+| [Tide 설치](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community) | [Reef 설치](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community) | [Pod 설치](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community) |
+
+## 설치하기
+
+위 링크로 플러그인 페이지를 열어 **Open in Orca**를 누르고, Orca에서 **설치**를 누르세요. 처음에는 커뮤니티 카탈로그를 추가할지 묻습니다.
+
+Tide와 Reef는 설치하면 바로 적용됩니다. 잠시 나타나는 알림에서 **되돌리기**를 누르면 이전 테마로 돌아가고, 나중에는 **설정 → 모양**에서 바꿀 수 있습니다. Pod는 오른쪽 사이드바에서 엽니다.
 
 ## 에이전트로 설치하기
 
@@ -27,4 +39,4 @@ https://github.com/qpwoei0123/orkit
 INSTALL.md에 따라 Orkit Tide만 설치해 줘.
 ```
 
-[직접 설치하기](INSTALL.md#manual-installation) · [플러그인 카탈로그](orca-catalog.json) · [기여 가이드](CONTRIBUTING.md) · [MIT](LICENSE) · [브랜드 자산](BRAND.md)
+[직접 설치하기](INSTALL.md#manual-installation) · [플러그인 카탈로그](orca-catalog.json) · [릴리스](https://github.com/qpwoei0123/orkit/releases) · [기여 가이드](CONTRIBUTING.md) · [MIT](LICENSE) · [브랜드 자산](BRAND.md)

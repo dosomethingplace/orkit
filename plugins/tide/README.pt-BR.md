@@ -6,9 +6,11 @@
 
 <h3 align="center">Tema novo. Os mesmos bugs.</h3>
 
-![Destaque de sintaxe e paletas do terminal nos temas Deep e Salt](images/cover.png)
+![Realce de sintaxe e paletas do terminal nos temas Deep e Salt](images/cover.png)
 
-No Deep, as palavras-chave em coral e as strings em verde-menta se destacam sobre o fundo azul-marinho. O Salt combina vermelho e verde sobre um fundo em tom de papel. Cada elemento da sintaxe mantém a mesma família de cores nos dois temas.
+[Instalar o Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community)
+
+No Deep, as palavras-chave em coral e as strings em verde-menta se destacam sobre um fundo quase preto. O Salt combina vermelhão e verde sobre um fundo em tom de papel. Cada elemento da sintaxe mantém a mesma família de cores nos dois temas.
 
 | Tema | Aplicativo e editor | Terminal | Fundo |
 | --- | --- | --- | --- |
@@ -17,9 +19,12 @@ No Deep, as palavras-chave em coral e as strings em verde-menta se destacam sobr
 
 ## Como aplicar o Tide
 
-1. Em **Settings → Appearance**, selecione o tema do Orkit Tide para o modo atual.
-2. Em **Terminal themes**, escolha a paleta de mesmo nome.
-3. As ondas aparecem atrás do terminal e do chat quando há transparência. Se não aparecerem, reduza **Background opacity** para menos de 100%.
+Ao instalar o Tide pelo Orca, os dois temas e as paletas de terminal são ativados na hora. Se você instalou pela linha de comando ou com um agente, ative-os manualmente.
+
+1. Em **Configurações → Aparência**, escolha **Orkit Tide · Deep** em **Tema escuro** e **Orkit Tide · Salt** em **Tema claro**.
+2. Em **Temas de Terminal**, escolha as paletas de mesmo nome.
+
+Para ver as ondas atrás do terminal e do chat, reduza **Opacidade do Fundo** para menos de 1.
 
 O Tide contém apenas temas e paletas. Não executa código nem solicita permissões.
 

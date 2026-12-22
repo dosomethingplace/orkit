@@ -8,16 +8,19 @@
 
 ![Ícones de arquivos e pastas em fundos claros e escuros](images/cover.png)
 
-O Reef associa 41 ícones SVG desenhados em uma grade de 16×16 a 49 nomes de arquivo, 152 extensões e 21 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.
+[Instalar o Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community)
+
+O Reef associa 43 ícones SVG desenhados em uma grade de 16×16 a 89 nomes de arquivo, 217 extensões e 52 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.
 
 | Exemplo | Ícones |
 | --- | --- |
 | `orca-plugin.json`, `orca-catalog.json` | [Símbolo do Orkit](icons/orkit.svg) |
 | `tide.ts`, `tide.test.ts` | [TypeScript](icons/ts.svg) · [Teste](icons/test.svg) |
 | `src`, `lib`, `components` | [Pasta de código fechada](icons/source.svg) · [Pasta de código aberta](icons/source-open.svg) |
+| `node_modules`, `dist`, `build` | [Pasta gerada](icons/quiet.svg) |
 | Outros arquivos e pastas | [Arquivo](icons/file.svg) · [Pasta](icons/folder.svg) · [Pasta aberta](icons/folder-open.svg) |
 
-Selecione **Orkit Reef** em **Settings → Appearance → Icon theme**. Você pode instalar e usar o Reef sem o Tide.
+Ao instalar o Reef pelo Orca, ele é ativado na hora. Se você instalou pela linha de comando ou com um agente, selecione **Orkit Reef** em **Configurações → Aparência → Tema de ícones**. Você pode usar o Reef sem o Tide.
 
 O Reef mantém o ID do plugin `orkit-marks` e o ID do tema `marks` para preservar a escolha e as atualizações de quem usava o Marks.
 

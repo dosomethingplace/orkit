@@ -1,12 +1,20 @@
 # Install Orkit
 
-Orkit is a catalog of independent Orca plugins. Pick the plugins you want. Adding the catalog lets Orca find plugins and their updates. You choose which plugins to install.
+Orkit is three independent plugins for Orca. Take one or all three.
 
-[Manual installation](#manual-installation) · [Choose a theme](#choose-a-theme) · [Agent instructions](#agent-instructions)
+[Install Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community) · [Install Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community) · [Install Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community)
+
+Press **Open in Orca** on the plugin’s page, then **Install** in Orca. The first time, Orca asks to add the community catalog. Tide and Reef switch on right away. To undo it, press **Switch back** in the message that appears for a few seconds, or choose another theme later in **Settings → Appearance**. Pod opens from the right sidebar.
+
+Tide and Reef require Orca 1.4.246 or later. Pod requires Orca 1.4.313 or later.
+
+[Manual installation](#manual-installation) · [Choose a theme](#choose-a-theme) · [Remove a plugin](#remove-a-plugin) · [Agent instructions](#agent-instructions)
 
 ## Manual installation
 
-Use the Orca CLI on the machine where you run Orca. Tide and Reef require Orca 1.4.246 or later. If you already added Orkit, skip the first step.
+This route uses the Orca CLI and Orkit’s own catalog. Run the commands on the machine where you run Orca. If you already added the Orkit catalog, skip the first step.
+
+Orca updates a plugin only from the catalog it was installed from. To switch catalogs, [remove the plugin](#remove-a-plugin) and install it again.
 
 ### 1. Add the catalog
 
@@ -30,20 +38,37 @@ orca plugin install qpwoei0123.orkit-tide --catalog https://github.com/qpwoei012
 orca plugin install qpwoei0123.orkit-marks --catalog https://github.com/qpwoei0123/orkit.git
 ```
 
-**Pod** shows current agent activity in a read-only ocean view. It requires Orca 1.4.313 or later. The [sandboxed panel](plugins/pod/) requests only workspace and agent status read access.
+**Pod** shows agent status as an ocean.
 
 ```sh
 orca plugin install qpwoei0123.orkit-pod --catalog https://github.com/qpwoei0123/orkit.git
 ```
 
+Pod asks for approval once more, because it adds a panel and reads the workspace and agent status. Review the list, then repeat the command with the `--approve` value Orca prints.
+
 Run `orca plugin list --json` to check the installed versions. Tide and Reef contain only data. An `idle` status is normal for a data-only plugin.
 
 ## Choose a theme
 
-- **Tide** — In **Settings → Appearance**, choose **Orkit Tide · Deep** for dark mode or **Orkit Tide · Salt** for light mode. In **Terminal themes**, select the matching palette.
-- **Reef** — In **Settings → Appearance → Icon theme**, choose **Orkit Reef**.
+Installing Tide or Reef in Orca turns it on. Installing from the command line or with an agent leaves your current theme alone, so choose it yourself.
+
+1. For Tide, open **Settings → Appearance**. Set **Dark theme** to **Orkit Tide · Deep** and **Light theme** to **Orkit Tide · Salt**.
+2. Under **Terminal themes**, choose the palettes with the same names.
+3. For Reef, choose **Orkit Reef** under **Settings → Appearance → Icon theme**.
+
+To see Tide’s waves behind terminals and chats, set **Background opacity** below 1.
 
 To compare the themes offline, open [preview.html](preview.html) from a local copy of this repository. It leaves Orca settings unchanged.
+
+## Remove a plugin
+
+In Orca, open **Settings → Plugins** and choose **Remove…** for the plugin. Or use the CLI.
+
+```sh
+orca plugin uninstall qpwoei0123.orkit-tide
+```
+
+Use `qpwoei0123.orkit-marks` for Reef or `qpwoei0123.orkit-pod` for Pod. Orca also clears the plugin’s approval and theme choices.
 
 ## Agent instructions
 
@@ -73,7 +98,9 @@ Read the [live catalog](https://raw.githubusercontent.com/qpwoei0123/orkit/main/
 
 ### 3. Add the source if needed
 
-Find the catalog by `url` and `ref` in `result.catalogs[]`. Reuse the entry for `https://github.com/qpwoei0123/orkit.git` on `main`. If absent, run the following command.
+If **Orca Community Plugins** is already in `result.catalogs[]` without an error, use its `id` and skip adding a catalog. It lists Orkit too.
+
+Otherwise find the Orkit catalog by `url` and `ref`. Reuse the entry for `https://github.com/qpwoei0123/orkit.git` on `main`. If absent, run the following command.
 
 ```sh
 orca plugin catalog add qpwoei0123/orkit --ref main --json

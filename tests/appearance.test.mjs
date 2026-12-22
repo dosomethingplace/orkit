@@ -7,19 +7,54 @@ const data = path => JSON.parse(read(path))
 const tide = data('tide/orca-plugin.json')
 const marks = data('marks/orca-plugin.json')
 
-function luminance(hex) {
+const mix = (rows, color) => rows.map(row => row.reduce((sum, weight, i) => sum + weight * color[i], 0))
+
+function linear(hex) {
   assert.match(hex, /^#[0-9a-f]{6}$/i)
-  const channels = hex.slice(1).match(/../g).map(byte => {
+  return hex.slice(1).match(/../g).map(byte => {
     const value = parseInt(byte, 16) / 255
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
   })
-  return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
+}
+
+function luminance(hex) {
+  return mix([[.2126, .7152, .0722]], linear(hex))[0]
+}
+
+function contrast(ink, paper) {
+  const a = luminance(ink), b = luminance(paper)
+  return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
 }
 
 function readable(ink, paper, name) {
-  const a = luminance(ink), b = luminance(paper)
-  const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+  const ratio = contrast(ink, paper)
   assert.ok(ratio >= 4.5, name + ' ' + ink + ' on ' + paper + ' = ' + ratio.toFixed(2))
+}
+
+// Machado, Oliveira and Fernandes (2009), full severity, for linear RGB.
+const colorBlind = {
+  protanopia: [[.152286, 1.052583, -.204868], [.114503, .786281, .099216], [-.003882, -.048116, 1.051998]],
+  deuteranopia: [[.367322, .860646, -.227968], [.280085, .672501, .047413], [-.01182, .04294, .968881]]
+}
+
+// OKLab distance times 100. About 2 is the smallest difference people notice between two swatches.
+function distance(one, two, vision) {
+  const [a, b] = [one, two].map(hex => {
+    const seen = mix(colorBlind[vision], linear(hex)).map(value => Math.min(1, Math.max(0, value)))
+    const cones = mix([[.4122214708, .5363325363, .0514459929], [.2119034982, .6806995451, .1073969566],
+      [.0883024619, .2817188376, .6299787005]], seen).map(Math.cbrt)
+    return mix([[.2104542553, .793617785, -.0040720468], [1.9779984951, -2.428592205, .4505937099],
+      [.0259040371, .7827717662, -.8086757660]], cones)
+  })
+  return 100 * Math.hypot(...a.map((value, i) => value - b[i]))
+}
+
+// The most specific matching scope wins, as in TextMate themes.
+function paint(theme, token) {
+  const matches = theme.tokenColors.flatMap(rule => [rule.scope].flat()
+    .filter(scope => token === scope || token.startsWith(scope + '.'))
+    .map(scope => [scope.length, rule.settings.foreground]))
+  return matches.sort((a, b) => b[0] - a[0])[0]?.[1]
 }
 
 test('Both packages contain only declarative artwork with no grants', () => {
@@ -86,6 +121,30 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
       assert.notEqual(ansi[color], ansi[bright])
     }
   })
+
+  test(id + ' keeps functions and constants apart for red-green color blindness', () => {
+    for (const vision of Object.keys(colorBlind)) {
+      for (const [blue, purple] of [
+        [paint(theme, 'entity.name.function'), paint(theme, 'constant.language')],
+        [paint(theme, 'entity.name.function'), paint(theme, 'constant.numeric')],
+        [ansi.blue, ansi.magenta],
+        [t['--chart-4'], t['--chart-5']]
+      ]) {
+        const gap = distance(blue, purple, vision) // Thin code strokes need more than two swatches do.
+        assert.ok(gap >= 5, blue + ' and ' + purple + ' with ' + vision + ' = ' + gap.toFixed(1))
+      }
+    }
+  })
+
+  test(id + ' paints a unit like its number and keeps punctuation calmer than the code', () => {
+    assert.equal(paint(theme, 'keyword.other.unit.px.css'), paint(theme, 'constant.numeric.css'))
+    const mark = paint(theme, 'punctuation.separator.comma')
+    assert.ok(mark, 'punctuation needs a Tide color')
+    readable(mark, t['--editor-surface'], 'punctuation')
+    assert.ok(contrast(mark, t['--editor-surface']) < contrast(t['--foreground'], t['--editor-surface']))
+    assert.equal(paint(theme, 'punctuation.definition.string.begin'), paint(theme, 'string'))
+    assert.equal(paint(theme, 'punctuation.definition.comment'), paint(theme, 'comment'))
+  })
 }
 
 const icons = data('marks/' + marks.contributes.iconThemes[0].path)
@@ -100,6 +159,70 @@ test('Reef distinguishes manifests, source, tests and open folders', () => {
     assert.ok(icons.folderNamesExpanded[name], name)
     assert.notEqual(icons.folderNames[name], icons.folderNamesExpanded[name])
   }
+})
+
+// Orca lowercases the name, tries it whole, then tries each dotted suffix from the longest.
+function fileIcon(name) {
+  const key = name.toLowerCase()
+  const parts = key.split('.')
+  const suffix = parts.map((_, i) => parts.slice(i + 1).join('.')).find(end => icons.fileExtensions[end])
+  return icons.fileNames[key] ?? icons.fileExtensions[suffix] ?? icons.icons.file
+}
+
+test('Reef recognises the purpose of a file before its language', () => {
+  const expected = {
+    config: ['vite.config.ts', 'tailwind.config.js', 'eslint.config.mjs', 'tsconfig.json', '.babelrc', '.eslintrc.cjs',
+      'CMakeLists.txt', 'main.tf'],
+    test: ['tide.test.mjs', 'tide.spec.cts', 'login.e2e.ts', 'vite.config.test.ts'],
+    key: ['.env', '.env.local', '.env.example', '.env.staging', 'id_ed25519.pub'],
+    readme: ['README.md', 'README.ko.md', 'README.ja.md', 'README.zh-CN.md', 'README.es.md', 'README.pt-BR.md'],
+    container: ['Dockerfile', 'Dockerfile.dev', 'Containerfile'],
+    package: ['package.json', 'Gemfile', 'requirements.txt'],
+    lock: ['go.sum', 'package-lock.json'],
+    java: ['build.gradle.kts', 'settings.gradle.kts'],
+    ts: ['tide.ts', 'config.ts'],
+    json: ['data.json', 'site.webmanifest'],
+    code: ['tide.proto', 'Main.hs'],
+    file: ['notes.txt', 'unknown.zzz']
+  }
+  for (const [icon, names] of Object.entries(expected)) {
+    for (const name of names) assert.equal(fileIcon(name), 'icons/' + icon + '.svg', name)
+  }
+})
+
+test('Reef writes every name in lowercase, because Orca lowercases names before the lookup', () => {
+  for (const key of ['fileNames', 'fileExtensions', 'folderNames', 'folderNamesExpanded']) {
+    for (const name of Object.keys(icons[key])) assert.equal(name, name.toLowerCase())
+  }
+})
+
+test('Generated folders recede and stay legible, while everyday folders keep their color', () => {
+  const color = path => read('marks/' + path).match(/fill="(#[0-9a-f]{6})"/i)[1]
+  const chroma = path => {
+    const channels = color(path).slice(1).match(/../g).map(byte => parseInt(byte, 16))
+    return Math.max(...channels) - Math.min(...channels)
+  }
+  for (const name of ['node_modules', 'dist', 'build', 'out', 'target', 'coverage', 'vendor', '.venv', '__pycache__', '.next']) {
+    const quiet = icons.folderNames[name]
+    assert.ok(quiet, name)
+    for (const vivid of [icons.icons.folder, icons.folderNames.src, icons.folderNames.tests, icons.folderNames.docs]) {
+      assert.ok(chroma(quiet) < chroma(vivid) / 2, name + ' is as loud as ' + vivid)
+    }
+    for (const mode of ['dark', 'light']) {
+      const sidebar = data('tide/themes/' + mode + '.json').tokens['--sidebar']
+      assert.ok(contrast(color(quiet), sidebar) >= 3, name + ' fades into the ' + mode + ' sidebar')
+    }
+  }
+  for (const [name, like] of [['server', 'src'], ['hooks', 'src'], ['fixtures', 'tests'], ['fonts', 'assets'], ['examples', 'docs']]) {
+    assert.equal(icons.folderNames[name], icons.folderNames[like], name)
+    assert.equal(icons.folderNamesExpanded[name], icons.folderNamesExpanded[like], name)
+  }
+})
+
+test('The preview page speaks English, the default language', () => {
+  const page = readFileSync(new URL('../preview.html', import.meta.url), 'utf8')
+  assert.match(page, /<html lang="en">/)
+  assert.doesNotMatch(page, /\p{Script=Hangul}/u)
 })
 
 test('Every Reef mapping references a shipped 16-unit vector, with no unused drawings', () => {

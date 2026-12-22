@@ -1,0 +1,300 @@
+// Render Pod's pictures from its own sources: node scripts/shoot-pod.cjs [folder]
+// Without a folder they replace the ones in the repository.
+const { chromium } = require('playwright')
+const { buildSync } = require('esbuild')
+const { mkdirSync, readFileSync, writeFileSync } = require('node:fs')
+const { basename, dirname, join } = require('node:path')
+
+const folder = process.argv[2]
+const root = join(__dirname, '..')
+const bundle = (contents) =>
+  buildSync({
+    stdin: { contents, resolveDir: join(root, 'plugins/pod/src') },
+    bundle: true,
+    write: false,
+    // Pod's own settings extend a file that only the Orca CLI writes.
+    tsconfigRaw: {}
+  }).outputFiles[0].text
+const panelCode = bundle("import './panel'")
+const parts = bundle(`
+  import { ocean } from './ocean'
+  import { nicknames, traits } from './traits'
+  import { whale } from './whale'
+  Object.assign(window, { ocean, nicknames, traits, whale })`)
+
+function save(path, data) {
+  const target = folder ? join(folder, basename(path)) : join(root, path)
+  mkdirSync(dirname(target), { recursive: true })
+  writeFileSync(target, data)
+  console.log(target, Math.round(data.length / 1024) + ' KB')
+}
+
+// The live ocean on the cover. Each half starts at a second when nothing crosses a name or a label.
+// These seeds suit a loop: every companion is back in almost the same pose 5.8 seconds later.
+const halves = [
+  // Wider than its half of the cover, so the moon stays clear of the waiting orca.
+  { width: 440, start: 63, cast: [[11017, 'waiting'], [8930, 'working'], [2861, 'working']] },
+  { width: 400, start: 79, cast: [[5615, 'working'], [10976, 'done'], [5824, 'done']] }
+]
+const loop = 5.8
+
+// Deep and Salt under a frame with the header and the labels. window.show moves both to a second.
+async function stage(browser, deviceScaleFactor) {
+  const page = await browser.newPage({ viewport: { width: 800, height: 500 }, deviceScaleFactor })
+  const frame = readFileSync(join(root, 'assets/brand/artwork/pod-cover.svg'), 'base64')
+  await page.setContent(`<style>
+    body { margin: 0; overflow: hidden }
+    canvas { position: absolute; top: 188px; height: 312px }
+    canvas + canvas { left: 400px }
+    img { position: absolute; width: 800px; height: 500px }
+  </style>
+  <canvas></canvas><canvas></canvas><img src="data:image/svg+xml;base64,${frame}">`)
+  await page.addScriptTag({ content: parts })
+  await page.evaluate(async (halves) => {
+    const raf = window.requestAnimationFrame.bind(window)
+    let paint
+    window.requestAnimationFrame = (callback) => (paint = callback)
+    window.orca = { on() {} }
+    const clocks = []
+    for (const [i, { width, start, cast }] of halves.entries()) {
+      const canvas = document.querySelectorAll('canvas')[i]
+      canvas.style.width = width + 'px'
+      document.documentElement.classList.toggle('light', i === 1)
+      const agents = cast.map(([seed, state], n) => ({
+        key: String(n),
+        seed,
+        agent: 'Codex',
+        title: 'Sample',
+        state,
+        since: 0
+      }))
+      const pod = window.ocean(canvas, () => {}, () => {})
+      pod.update({ id: 'sample', name: 'Sample', agents }, window.nicknames(agents))
+      pod.pause(false)
+      // Pod reads its size and theme a moment later.
+      await new Promise((resolve) => raf(() => raf(resolve)))
+      // Step the animation by hand, so every run draws the same frames.
+      const step = paint
+      let now = 0
+      clocks.push((second) => {
+        while (now < start + second) step((now = Math.min(start + second, now + 0.05)) * 1000)
+      })
+    }
+    window.show = (second) => clocks.forEach((play) => play(second))
+  }, halves)
+  return page
+}
+
+async function cover(browser) {
+  const page = await stage(browser, 2)
+  await page.evaluate(() => window.show(0))
+  save('plugins/pod/images/cover.png', await page.screenshot())
+}
+
+// The cover in motion: 100 images of 60 ms. The last ones fade into the moments before the first,
+// so the loop has no cut.
+async function clip(browser) {
+  const page = await stage(browser, 1)
+  const images = await page.evaluate((loop) => {
+    const count = 100
+    const fade = 14
+    const [deep, salt] = document.querySelectorAll('canvas')
+    const frame = document.querySelector('img')
+    const sheet = (height) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 800
+      canvas.height = height
+      return canvas.getContext('2d', { alpha: false })
+    }
+    const seas = []
+    for (let i = -fade; i < count; i++) {
+      window.show((i * loop) / count)
+      const c = sheet(312)
+      c.drawImage(deep, 0, 0)
+      c.drawImage(salt, 400, 0)
+      c.drawImage(frame, 0, -188, 800, 500)
+      seas.push(c)
+    }
+    const before = seas.splice(0, fade)
+    return seas.map((c, i) => {
+      const n = i - (count - fade)
+      if (n >= 0) {
+        c.globalAlpha = (n + 1) / (fade + 1)
+        c.drawImage(before[n].canvas, 0, 0)
+      }
+      if (i) return c.canvas.toDataURL('image/webp', 0.6)
+      // The header never changes, so only the first image contains it.
+      const whole = sheet(500)
+      whole.drawImage(frame, 0, 0, 800, 500)
+      whole.drawImage(c.canvas, 0, 188)
+      return whole.canvas.toDataURL('image/webp', 0.6)
+    })
+  }, loop)
+  const stills = images.map((url) => Buffer.from(url.split(',')[1], 'base64'))
+  save('assets/pod.webp', animate(stills, 800, 500, 60))
+}
+
+// Join WebP images into an animation that repeats forever. An image less tall sits at the bottom.
+// The format: https://developers.google.com/speed/webp/docs/riff_container
+function animate(stills, width, height, milliseconds) {
+  const number = (value, bytes) => {
+    const buffer = Buffer.alloc(bytes)
+    buffer.writeUIntLE(value, 0, bytes)
+    return buffer
+  }
+  const chunk = (name, ...data) => {
+    const body = Buffer.concat(data)
+    return Buffer.concat([Buffer.from(name), number(body.length, 4), body, Buffer.alloc(body.length % 2)])
+  }
+  const frames = stills.map((still) => {
+    // Keep only the picture, without the color profile that Chromium adds before it.
+    const image = still.subarray(still.indexOf('VP8 '))
+    const w = image.readUInt16LE(14)
+    const h = image.readUInt16LE(16)
+    // Positions count in steps of two pixels, and the last byte means: replace what is below.
+    const place = [0, (height - h) / 2, w - 1, h - 1, milliseconds].map((value) => number(value, 3))
+    return chunk('ANMF', ...place, number(2, 1), image)
+  })
+  const canvas = chunk('VP8X', number(2, 4), number(width - 1, 3), number(height - 1, 3))
+  return chunk('RIFF', Buffer.from('WEBP'), canvas, chunk('ANIM', number(0, 6)), ...frames)
+}
+
+// Made-up sessions. The agent and the session id decide how each companion looks.
+const sample = {
+  Mango: { agent: 'codex', sessionId: 'sample-14', title: 'Choose a date format' },
+  Dango: { agent: 'gemini', sessionId: 'sample-11', title: 'Approve the database change' },
+  Pudding: { agent: 'claude', sessionId: 'sample-127', title: 'Add a dark mode switch' },
+  Muffin: { agent: 'claude', sessionId: 'sample-79', title: 'Write tests for the cart' },
+  Sumi: { agent: 'codex', sessionId: 'sample-10', title: 'Speed up the search page' },
+  Kelp: { agent: 'codex', sessionId: 'sample-34', title: 'Fix the login redirect' },
+  Sunny: { agent: 'codex', sessionId: 'sample-3', title: 'Update the README' }
+}
+
+// The real panel with [name, state, minutes] for each agent, some seconds after it opened.
+async function panel(browser, cast, { light = false, choose, height = 652, scale = 1, seconds }) {
+  const page = await browser.newPage({ viewport: { width: 360, height }, deviceScaleFactor: scale })
+  const now = Date.parse('2026-01-01T09:00:00Z')
+  await page.clock.install({ time: now - 1000 })
+  await page.clock.pauseAt(now)
+  const agents = cast.map(([name, state, minutes]) => ({
+    ...sample[name],
+    state,
+    stateStartedAt: now - minutes * 60000
+  }))
+  await page.evaluate(
+    ({ agents, light }) => {
+      document.documentElement.classList.toggle('light', light)
+      const workspace = { workspaceId: 'sample', displayName: 'sample-app', branch: 'main', terminals: [] }
+      window.orca = {
+        locale: 'en',
+        on() {},
+        host: { call: async (method) => (method === 'agents.list' ? { agents } : workspace) }
+      }
+    },
+    { agents, light }
+  )
+  await page.addScriptTag({ content: panelCode })
+  if (choose) await page.locator('.row', { hasText: sample[choose].title }).dispatchEvent('click')
+  // Pod redraws the sea a moment after its size changes.
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('canvas')
+    return canvas.height === Math.round(canvas.clientHeight * devicePixelRatio)
+  })
+  await page.clock.runFor(seconds * 1000)
+  return page.screenshot()
+}
+
+async function preview(browser) {
+  const cast = [['Mango', 'waiting', 1], ['Pudding', 'working', 4], ['Muffin', 'working', 12], ['Kelp', 'done', 26]]
+  save('assets/pod-preview.png', await panel(browser, cast, { height: 900, seconds: 5.2 }))
+}
+
+// Two panels side by side on Pod's brand color.
+async function pair(browser, path, ...panels) {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
+  const shots = await Promise.all(
+    panels.map(([cast, options]) => panel(browser, cast, { ...options, scale: 1.35 }))
+  )
+  await page.setContent(`<style>
+    body { margin: 0; height: 1000px; background: #82b8ff }
+    body { display: flex; gap: 64px; align-items: center; justify-content: center }
+    svg { position: absolute; inset: 0; z-index: -1 }
+    img { width: 486px; border-radius: 22px }
+  </style>
+  <svg viewBox="0 0 1600 1000"><path fill="#3472bd" d="M0 820Q300 700 760 760T1600 690V1000H0Z"/></svg>
+  ${shots.map((shot) => `<img src="data:image/png;base64,${shot.toString('base64')}">`).join('')}`)
+  save(path, await page.screenshot())
+}
+
+function deep(browser) {
+  const few = [['Mango', 'waiting', 1], ['Pudding', 'working', 4], ['Muffin', 'working', 12]]
+  const many = [
+    ...few,
+    ['Dango', 'blocked', 3],
+    ['Sumi', 'working', 15],
+    ['Kelp', 'done', 26],
+    ['Sunny', 'done', 40]
+  ]
+  return pair(browser, 'plugins/pod/images/panel-deep.png', [few, { seconds: 5.2 }], [many, { seconds: 4.5 }])
+}
+
+// The same workspace fourteen minutes apart.
+function salt(browser) {
+  const before = [['Pudding', 'working', 4], ['Muffin', 'working', 12], ['Kelp', 'done', 26]]
+  const after = [['Muffin', 'waiting', 1], ['Pudding', 'done', 2], ['Kelp', 'done', 40]]
+  const options = { light: true, choose: 'Pudding' }
+  return pair(
+    browser,
+    'plugins/pod/images/panel-salt.png',
+    [before, { ...options, seconds: 1.5 }],
+    [after, { ...options, seconds: 4 }]
+  )
+}
+
+// A contact sheet of sixteen companions, eight for each theme.
+async function school(browser) {
+  const page = await browser.newPage({ viewport: { width: 880, height: 680 } })
+  await page.setContent('<body style="margin:0"><canvas width="880" height="680"></canvas>')
+  await page.addScriptTag({ content: parts })
+  await page.evaluate(() => {
+    const c = document.querySelector('canvas').getContext('2d')
+    c.fillStyle = '#284965'
+    c.fillRect(0, 0, 880, 340)
+    c.fillStyle = '#b1e8dc'
+    c.fillRect(0, 340, 880, 340)
+    c.textAlign = 'center'
+    const seeds = [1, 11, 5, 92, 37, 19, 8, 58, 14, 10, 13, 121, 35, 15, 618, 459]
+    seeds.forEach((seed, i) => {
+      const x = (i % 4) * 220
+      const y = Math.floor(i / 4) * 170
+      const pet = window.traits({ agent: 'Codex', seed })
+      const light = i >= 8
+      c.save()
+      c.translate(x + 116, y + 69)
+      c.scale(1.19, 1.19)
+      window.whale(c, pet, 0, i * 0.71, false, light)
+      c.restore()
+      c.fillStyle = light ? '#10161c' : '#fbf8ef'
+      c.font = 'bold 16px system-ui'
+      c.fillText(pet.name, x + 110, y + 133)
+      c.fillStyle = light ? '#29495e' : '#dbe9f7'
+      c.font = '12px system-ui'
+      const detail = pet.accessory === 'None' ? pet.pattern : pet.accessory
+      c.fillText(pet.coat.name + ' · ' + detail, x + 110, y + 152)
+    })
+  })
+  save('assets/pod-school.png', await page.screenshot())
+}
+
+async function run() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
+  try {
+    await Promise.all([cover, clip, deep, salt, preview, school].map((shoot) => shoot(browser)))
+  } finally {
+    await browser.close()
+  }
+}
+run().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

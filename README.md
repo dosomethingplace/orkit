@@ -6,10 +6,22 @@
 
 <h3 align="center">For those who notice the little things.</h3>
 
+<p align="center">
+  <a href="https://orca.dev">Orca</a> runs your coding agents side by side on macOS, Windows and Linux.<br>
+  Orkit adds themes, file icons and an ocean where you can watch your agents work.
+</p>
+
 | [Orkit Tide](plugins/tide/README.md) | [Orkit Reef](plugins/marks/README.md) | [Orkit Pod](plugins/pod/README.md) |
 | --- | --- | --- |
-| [![Syntax colors and terminal palettes for Deep and Salt](plugins/tide/images/cover.png)](plugins/tide/README.md) | [![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png)](plugins/marks/README.md) | [![Orkit Pod in Deep and Salt, with swimming orcas, waiting ripples and resting bubbles](plugins/pod/images/cover.png)](plugins/pod/README.md) |
-| Deep for dark mode and Salt for light mode, from editor to terminal. | 41 SVG icons for files and folders. | Watch each agent swim through its work. |
+| [![Syntax colors and terminal palettes for Deep and Salt](plugins/tide/images/cover.png)](plugins/tide/README.md) | [![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png)](plugins/marks/README.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>](plugins/pod/README.md) |
+| Two themes, Deep for dark mode and Salt for light mode, from editor to terminal. | 43 SVG icons for files and folders. | Watch each agent swim through its work. |
+| [Install Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community) | [Install Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community) | [Install Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community) |
+
+## Install
+
+Open a plugin from the links above, press **Open in Orca** on its page, then **Install** in Orca. The first time, Orca asks to add the community catalog.
+
+Tide and Reef switch on right away. To undo it, press **Switch back** in the message that appears for a few seconds, or choose another theme later in **Settings → Appearance**. Pod opens from the right sidebar.
 
 ## Install with your agent
 
@@ -27,4 +39,4 @@ Install only Orkit Tide from https://github.com/qpwoei0123/orkit
 Follow INSTALL.md.
 ```
 
-[Manual installation](INSTALL.md#manual-installation) · [Plugin catalog](orca-catalog.json) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE) · [Brand assets](BRAND.md)
+[Manual installation](INSTALL.md#manual-installation) · [Plugin catalog](orca-catalog.json) · [Releases](https://github.com/qpwoei0123/orkit/releases) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE) · [Brand assets](BRAND.md)

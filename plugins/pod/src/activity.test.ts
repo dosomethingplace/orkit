@@ -1,7 +1,27 @@
 import { assert, test } from 'orca/testing'
-import { activityFeed } from './activity'
+import { activityFeed, attention, type Activity } from './activity'
 
 const workspace = { workspaceId: 'here', displayName: 'Demo', branch: 'main', terminals: [] }
+const finished = {
+  terminalId: 't1',
+  title: 'Check',
+  agent: 'codex',
+  state: 'done' as const,
+  stateStartedAt: 42
+}
+// A Git worktree as a panel sees it: only workspaceListId matches the id from readContext,
+// and the agent's clock differs slightly from the list's.
+const worktree = { ...workspace, workspaceId: 'identity:abc' }
+const failure = {
+  workspaceId: 'repo::/path',
+  workspaceListId: 'identity:abc',
+  terminalId: 't1',
+  paneKey: 'pane',
+  receivedAt: 43,
+  state: 'done' as const,
+  mainAgent: { state: 'done' as const, outcome: 'failure' as const, stateStartedAt: 41 }
+}
+
 test('shows the current task and clears on workspace close', () => {
   const feed = activityFeed()
   const entry = {
@@ -20,33 +40,68 @@ test('shows the current task and clears on workspace close', () => {
   assert.equal(feed.snapshot(null, [entry]), null)
 })
 
-test('reports a live failure only for the matching terminal and status timestamp', () => {
+test('names the provider without a list position, also when it stands in for a missing title', () => {
+  const agents = activityFeed().snapshot(workspace, [
+    { ...finished, title: null },
+    { ...finished, title: null, terminalId: 't2' }
+  ])!.agents
+  assert.deepEqual(
+    agents.map((a) => [a.agent, a.title]),
+    [
+      ['Codex', 'Codex'],
+      ['Codex', 'Codex']
+    ]
+  )
+})
+
+test('reports a live failure in a Git worktree, only for its terminal and that run', () => {
   const feed = activityFeed()
-  const task = {
-    terminalId: 't1',
-    title: 'Check',
-    agent: 'codex',
-    state: 'done' as const,
-    stateStartedAt: 42
-  }
-  feed.onStatus({
-    workspaceId: 'here',
-    terminalId: 't1',
-    paneKey: 'pane',
-    receivedAt: 43,
-    state: 'done',
-    mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 42 }
-  })
-  const board = feed.snapshot(workspace, [task, { ...task, terminalId: 't2' }])
-  assert.deepEqual(
-    board?.agents.map((a) => a.state),
-    ['failed', 'done']
-  )
-  assert.deepEqual(
-    board?.agents.map((a) => a.agent),
-    ['Codex · 1', 'Codex · 2']
-  )
-  assert.equal(feed.snapshot(workspace, [{ ...task, stateStartedAt: 90 }])?.agents[0].state, 'done')
+  const states = (stateStartedAt: number) =>
+    feed
+      .snapshot(worktree, [
+        { ...finished, stateStartedAt },
+        { ...finished, terminalId: 't2' }
+      ])!
+      .agents.map((a) => a.state)
+  assert.deepEqual(states(42), ['done', 'done'])
+  feed.onStatus(failure)
+  assert.deepEqual(states(42), ['failed', 'done'])
+  assert.deepEqual(states(90), ['done', 'done'], 'a later run in the same terminal succeeded')
+})
+
+test('a new outcome replaces a failure, a report without an outcome does not', () => {
+  const feed = activityFeed()
+  const state = () => feed.snapshot(worktree, [finished])!.agents[0].state
+  feed.onStatus(failure)
+  feed.onStatus({ ...failure, mainAgent: undefined })
+  assert.equal(state(), 'failed')
+  feed.onStatus({ ...failure, mainAgent: { ...failure.mainAgent, outcome: 'success' } })
+  assert.equal(state(), 'done')
+})
+
+test('a reopened panel remembers failures, but never the success that followed one', () => {
+  let saved = {}
+  activityFeed({}, (failures) => (saved = failures)).onStatus(failure)
+  const reopened = activityFeed(JSON.parse(JSON.stringify(saved)))
+  const state = (stateStartedAt: number) =>
+    reopened.snapshot(worktree, [{ ...finished, stateStartedAt }])!.agents[0].state
+  assert.equal(state(42), 'failed')
+  assert.equal(state(90), 'done')
+})
+
+test('remembered failures stay bounded and drop the oldest first', () => {
+  let saved: Record<string, number> = {}
+  const feed = activityFeed({}, (failures) => (saved = failures))
+  for (let i = 0; i < 300; i++) feed.onStatus({ ...failure, terminalId: 'term_' + i })
+  assert.equal(Object.keys(saved).length, 256)
+  assert.equal('term_0' in saved, false)
+  assert.equal('term_299' in saved, true)
+})
+
+test('two agents that share a session still get a row each', () => {
+  const twin = { ...finished, terminalId: null, sessionId: 'same' }
+  const agents = activityFeed().snapshot(workspace, [twin, twin, twin])!.agents
+  assert.equal(new Set(agents.map((a) => a.key)).size, 3)
 })
 
 test('a resumed session keeps its seed across terminals without exposing its session ID', () => {
@@ -69,5 +124,14 @@ test('a resumed session keeps its seed across terminals without exposing its ses
   assert.equal(JSON.stringify(resumed).includes('example-session'), false)
   assert.ok(
     feed.snapshot(workspace, [{ ...task, sessionId: 'other-session' }])!.agents[0].seed !== initial.seed
+  )
+})
+
+test('waiting, blocked and failed agents need attention', () => {
+  const states = ['waiting', 'blocked', 'failed', 'working', 'done'] as const
+  const agent: Activity = { key: 'a', agent: 'Codex', state: 'done', since: 1, title: 'Build' }
+  assert.deepEqual(
+    states.filter((state) => attention({ ...agent, state })),
+    ['waiting', 'blocked', 'failed']
   )
 })

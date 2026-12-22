@@ -1,41 +1,30 @@
 import { traits, type Pet } from './traits'
-import type { Activity } from './protocol'
-
-export const labels = {
-  working: 'Working',
-  waiting: 'Waiting',
-  blocked: 'Blocked',
-  done: 'Completed',
-  failed: 'Failed'
-}
-export const attention = (a: Activity) =>
-  a.state === 'waiting' || a.state === 'blocked' || a.state === 'failed'
-export function elapsed(ms: number) {
-  const seconds = Math.max(0, Math.floor(ms / 1000))
-  if (seconds < 60) return seconds + 's'
-  if (seconds < 3600) return Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's'
-  return Math.floor(seconds / 3600) + 'h ' + (Math.floor(seconds / 60) % 60) + 'm'
-}
+import { asking, attention, type Activity } from './activity'
 
 export type Bubble = { x: number; y: number; radius: number }
 export type Swim = {
-  bubble?: Bubble
-  wake?: Bubble
+  // Who it is.
   key: string
   agent: Activity
   pet: Pet
   phase: number
-  ahead: number
+  // Its life so far, kept by reconcile.
+  born: number
+  left: number
+  finishedAt: number
+  previousState?: Activity['state']
   originX: number
   originY: number
-  born: number
-  previousState?: Activity['state']
-  finishedAt: number
-  left: number
+  wake?: Bubble
+  // Its place in the sea, set by layout.
   lane: number
+  ahead: number
+  size: number
+  // Where the ocean last drew it.
   x: number
   y: number
-  size: number
+  scale: number
+  bubble?: Bubble
 }
 
 export function reconcile(old: Swim[], agents: Activity[], time: number, initial: boolean) {
@@ -58,16 +47,17 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
         agent,
         pet,
         phase: pet.phase,
-        ahead: 0.5,
+        born: initial ? -10 : time,
+        left: -1,
+        finishedAt: -10,
         originX: NaN,
         originY: NaN,
-        born: initial ? -10 : time,
-        finishedAt: -10,
-        left: -1,
         lane: 0,
+        ahead: 0.5,
+        size: 0,
         x: NaN,
         y: NaN,
-        size: 0
+        scale: 0
       }
     byKey.delete(prior.key)
     if (prior.key !== agent.key) {
@@ -112,14 +102,33 @@ export function reconcile(old: Swim[], agents: Activity[], time: number, initial
   return next
 }
 
+// Companions drawn smaller than this swim without a name.
+export const namedSize = 0.55
+// How large to draw a companion in a row of the sea. It takes `height` units, or `tight` units and
+// no water to drift in when that saves the name below it.
+function inRow(row: number, height: number, tight = height) {
+  if ((row - 21) / tight < namedSize) return Math.min(namedSize - 0.01, row / height)
+  return Math.max(namedSize, (row - 21) / height)
+}
+
+// Pick how many columns to use. An option has to draw the group clearly larger than the ones before it.
+function columns(count: number, options: number[], size: (columns: number, rows: number) => number) {
+  const drawn = (n: number) => size(n, Math.ceil(count / n))
+  return options
+    .filter((n) => n <= Math.max(1, count))
+    .reduce((best, n) => (drawn(n) > drawn(best) * 1.1 ? n : best))
+}
+
 // Reserve each finishing companion's lane until its last echo fades.
 export function layout(school: Swim[], width: number, height: number, time: number) {
   const surface = Math.min(158, height * 0.225)
+  const bottom = height * 0.9
   const waiting: Swim[] = [],
     working: Swim[] = [],
     resting: Swim[] = []
   let nextLayout = Infinity
-  for (const s of school) {
+  // Orca lists the newest status first. Place by key, so one change does not reshuffle the lanes.
+  for (const s of [...school].sort((a, b) => (a.key < b.key ? -1 : 1))) {
     let state = s.agent.state
     if (state === 'done' && s.previousState && time < s.finishedAt + echoSeconds) {
       nextLayout = Math.min(nextLayout, s.finishedAt + echoSeconds)
@@ -129,52 +138,82 @@ export function layout(school: Swim[], width: number, height: number, time: numb
     else if (state === 'done') resting.push(s)
     else waiting.push(s)
   }
+
+  // Sleepers line up on the left. Without swimmers they may spread out over the open sea.
+  const alone = !waiting.length && !working.length
+  const spacing = (rows: number) => Math.min(86, (height * 0.91 - surface) / Math.max(1, rows))
+  const face = (stacks: number, rows: number) =>
+    Math.min(
+      alone || stacks === 1 ? 30 : 16,
+      spacing(rows) * 0.39,
+      width * 0.105,
+      (width - 20) / stacks / 2 - 7
+    )
+  const stacks = columns(resting.length, alone ? [1, 2, 3, 4] : [1, 2], (n, rows) =>
+    Math.min(alone ? 30 : 14, face(n, rows))
+  )
+  const stack = Math.ceil(resting.length / stacks)
+  const radius = face(stacks, stack)
   const slots = new Map<Swim, Bubble>()
-  const spacing = Math.min(86, (height * 0.91 - surface) / Math.max(1, resting.length))
-  const radius = Math.min(30, spacing * 0.39, width * 0.105)
   resting.forEach((s, i) =>
     slots.set(s, {
-      x: radius + 10,
-      y: (surface + height * 0.91) / 2 + (i - (resting.length - 1) / 2) * spacing,
+      x: radius + 10 + Math.floor(i / stack) * (2 * radius + 14),
+      y: (surface + height * 0.91) / 2 + ((i % stack) - (stack - 1) / 2) * spacing(stack),
       radius
     })
   )
-  const inset = resting.length ? 2 * radius + 16 : 0
+  const inset = resting.length ? stacks * (2 * radius + 14) + 2 : 0
   const span = Math.max(0, width - inset)
-  const cols = Math.max(1, Math.floor(span / 130))
+
+  // Whoever needs a person comes up to the surface.
+  const step = (rows: number) =>
+    Math.min(115, (working.length ? height * (rows > 1 ? 0.42 : 0.3) : bottom - surface) / rows)
+  const raised = (n: number, rows: number) =>
+    Math.min(1.04, span / n / 143, rows > 1 ? inRow(step(rows), 92) : (step(1) - 35) / 47)
+  // One row leaves the most water for the others, so use more only when that row would lose its names.
+  const abreast = Math.max(1, waiting.length)
+  const oneRow = working.length && abreast <= 4 && raised(abreast, 1) >= namedSize
+  const cols = columns(waiting.length, oneRow ? [abreast] : [4, 3, 2, 1], raised)
   const rows = Math.ceil(waiting.length / cols)
-  const step = Math.min(115, (height * 0.42) / Math.max(1, rows))
-  const top = surface + (rows ? step * rows : 8)
-  const bottom = height * 0.86
-  const gap = (bottom - top) / Math.max(1, working.length)
   waiting.forEach((s, i) => {
-    const count = Math.min(cols, waiting.length - Math.floor(i / cols) * cols)
-    s.lane = surface + 14 + Math.floor(i / cols) * step
-    s.ahead = ((i % cols) + (s.agent.state === 'waiting' ? 0.54 : 0.37)) / count
-    s.size = Math.min(1.04, span / count / 143, step / 114)
+    const row = Math.floor(i / cols)
+    const count = Math.min(cols, waiting.length - row * cols)
+    s.lane = surface + 14 + row * step(rows)
+    s.ahead = ((i % cols) + (asking(s.agent) ? 0.54 : 0.44)) / count
+    s.size = raised(cols, rows)
   })
+
+  // Everyone else shares the water below.
+  const top = surface + (rows ? (rows - 1) * step(rows) + 47 * raised(cols, rows) + 38 : 8)
   const solo = working.length === 1
-  const base = Math.min(solo ? 1.45 : 1.27, span / 230, gap / 133)
+  const swimming = (n: number, rows: number) =>
+    Math.min(solo ? 1.45 : 1.27, span / (n > 1 ? n * 160 : 230), inRow((bottom - top) / rows, 98, 80))
+  const wide = columns(working.length, [1, 2, 3, 4, 5, 6], swimming)
+  const depth = Math.max(1, Math.ceil(working.length / wide))
+  const gap = (bottom - top) / depth
+  const base = swimming(wide, depth)
   working.forEach((s, i) => {
+    const row = Math.floor(i / wide)
+    const count = Math.min(wide, working.length - row * wide)
     // Let the front swimmer lead from the far side of each loose diagonal.
-    const rank = solo ? 0.5 : working.length === 2 ? i : (i % 3) / 2
-    s.ahead = solo ? 0.49 : 0.65 - 0.3 * rank
-    s.lane = top + gap * (i + 0.5)
-    s.size = base * (solo ? 1 : 0.81 + 0.19 * rank)
+    const rank = working.length === 2 ? i : (i % 3) / 2
+    s.ahead = solo
+      ? 0.49
+      : wide > 1
+        ? ((i % wide) + 0.42 + 0.16 * (row % 2)) / count
+        : 0.65 - 0.3 * rank
+    s.lane = top + gap * (row + 0.5)
+    s.size = base * (wide === 1 && !solo && base > 0.7 ? 0.81 + 0.19 * rank : 1)
   })
   for (const s of resting) s.lane = bottom
   return {
     surface,
     nextLayout,
-    minHeight: Math.min(
-      2400,
-      Math.max(resting.length * 68 + 105, rows * 220, working.length * 155 + rows * 126)
-    ),
     slots,
     inset,
-    waiting,
-    cols,
-    drift: solo ? Math.min(67, gap * 0.18) : Math.max(0, Math.min(35, (gap - base * 111) * 0.38))
+    // Swimmers roam only as far as their row and column allow.
+    drift: Math.max(0, Math.min(solo ? 67 : 35, (gap - base * 80 - 21) / 2)),
+    sway: Math.min(23, (width * 0.055) / wide)
   }
 }
 
@@ -210,7 +249,7 @@ export function course(
   t: number,
   pointer: { x: number; y: number } | null = null
 ) {
-  const { drift } = positions
+  const { drift, sway } = positions
   const { pet, phase, agent } = s
   const waiting = attention(agent)
   const rhythm = { Lazy: 0.17, Curious: 0.27, Hyper: 0.42, Shy: 0.23, Social: 0.25, Sleepy: 0.19 }[
@@ -219,12 +258,12 @@ export function course(
   const sleeping = pet.mood === 'Sleepy' && sin(t * 0.65 + phase) > 0.62
   const progress = t * rhythm + phase
   const beat = t * (waiting ? 1.22 : sleeping ? 1.16 : 1.75 + rhythm * 3) + phase
-  let x = width * s.ahead + min(23, width * 0.055) * sin(progress)
+  let x = width * s.ahead + sway * sin(progress)
   let y = s.lane + drift * sin(progress * 1.46) + s.size * 2.5 * sin(beat - 0.7)
   let tilt = 0.105 * cos(progress * 1.46) + 0.06 * cos(beat - 0.9)
   if (pet.mood === 'Lazy') y = s.lane + drift * (0.58 + 0.37 * sin(progress))
   if (pet.mood === 'Hyper') x += 9 * sin(t * 1.47 + phase)
-  if (pet.mood === 'Social') x = width * s.ahead + min(19, width * 0.05) * sin(t * 0.27)
+  if (pet.mood === 'Social') x = width * s.ahead + min(19, sway) * sin(t * 0.27)
   if (sleeping) {
     y = s.lane + 3 * sin(progress * 2)
     tilt = 0.025 * cos(beat)
@@ -242,7 +281,7 @@ export function course(
   if (waiting) {
     x = width * s.ahead + 5 * sin(progress)
     y = s.lane + sin(beat) * 3
-    tilt = agent.state === 'waiting' ? -0.45 + 0.08 * cos(beat) : -0.16
+    tilt = asking(agent) ? -0.45 + 0.08 * cos(beat) : -0.16
   } else y = max(s.lane - drift - 4, min(s.lane + drift + 4, y))
   const inset = positions.inset
   if (inset && width > 0) x = inset + (x / width) * (width - inset)

@@ -1,4 +1,4 @@
-import type { Activity } from './protocol'
+import type { Activity } from './activity'
 
 // Independent rolls keep existing traits stable when a new trait is introduced.
 export function hash(value: string) {
@@ -69,7 +69,6 @@ export function traits(activity: Activity) {
         : pick('hat', ['Crown', 'Duck', 'Headphones'])
   return {
     seed,
-    species: 'Orca' as const,
     coat: palette === 'Pearl' ? pearl : palette === 'Inverse' ? frost : pick('coat', coats),
     tier,
     palette,

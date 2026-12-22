@@ -54,7 +54,7 @@
     "--git-decoration-modified": "#FFCF83",
     "--chart-4": "#8FC4FF",
     "--git-decoration-copied": "#8FC4FF",
-    "--chart-5": "#C6AEFF",
+    "--chart-5": "#B694FD",
     "--sidebar": "#0A1015",
     "--worktree-sidebar": "#0A1015",
     "--worktree-sidebar-active": "#402920",
@@ -129,6 +129,7 @@
       "name": "Operators",
       "scope": [
         "keyword.operator",
+        "punctuation",
         "punctuation.accessor"
       ],
       "settings": {
@@ -143,16 +144,17 @@
         "variable.other.constant"
       ],
       "settings": {
-        "foreground": "#C6AEFF"
+        "foreground": "#B694FD"
       }
     },
     {
       "name": "Numbers",
       "scope": [
-        "constant.numeric"
+        "constant.numeric",
+        "keyword.other.unit"
       ],
       "settings": {
-        "foreground": "#C6AEFF"
+        "foreground": "#B694FD"
       }
     },
     {

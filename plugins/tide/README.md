@@ -8,7 +8,9 @@
 
 ![Syntax colors and terminal palettes for Deep and Salt](images/cover.png)
 
-Deep pairs coral keywords with mint strings on a navy background. Salt uses vermilion and green on warm paper. Each syntax category keeps its color family across both themes.
+[Install Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community)
+
+Deep sets coral keywords and mint strings on near-black ink. Salt uses vermilion and green on warm paper. Each syntax category keeps its color family across both themes.
 
 | Theme | App and editor | Terminal | Background |
 | --- | --- | --- | --- |
@@ -17,9 +19,12 @@ Deep pairs coral keywords with mint strings on a navy background. Salt uses verm
 
 ## Apply Tide
 
-1. In **Settings → Appearance**, select the Orkit Tide theme for your current mode.
-2. Under **Terminal themes**, choose the palette with the same name.
-3. The waves appear behind translucent terminals and chats. If you can’t see them, lower **Background opacity** below 100%.
+Installing Tide in Orca turns on both themes and both terminal palettes. If you installed it from the command line or with an agent, choose them yourself.
+
+1. In **Settings → Appearance**, set **Dark theme** to **Orkit Tide · Deep** and **Light theme** to **Orkit Tide · Salt**.
+2. Under **Terminal themes**, choose the palettes with the same names.
+
+To see the waves behind terminals and chats, set **Background opacity** below 1.
 
 Tide includes only themes and palettes. It runs no code and requests no permissions.
 

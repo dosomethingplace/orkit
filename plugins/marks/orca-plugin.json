@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-marks",
   "name": "Orkit Reef",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "license": "MIT",
   "description": "Compact file and folder icons drawn on a 16-pixel grid for light and dark workspaces.",
   "engines": {
@@ -12,7 +12,7 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Orkit Reef file and folder icons on ink and salt surfaces."
+    "alt": "Orkit Reef file and folder icons on dark and light backgrounds, labelled Deep and Salt."
   },
   "contributes": {
     "iconThemes": [

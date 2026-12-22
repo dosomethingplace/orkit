@@ -48,11 +48,16 @@ export function portrait(
   if (!awake) {
     c.fillStyle = ink
     c.textAlign = 'center'
+    // Scale the canvas, not the font: a new font size on every frame is slow to set.
+    c.font = 'bold 16px system-ui'
     for (let i = 0; i < 2; i++) {
       const u = (t * 0.32 + s.phase + i * 0.5) % 1
       c.globalAlpha = sin(PI * u)
-      c.font = 'bold ' + (10 + u * 6) + 'px system-ui'
-      c.fillText(i ? 'z' : 'Z', 31 + u * 15, -9 - u * 24)
+      c.save()
+      c.translate(31 + u * 15, -9 - u * 24)
+      c.scale(0.625 + u * 0.375, 0.625 + u * 0.375)
+      c.fillText(i ? 'z' : 'Z', 0, 0)
+      c.restore()
     }
   }
   c.restore()

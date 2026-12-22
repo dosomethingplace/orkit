@@ -1,15 +1,16 @@
 import { assert, test } from 'orca/testing'
 import {
-  elapsed,
   layout,
   reconcile,
   course,
   restingBubble,
   passingX,
   echoes,
-  echoSeconds
+  echoSeconds,
+  namedSize,
+  type Swim
 } from './motion'
-import type { Activity } from './protocol'
+import type { Activity } from './activity'
 
 const swim: Activity = { key: 'a', agent: 'Codex', state: 'working', since: 10, title: 'Build' }
 const done: Activity = { ...swim, state: 'done' }
@@ -47,12 +48,30 @@ test('input requests stay near the surface while taller panels increase swimming
   assert.ok(school[0].lane > school[2].lane)
   assert.ok(school[1].lane > depth + 200)
   assert.ok(tall.drift > small.drift)
-  assert.equal(tall.waiting[0].key, 'c')
 })
-test('elapsed time is readable for new and long-running tasks', () => {
-  assert.equal(elapsed(-10), '0s')
-  assert.equal(elapsed(61000), '1m 1s')
-  assert.equal(elapsed(3661000), '1h 1m')
+
+test('an agent asking for a person swims the same way whether Orca calls it waiting or blocked', () => {
+  const pose = (state: Activity['state']) => {
+    const school = reconcile([], [{ ...swim, state }], 0, true)
+    return course(school[0], 320, layout(school, 320, 720, 0), 4)
+  }
+  assert.deepEqual(pose('blocked'), pose('waiting'))
+  assert.ok(pose('failed')!.tilt !== pose('waiting')!.tilt)
+})
+
+test('companions keep their lanes when Orca moves the latest status to the top of its list', () => {
+  const agents = ['c', 'a', 'd', 'b'].map((key) => ({ ...swim, key }))
+  let school = reconcile([], agents, 0, true)
+  const lanes = () => {
+    layout(school, 360, 640, 0)
+    return Object.fromEntries(school.map((s) => [s.key, s.lane]))
+  }
+  const before = lanes()
+  const [c, a, d, b] = agents
+  school = reconcile(school, [{ ...d, state: 'waiting' }, c, a, b], 1, false)
+  lanes()
+  school = reconcile(school, [d, c, a, b], 2, false)
+  assert.deepEqual(lanes(), before)
 })
 
 test('new companions join from the left and face forward at different depths', () => {
@@ -95,7 +114,6 @@ test('simultaneous completions keep independent centers and preserve the remaini
   const survivor = course(school[2], 310, lanes, 4)!
   const next = reconcile(school, [done, { ...done, key: 'b' }, agents[2]], 3, false)
   const during = layout(next, 310, 720, 4)
-  assert.equal(during.minHeight, lanes.minHeight)
   assert.deepEqual(course(next[2], 310, during, 4), survivor)
   for (const i of [0, 1]) {
     const pose = course(next[i], 310, during, 4)!
@@ -172,4 +190,75 @@ test('a different session reusing the same terminal enters from offscreen', () =
   school[0].bubble = restingBubble(school[0], layout(school, 320, 620, 0), 1)
   const next = reconcile(school, [{ ...swim, seed: 11 }], 1, false)
   assert.ok(course(next[0], 320, layout(next, 320, 620, 0), 1)!.x < 0)
+})
+
+// The space a companion takes on the canvas, with the name below it.
+function box(a: Swim, width: number, lanes: ReturnType<typeof layout>, t: number) {
+  const bubble = restingBubble(a, lanes, t)
+  if (bubble) {
+    const { x, y, radius } = bubble
+    return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius }
+  }
+  const { x, y } = course(a, width, lanes, t)!
+  return {
+    left: x - 58 * a.size,
+    right: x + 50 * a.size,
+    top: y - 36 * a.size,
+    bottom: y + (a.size < namedSize ? 26 * a.size : 37 * a.size + 19)
+  }
+}
+const crew = (counts: Partial<Record<Activity['state'], number>>) =>
+  Object.entries(counts).flatMap(([state, count]) =>
+    Array.from({ length: count }, (_, i): Activity => ({
+      ...swim,
+      key: state + i,
+      seed: i * 7919 + count,
+      state: state as Activity['state']
+    }))
+  )
+test('companions, names and bubbles never cover each other or leave the sea', () => {
+  for (const [width, height] of [
+    [220, 230],
+    [220, 322],
+    [290, 322],
+    [350, 414],
+    [480, 520]
+  ])
+    for (const counts of [
+      { waiting: 1, working: 2 },
+      { working: 4 },
+      { waiting: 2, working: 3, done: 3 },
+      { waiting: 3, working: 4, done: 1 },
+      { waiting: 2, failed: 1, working: 7, done: 6 },
+      { done: 16 }
+    ]) {
+      const school = reconcile([], crew(counts), 0, true)
+      const lanes = layout(school, width, height, 0)
+      for (let t = 3; t < 40; t++) {
+        const boxes = school.map((s) => box(s, width, lanes, t))
+        boxes.forEach((a, i) => {
+          const where = JSON.stringify({ width, height, ...counts, t, who: school[i].key })
+          assert.ok(a.left > -4 && a.right < width + 4 && a.top > 0 && a.bottom < height, where)
+          for (const b of boxes.slice(i + 1))
+            assert.ok(
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) < 4 ||
+                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) < 4,
+              where
+            )
+        })
+      }
+    }
+})
+
+test('a handful of companions keep their names, even in a short panel', () => {
+  for (const [width, height, waiting, working] of [
+    [290, 230, 1, 2],
+    [290, 322, 1, 3],
+    [350, 414, 1, 4],
+    [350, 414, 3, 4]
+  ]) {
+    const school = reconcile([], crew({ waiting, working, done: 1 }), 0, true)
+    layout(school, width, height, 0)
+    for (const s of school.slice(0, -1)) assert.ok(s.size >= namedSize, s.key + ' at ' + height)
+  }
 })

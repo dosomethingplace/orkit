@@ -1,26 +1,24 @@
-import { portrait } from './rest'
-import { water } from './art'
+import { portrait } from './portrait'
+import { water } from './water'
 import { whale, ellipse } from './whale'
-import { nicknames } from './traits'
+import { asking, attention, type Board } from './activity'
 import {
-  attention,
   restingBubble,
   echoSeconds,
   echoes,
   course,
   layout,
+  namedSize,
   reconcile,
   type Swim
 } from './motion'
-import type { Board } from './protocol'
 
-const { sin, min, PI } = Math
+const { sin, min, max, PI } = Math
 
 export function ocean(
   canvas: HTMLCanvasElement,
   select: (key: string) => void,
-  hover: (key: string) => void,
-  fitDepth: (height: number) => void
+  hover: (key: string) => void
 ) {
   const c = canvas.getContext('2d')!
   let names = new Map<string, string>()
@@ -35,23 +33,41 @@ export function ocean(
     t = 0,
     last = 0,
     paused = false,
-    frame = 0
+    frame = 0,
+    ratio = 1
   let positions = layout([], 0, 0, 0)
   function arrange() {
     positions = layout(school, w, h, t)
-    fitDepth(positions.minHeight)
+  }
+  // A paused scene skips to where everyone ends up: no arrivals, echoes or departures.
+  function settle() {
+    school = school.filter((s) => s.left < 0)
+    for (const s of school) {
+      s.born = s.finishedAt = -10
+      s.x = NaN
+    }
   }
   function resize() {
+    const before = { w, h }
     w = canvas.clientWidth
     h = canvas.clientHeight
     if (!w || !h) return
-    const scale = min(devicePixelRatio, 2)
-    canvas.width = Math.round(w * scale)
-    canvas.height = Math.round(h * scale)
-    c.scale(scale, scale)
+    ratio = min(devicePixelRatio, 2)
+    canvas.width = Math.round(w * ratio)
+    canvas.height = Math.round(h * ratio)
+    c.scale(ratio, ratio)
     light = document.documentElement.classList.contains('light')
     arrange()
-    for (const s of school) s.x = NaN
+    // Stretch positions with the sea, so companions swim to their new lanes instead of jumping.
+    const across = w / (before.w || w),
+      down = h / (before.h || h)
+    for (const s of school) {
+      if (paused) s.x = NaN
+      s.x *= across
+      s.y *= down
+      s.originX *= across
+      s.originY *= down
+    }
     paint(0)
   }
 
@@ -65,16 +81,18 @@ export function ocean(
     }
     const { x, y, tilt, beat, sleeping, join } = pose
 
+    const k = paused ? 0 : 1 - Math.exp(-dt * 5)
+    if (isNaN(s.x)) s.scale = s.size
+    else s.scale += (s.size - s.scale) * k
     const direct = isNaN(s.x) || a.state === 'done' || s.left >= 0 || join < 2.4
-    const k = direct ? 1 : paused ? 0 : 1 - Math.exp(-dt * 5)
-    s.x = k === 1 ? x : s.x + (x - s.x) * k
-    s.y = k === 1 ? y : s.y + (y - s.y) * k
+    s.x = direct ? x : s.x + (x - s.x) * k
+    s.y = direct ? y : s.y + (y - s.y) * k
     const active = s.key === picked || s.key === over
     c.save()
     c.globalAlpha = pose.opacity
     c.translate(s.x, s.y)
     const grow = s.wake && join < 0.7 ? 0.48 + 0.52 * Math.sin((PI * 0.5 * join) / 0.7) : 1
-    c.scale(s.size * grow, s.size * grow)
+    c.scale(s.scale * grow, s.scale * grow)
     c.save()
     c.rotate(tilt)
     whale(c, pet, t, beat, sleeping || (t + s.phase) % 5 < 0.15, light)
@@ -94,27 +112,30 @@ export function ocean(
       c.globalAlpha = 1
     }
     if (attention(a)) {
-      ellipse(c, a.state === 'waiting' ? (light ? '#10161c' : '#fbf8ef') : '#ff6939', -38, -31, 11)
+      // The outer disc keeps the badge apart from the sun, the moon and the waves.
+      ellipse(c, light ? '#fbf8ef' : '#10161c', -38, -31, 13.5)
+      ellipse(c, '#ff6939', -38, -31, 11)
       c.textAlign = 'center'
       c.font = 'bold 15px system-ui'
-      c.fillStyle = light && a.state === 'waiting' ? '#fff' : '#080d11'
-      c.fillText(a.state === 'waiting' ? '?' : '!', -38, -26)
+      c.fillStyle = '#080d11'
+      c.fillText(asking(a) ? '?' : '!', -38, -26)
     }
     c.restore()
-    if (s.left < 0 && s.size > 0.55 && a.state !== 'done' && join >= 2.4) {
-      const name = names.get(a.key) || pet.name
+    if (s.left < 0 && (s.size >= namedSize || active) && a.state !== 'done' && join >= 2.4) {
+      const name = names.get(a.key)!
       c.font = '600 12px system-ui'
       c.textAlign = 'center'
       const width = c.measureText(name).width + 20
-      const top = s.y + (attention(a) ? 47 : 37) * s.size
+      const middle = max(width / 2 + 4, min(w - width / 2 - 4, s.x))
+      const top = s.y + (attention(a) ? 47 : 37) * s.scale
       if (active) {
         c.fillStyle = light ? '#10161c' : '#fbf8ef'
         c.beginPath()
-        c.roundRect(s.x - width / 2, top, width, 21, 11)
+        c.roundRect(middle - width / 2, top, width, 21, 11)
         c.fill()
       }
       c.fillStyle = light !== active ? '#10161c' : '#fbf8ef'
-      c.fillText(name, s.x, top + 15)
+      c.fillText(name, middle, top + 15)
     }
   }
   function ripple(kind: 'done' | 'waiting' | 'wake', x: number, y: number, age: number, reach: number) {
@@ -143,27 +164,32 @@ export function ocean(
   }
   function paint(dt: number) {
     if (!w || !h) return
+    // A move to another display changes the pixel ratio without a resize event.
+    if (ratio !== min(devicePixelRatio, 2)) return resize()
     if (t >= positions.nextLayout) arrange()
     water(c, w, h, positions.surface, t, light)
     // Paint all rings behind the pod so they never obscure another face or label.
-    if (!paused)
-      for (const s of school) {
-        if (s.agent.state === 'done') {
-          if (t - s.finishedAt < echoSeconds)
-            ripple(
-              'done',
-              Number.isFinite(s.originX) ? s.originX : w * s.ahead,
-              Number.isFinite(s.originY) ? s.originY : s.lane,
-              t - s.finishedAt,
-              Math.min(112, 93 * s.size)
-            )
-        } else if (s.left < 0) {
-          if (s.agent.state === 'waiting' && Number.isFinite(s.x))
-            ripple('waiting', s.x, s.y, t + s.phase, 74 * s.size)
-          if (s.wake && t - s.born < 1.4) ripple('wake', s.wake.x, s.wake.y, t - s.born, 80)
-        }
+    for (const s of school) {
+      if (paused) {
+        // Still rings, around the spot where their companion is about to be placed.
+        const at = asking(s.agent) && course(s, w, positions, t)
+        if (at) ripple('waiting', at.x, at.y, 1.3, 74 * s.size)
+      } else if (s.agent.state === 'done') {
+        if (t - s.finishedAt < echoSeconds)
+          ripple(
+            'done',
+            Number.isFinite(s.originX) ? s.originX : w * s.ahead,
+            Number.isFinite(s.originY) ? s.originY : s.lane,
+            t - s.finishedAt,
+            Math.min(112, 93 * s.scale)
+          )
+      } else if (s.left < 0) {
+        if (asking(s.agent) && Number.isFinite(s.x))
+          ripple('waiting', s.x, s.y, t + s.phase, 74 * s.scale)
+        if (s.wake && t - s.born < 1.4) ripple('wake', s.wake.x, s.wake.y, t - s.born, 80)
       }
-    for (const s of school) swim(s, dt)
+    }
+    // Sleepers come next, so whoever swims past their letters stays in front.
     for (const s of school) {
       const previous = s.bubble
       s.bubble = restingBubble(s, positions, t)
@@ -172,6 +198,7 @@ export function ocean(
       }
       if (s.bubble) portrait(c, s, s.bubble, t, light, s.key === over || s.key === picked)
     }
+    for (const s of school) swim(s, dt)
   }
   function loop(now: number) {
     if (paused) return
@@ -195,8 +222,8 @@ export function ocean(
         (s) =>
           s.left < 0 &&
           s.agent.state !== 'done' &&
-          Math.abs(e.clientX - rect.left - s.x) < 61 * s.size &&
-          Math.abs(e.clientY - rect.top - s.y) < (attention(s.agent) ? 70 : 52) * s.size + 6
+          Math.abs(e.clientX - rect.left - s.x) < 61 * s.scale &&
+          Math.abs(e.clientY - rect.top - s.y) < (attention(s.agent) ? 70 : 52) * s.scale + 6
       )?.key || ''
     )
   }
@@ -219,8 +246,8 @@ export function ocean(
   new ResizeObserver(resize).observe(canvas)
   orca.on('theme', resize)
   return {
-    update(board: Board | null) {
-      names = nicknames(board?.agents || [])
+    update(board: Board | null, nicknames: Map<string, string>) {
+      names = nicknames
       const reset = workspace !== board?.id
       if (reset) pointer = null
       const target = board?.agents.find((a) => a.key === over)
@@ -232,13 +259,7 @@ export function ocean(
       }
       workspace = board?.id
       school = reconcile(reset ? [] : school, board?.agents || [], t, reset)
-      if (paused) {
-        school = school.filter((s) => s.left < 0)
-        for (const s of school) {
-          s.born = s.finishedAt = -10
-          s.x = NaN
-        }
-      }
+      if (paused) settle()
       arrange()
       paint(0)
     },
@@ -246,15 +267,16 @@ export function ocean(
       picked = key
       paint(0)
     },
+    // Whether a companion swims in the lower half, where a card at the bottom would hide it.
+    low(key: string) {
+      const s = school.find((s) => s.key === key)
+      return (s?.bubble?.y ?? s?.y ?? 0) > h / 2
+    },
     pause(value: boolean) {
       cancelAnimationFrame(frame)
       paused = value
       if (paused) {
-        school = school.filter((s) => s.left < 0)
-        for (const s of school) {
-          s.born = s.finishedAt = -10
-          s.x = NaN
-        }
+        settle()
         arrange()
         paint(0)
       } else frame = requestAnimationFrame(loop)

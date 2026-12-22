@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orkit · Tide &amp; Reef</title>
 <link rel="icon" href="plugins/tide/images/icon.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:#10161c;background:#fbf8ef;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}
+body{margin:0;color:#10161c;background:#fbf8ef;font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
 main{max-width:1140px;padding:0 40px 48px;margin:auto}
 .hero{width:100%;display:block}
 header,footer,.group,.row,.filename,.terminal-head{display:flex;align-items:center}
@@ -24,8 +24,10 @@ button:focus-visible{outline:3px solid #ee5822;outline-offset:2px}
 aside{background:var(--sidebar);border-right:1px solid var(--sidebar-border);font-size:14px;padding:0 10px 12px}
 aside b,.terminal-head{color:var(--muted-foreground);font:600 12px Menlo,monospace;letter-spacing:.07em}
 aside b{display:block;padding:19px 14px 16px}
-.row{padding:6px 10px;gap:9px;white-space:nowrap;border-radius:6px}
-.row img,.filename img{width:18px;height:18px}
+.row{padding:4px 10px;gap:9px;white-space:nowrap;border-radius:6px}
+/* Orca draws icons at 12 px in the file tree and at 14 px in tabs and search. */
+.row img{width:12px;height:12px}
+.filename img{width:14px;height:14px}
 .row.active{background:var(--worktree-sidebar-active);box-shadow:inset 3px 0 var(--worktree-sidebar-active-border)}
 .child{padding-left:29px}
 nav{display:flex;background:var(--tab-bar);border-bottom:1px solid var(--border);min-height:48px}
@@ -43,6 +45,10 @@ em{color:var(--code-keywords)}
 u{color:var(--code-functions)}
 s{color:var(--code-strings)}
 strong{color:var(--code-numbers)}
+pre b{font-weight:400}
+.type{color:var(--code-types)}
+.prop{color:var(--code-properties)}
+.mark{color:var(--code-operators)}
 .add{color:var(--diff-added);background:var(--diff-added-background)}
 .del{color:var(--diff-removed);background:var(--diff-removed-background)}
 #icons:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:12px 6px;padding:18px}
@@ -57,12 +63,9 @@ strong{color:var(--code-numbers)}
 .shell b{color:var(--ansi-cyan)}
 .shell span{color:var(--ansi-green)}
 .shell mark{background:var(--ansi-cursor);display:inline-block;vertical-align:middle;width:8px;height:17px}
-footer{padding:18px 0;gap:16px;font-size:14px;color:#465362}
+footer{flex-wrap:wrap;padding:18px 0;gap:8px 16px;font-size:14px;color:#465362}
 a{color:inherit;text-underline-offset:.25em}
-footer a{flex-shrink:0}
-details{border-top:1px solid #d1ccc3;padding:16px 0}
-summary{cursor:pointer;font-weight:650}
-li{padding:.25em}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px}
 @media(max-width:820px){aside{display:none}#workspace{grid-template-columns:minmax(0,1fr)}main{padding:0 20px 24px}}
 @media(max-width:540px){
 main{padding:0 12px 24px}
@@ -76,42 +79,43 @@ pre span:before{margin:0 8px 0 0;width:18px}
 #editor{min-height:246px}
 .terminal-head,.shell{padding-left:14px;padding-right:14px}
 footer{font-size:12px}
+.links{column-gap:16px}
 }
 </style>
 <main>
   <img class="hero" src="assets/brand/horizon.svg" alt="Orkit — A toolkit for Orca.">
   <header>
     <h1>Orkit Tide + Reef</h1>
-    <div class="group" role="group" aria-label="테마 미리보기">
+    <div class="group" role="group" aria-label="Theme preview">
       <button data-mode="dark" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9.3 9.3 0 1 0 21 14Z"/></svg>Deep</button>
       <button data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4"/></svg>Salt</button>
     </div>
   </header>
-  <section id="workspace" aria-label="색상과 아이콘 예시">
+  <section id="workspace" aria-label="Color and icon sample">
     <aside><b>ORKIT</b><div id="tree"></div></aside>
     <div>
-      <nav aria-label="예시 선택">
+      <nav aria-label="Choose a sample">
         <button class="filename" data-view="code" aria-pressed="true"><img src="plugins/marks/icons/ts.svg" alt="">tide.ts</button>
-        <button data-view="diff" aria-pressed="false">변경 내역</button>
-        <button data-view="icons" aria-pressed="false">아이콘</button>
+        <button data-view="diff" aria-pressed="false">Changes</button>
+        <button data-view="icons" aria-pressed="false">Icons</button>
       </nav>
       <div id="editor">
-<pre id="code"><span><i>// Read the tide at sunrise.</i></span><span><em>export function</em> <u>forecast</u>(m: <strong>number</strong>) {</span><span>  <em>const</em> level = m &gt; <strong>2.4</strong> ? <s>'high'</s> : <s>'low'</s></span><span>  <em>return</em> { level, m }</span><span>}</span><span> </span><span><em>const</em> tide = <u>forecast</u>(<strong>3.8</strong>)</span><span>console.<u>log</u>(tide.level)</span></pre>
+<pre id="code"><span><i>// Read the tide at sunrise.</i></span><span><em>export function</em> <u>forecast</u>(m<b class="mark">:</b> <b class="type">number</b>) {</span><span>  <em>const</em> level <b class="mark">=</b> m <b class="mark">&gt;</b> <strong>2.4</strong> <b class="mark">?</b> <s>'high'</s> <b class="mark">:</b> <s>'low'</s></span><span>  <em>return</em> { level<b class="mark">,</b> m }</span><span>}</span><span> </span><span><em>const</em> tide <b class="mark">=</b> <u>forecast</u>(<strong>3.8</strong>)</span><span>console<b class="mark">.</b><u>log</u>(tide<b class="mark">.</b><b class="prop">level</b>)</span></pre>
 <pre id="diff" hidden><span>  <i>// Read the tide at sunrise.</i></span><span>  export function forecast(m: number) {</span><span class="del">-   const level = m &gt; 2 ? 'high' : 'low'</span><span class="add">+   const level = m &gt; 2.4 ? 'high' : 'low'</span><span class="del">-   return { level }</span><span class="add">+   return { level, m }</span><span>  }</span></pre>
-        <div id="icons" hidden aria-label="파일 아이콘. 화살표는 열린 폴더를 나타냅니다."></div>
+        <div id="icons" hidden aria-label="File icons. An arrow marks an open folder."></div>
       </div>
       <div class="terminal-head">TERMINAL<div id="swatch"></div></div>
       <div class="shell"><b>~/orkit</b> <span>❯</span> node src/tide.ts<br>high<br><b>~/orkit</b> <span>❯</span> <mark></mark></div>
     </div>
   </section>
-  <footer><span>색상 예시입니다. Orca 설정은 바뀌지 않습니다.</span><a href="assets/brand/lockup.svg" download>로고 SVG ↓</a></footer>
-  <details><summary>Orca에서 적용하기</summary>
-    <ol>
-      <li>Settings → Appearance에서 다크 테마는 <b>Orkit Tide · Deep</b>, 라이트 테마는 <b>Orkit Tide · Salt</b>를 선택하세요.</li>
-      <li>Terminal themes에서 같은 이름의 팔레트를 선택하세요.</li>
-      <li>Appearance → Icon theme에서 <b>Orkit Reef</b>를 선택하세요.</li>
-    </ol>
-  </details>
+  <footer>
+    <span>A color sample. Your Orca settings stay as they are.</span>
+    <div class="links">
+      <a href="https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md#choose-a-theme">Apply in Orca</a>
+      <a href="https://github.com/qpwoei0123/orkit/blob/main/plugins/pod/README.md">Meet Pod, the live panel</a>
+      <a href="assets/brand/lockup.svg" download>Logo SVG ↓</a>
+    </div>
+  </footer>
 </main>
 <script src="assets/preview-data.js"></script>
 <script>
@@ -125,8 +129,8 @@ function glyph(file) {
 for (const [file, name, style] of [
   ['source-open','src'], ['ts','tide.ts','child active'], ['jsx','Wave.tsx','child'],
   ['css','tide.css','child'], ['test','tide.test.ts','child'], ['assets','assets'],
-  ['docs','docs'], ['folder','plugins'], ['git','.gitignore'], ['orkit','orca-catalog.json'],
-  ['package','package.json'], ['readme','README.md']
+  ['docs','docs'], ['quiet','node_modules'], ['folder','plugins'], ['git','.gitignore'], ['orkit','orca-catalog.json'],
+  ['package','package.json'], ['readme','README.md'], ['config','tsconfig.json']
 ]) {
   const row = document.createElement('div')
   row.className = 'row ' + (style || '')

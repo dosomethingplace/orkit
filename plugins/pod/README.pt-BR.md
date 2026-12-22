@@ -6,16 +6,26 @@
 
 <h3 align="center">Automatize tudo. Passe o dia inteiro olhando.</h3>
 
-![Orcas nadando, ondas de espera e bolhas de descanso nos temas Deep e Salt](images/cover.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/qpwoei0123/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod em Deep e Salt. Uma orca espera na superfície cercada por ondas laranja, outras nadam e duas dormem em bolhas."></picture>
 
-Cada agente tem uma orca. A cor do corpo, as manchas e o jeito de nadar são sorteados para cada sessão. Selecione um para ver o nome, a personalidade e os acessórios. Com o mesmo ID de sessão, o companheiro volta até em outro terminal. Se não houver ID de sessão, o Pod usa o ID do terminal ou, em último caso, a posição na lista.
+[Instalar o Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community)
 
-Os novos companheiros chegam pela esquerda e nadam para a direita com o grupo. Quando aguardam uma resposta, exibem **?** perto da superfície. Se houver um bloqueio ou o Orca informar uma falha, ficam um pouco atrás com um **!**. Enquanto aguardam uma resposta, emitem ondas alaranjadas em intervalos regulares. Ao terminar, emitem duas ondas verde-menta e desaparecem aos poucos sem sair do lugar. A tarefa continua na lista. Selecione um companheiro ou uma tarefa para ver os detalhes. A pausa só interrompe a animação.
+Cada agente do espaço de trabalho atual é uma orca. Basta olhar para o mar para saber quem está trabalhando e quem espera por você. O Pod mostra todos os agentes que o Orca informa, incluindo Claude Code, Codex e Gemini.
 
-Depois de terminar, os companheiros descansam em bolhas à esquerda enquanto estiverem na lista do Orca. Passe o cursor sobre um rosto para acordar o companheiro e ver a última tarefa. Quando o trabalho recomeça, a bolha emite ondas e o companheiro sai nadando.
+| No mar | O que significa |
+| --- | --- |
+| Vai nadando com o grupo | **Em andamento**. As orcas novas chegam pela esquerda. |
+| **?** na superfície e ondas laranja | É a sua vez: **Aguardando resposta** ou **Aguardando confirmação**. |
+| **!** na superfície | O Orca informou que algo deu errado: **Falha**. |
+| Some aos poucos entre duas ondas verde-menta | Acabou de terminar. |
+| Dorme em uma bolha | Está em **Concluídas**. Sai nadando quando o trabalho recomeça. |
 
-Abra o **Orkit Pod** na barra lateral do Orca. O espaço de trabalho ativo aparece no topo. Os agentes em espera ou bloqueados aparecem primeiro, seguidos pelos que estão trabalhando e pelos que já terminaram. O tempo indica há quanto tempo o agente está no estado atual ou quando terminou. Se não houver título, o Pod mostra o provedor e a posição na lista.
+O Pod só percebe falhas enquanto o painel está aberto.
 
-O Pod requer o Orca 1.4.313 ou posterior. Ele funciona em um painel isolado com acesso somente para leitura ao espaço de trabalho e ao status dos agentes. Não consulta o histórico, inicia agentes nem retoma sessões.
+Passe o cursor sobre uma orca para ver o nome, a personalidade e a tarefa atual. Clique nela para encontrar essa tarefa na lista. A pausa só interrompe a animação: a lista continua sendo atualizada. Se o sistema reduz movimentos, o Pod abre em pausa e lembra o que você escolher.
+
+A mesma sessão sempre traz de volta a mesma orca, até em outro terminal. A lista segue o tema do Orca e está disponível nos seis idiomas acima.
+
+Abra o **Orkit Pod** na barra lateral direita. Requer o Orca 1.4.313 ou posterior. O Pod roda em um painel isolado e só pode ler o espaço de trabalho e o status dos agentes. Ele não lê o histórico de sessões, não inicia agentes nem retoma sessões.
 
 [Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.pt-BR.md) · [Instalação](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Permissões](orca-plugin.json)

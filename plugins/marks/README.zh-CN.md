@@ -8,18 +8,21 @@
 
 ![深色和浅色背景下的文件与文件夹图标](images/cover.png)
 
-Reef 将 41 个基于 16×16 网格绘制的 SVG 图标映射到 49 个文件名、152 种扩展名和 21 个文件夹名。浅色和深色背景使用同一套图标。
+[安装 Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community)
+
+Reef 将 43 个基于 16×16 网格绘制的 SVG 图标映射到 89 个文件名、217 种扩展名和 52 个文件夹名。浅色和深色背景使用同一套图标。
 
 | 示例 | 图标 |
 | --- | --- |
 | `orca-plugin.json`, `orca-catalog.json` | [Orkit 标志](icons/orkit.svg) |
 | `tide.ts`, `tide.test.ts` | [TypeScript](icons/ts.svg) · [测试](icons/test.svg) |
 | `src`, `lib`, `components` | [折叠的源码文件夹](icons/source.svg) · [展开的源码文件夹](icons/source-open.svg) |
+| `node_modules`, `dist`, `build` | [自动生成的文件夹](icons/quiet.svg) |
 | 其他文件和文件夹 | [文件](icons/file.svg) · [文件夹](icons/folder.svg) · [展开的文件夹](icons/folder-open.svg) |
 
-在 **Settings → Appearance → Icon theme** 中选择 **Orkit Reef**。无需安装 Tide 即可使用 Reef。
+在 Orca 中安装后会立即启用。如果是通过命令行或智能体安装的，请在 **设置 → 外观 → 图标主题** 中选择 **Orkit Reef**。无需安装 Tide 即可使用 Reef。
 
-Reef 沿用插件 ID `orkit-marks` 和主题 ID `marks`，以保留现有 Marks 用户的主题选择并继续接收更新。
+Reef 沿用插件 ID `orkit-marks` 和主题 ID `marks`，让现有 Marks 用户可以保留主题选择并继续收到更新。
 
 [全部映射](icons/theme.json)
 
