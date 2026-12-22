@@ -368,6 +368,29 @@ test('one session in two terminals: work in one leaves the failure of the other'
     }
 })
 
+test('a list without the number of a terminal does not decide whose failure it was', () => {
+  const first = { ...finished, sessionId: 's1' }
+  const working = { state: 'working' as const, stateStartedAt: 60 }
+  const second = { ...first, ...working, terminalId: 't2' }
+  const report = { ...failure, sessionId: 's1' }
+  for (const [next, expected] of [
+    [[first, second], ['failed', 'working']],
+    // Beside a chat that stays without a number, the first terminal still counts.
+    [[first, second, { ...first, terminalId: null }], ['failed', 'working', 'done']],
+    [[second], ['working']]
+  ] as const) {
+    let saved = {}
+    const feed = activityFeed({}, (failures) => (saved = failures))
+    const states = (rows: Parameters<typeof feed.snapshot>[1]) =>
+      feed.snapshot(worktree, rows)!.agents.map((a) => a.state)
+    feed.onStatus(report)
+    feed.onStatus({ ...report, terminalId: 't2', receivedAt: 61, state: 'working', mainAgent: working })
+    assert.deepEqual(states([{ ...first, terminalId: null }, second]), ['done', 'working'])
+    assert.deepEqual(states([...next]), expected)
+    assert.deepEqual(Object.keys(saved), next.length > 1 ? ['t1'] : [], 'and nothing is kept for nobody')
+  }
+})
+
 test('a failure that moved on does not stay behind, and a new one in the old terminal counts', () => {
   const feed = activityFeed()
   const states = (rows: Parameters<typeof feed.snapshot>[1]) =>

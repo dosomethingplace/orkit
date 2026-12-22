@@ -111,9 +111,12 @@ export function activityFeed(
   function settle(rows: Row[]) {
     for (const [id, { terminalId, sessionId }] of moved) {
       if (!rows.some((row) => row.terminalId === terminalId)) continue
+      const same = rows.filter((row) => row.sessionId === sessionId)
+      const stays = same.some((row) => row.terminalId === id)
+      // Orca can leave out the number of a terminal. This may be the one that failed.
+      if (!stays && same.some((row) => !row.terminalId)) continue
       moved.delete(id)
-      if (rows.some((row) => row.terminalId === id && row.sessionId === sessionId)) continue
-      if (failures.delete(id)) save(Object.fromEntries(failures))
+      if (!stays && failures.delete(id)) save(Object.fromEntries(failures))
     }
   }
 
