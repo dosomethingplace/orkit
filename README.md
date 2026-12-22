@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | [![Syntax colors and terminal palettes for Deep and Salt](plugins/tide/images/cover.png)](plugins/tide/README.md) | [![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png)](plugins/marks/README.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>](plugins/pod/README.md) |
 | Two themes, Deep for dark mode and Salt for light mode, from editor to terminal. | 43 SVG icons for files and folders. | Watch each agent swim through its work. |
-| [Install Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community) | [Install Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community) | [Install Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community) |
+| [Install Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Install Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Install Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 
 ## Install
 
@@ -23,20 +23,22 @@ Open a plugin from the links above, press **Open in Orca** on its page, then **I
 
 Tide and Reef switch on right away. To undo it, press **Switch back** in the message that appears for a few seconds, or choose another theme later in **Settings → Appearance**. Pod opens from the right sidebar.
 
+If you installed Orkit from `qpwoei0123`, remove it and install it again. Do Something Place publishes Orkit now. Orca no longer updates the old plugins, and their settings do not carry over. [How to switch](INSTALL.md#switch-from-qpwoei0123)
+
 ## Install with your agent
 
 Paste this into your coding agent to choose what to install.
 
 ```text
-Install Orkit from https://github.com/qpwoei0123/orkit
+Install Orkit from https://github.com/dosomethingplace/orkit
 Follow INSTALL.md and let me choose which plugins to install.
 ```
 
 For a specific plugin, include its name. Here’s how to get Tide alone.
 
 ```text
-Install only Orkit Tide from https://github.com/qpwoei0123/orkit
+Install only Orkit Tide from https://github.com/dosomethingplace/orkit
 Follow INSTALL.md.
 ```
 
-[Manual installation](INSTALL.md#manual-installation) · [Plugin catalog](orca-catalog.json) · [Releases](https://github.com/qpwoei0123/orkit/releases) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE) · [Brand assets](BRAND.md)
+[Manual installation](INSTALL.md#manual-installation) · [Plugin catalog](orca-catalog.json) · [Releases](https://github.com/dosomethingplace/orkit/releases) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE) · [Brand assets](BRAND.md)

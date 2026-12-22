@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | [![Resaltado de sintaxis y paletas de la terminal en Deep y Salt](plugins/tide/images/cover.png)](plugins/tide/README.es.md) | [![Iconos de archivos y carpetas sobre fondos claros y oscuros](plugins/marks/images/cover.png)](plugins/marks/README.es.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Orkit Pod en Deep y Salt. Una orca espera en la superficie rodeada de ondas naranjas, otras nadan y dos duermen en burbujas."></picture>](plugins/pod/README.es.md) |
 | Dos temas, Deep para el modo oscuro y Salt para el claro, con paletas a juego para la terminal. | 43 iconos SVG para archivos y carpetas. | Cada agente es una orca: mira cómo nada mientras trabaja. |
-| [Instalar Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community) | [Instalar Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community) | [Instalar Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community) |
+| [Instalar Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Instalar Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Instalar Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 
 ## Instalar
 
@@ -23,20 +23,22 @@ Abre un plugin con los enlaces de arriba, pulsa **Open in Orca** en su página y
 
 Tide y Reef se aplican al momento. Para deshacerlo, pulsa **Volver** en el aviso que aparece unos segundos o elige otro tema más tarde en **Ajustes → Apariencia**. Pod se abre desde la barra lateral derecha.
 
+Si instalaste Orkit desde `qpwoei0123`, quítalo y vuelve a instalarlo. Ahora lo publica Do Something Place. Los plugins anteriores ya no se actualizan y su configuración no pasa a los nuevos. [Cómo cambiar](INSTALL.md#switch-from-qpwoei0123)
+
 ## Instalar con tu agente
 
 Pega este mensaje en tu agente de programación para elegir qué plugins instalar.
 
 ```text
-Instala Orkit desde https://github.com/qpwoei0123/orkit
+Instala Orkit desde https://github.com/dosomethingplace/orkit
 Sigue las instrucciones de INSTALL.md y pregúntame qué plugins quiero instalar.
 ```
 
 También puedes indicar el nombre del plugin. Por ejemplo, para instalar solo Tide, usa este mensaje.
 
 ```text
-Instala solo Orkit Tide desde https://github.com/qpwoei0123/orkit
+Instala solo Orkit Tide desde https://github.com/dosomethingplace/orkit
 Sigue las instrucciones de INSTALL.md.
 ```
 
-[Instalación manual](INSTALL.md#manual-installation) · [Catálogo de plugins](orca-catalog.json) · [Versiones](https://github.com/qpwoei0123/orkit/releases) · [Cómo contribuir](CONTRIBUTING.md) · [MIT](LICENSE) · [Recursos de marca](BRAND.md)
+[Instalación manual](INSTALL.md#manual-installation) · [Catálogo de plugins](orca-catalog.json) · [Versiones](https://github.com/dosomethingplace/orkit/releases) · [Cómo contribuir](CONTRIBUTING.md) · [MIT](LICENSE) · [Recursos de marca](BRAND.md)

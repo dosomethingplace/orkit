@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | [![Deep과 Salt의 코드 색상과 터미널 팔레트](plugins/tide/images/cover.png)](plugins/tide/README.ko.md) | [![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](plugins/marks/images/cover.png)](plugins/marks/README.ko.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep과 Salt의 Orkit Pod. 범고래 한 마리가 수면에서 주황색 물결에 둘러싸여 답을 기다리고, 다른 고래들은 헤엄치고, 두 마리는 말풍선에서 잡니다."></picture>](plugins/pod/README.ko.md) |
 | 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 파일과 폴더를 구분하는 SVG 아이콘 43개 | 범고래의 움직임으로 보는 에이전트 상태 |
-| [Tide 설치](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community) | [Reef 설치](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community) | [Pod 설치](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community) |
+| [Tide 설치](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Reef 설치](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Pod 설치](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 
 ## 설치하기
 
@@ -23,20 +23,22 @@
 
 Tide와 Reef는 설치하면 바로 적용됩니다. 잠시 나타나는 알림에서 **되돌리기**를 누르면 이전 테마로 돌아가고, 나중에는 **설정 → 모양**에서 바꿀 수 있습니다. Pod는 오른쪽 사이드바에서 엽니다.
 
+`qpwoei0123`에서 Orkit을 설치했다면 지우고 새로 설치하세요. 이제 Do Something Place가 Orkit을 배포합니다. 예전 플러그인은 더 이상 업데이트되지 않고, 설정도 이어지지 않습니다. [바꾸는 방법](INSTALL.md#switch-from-qpwoei0123)
+
 ## 에이전트로 설치하기
 
 아래 문구를 코딩 에이전트에 붙여 넣고 원하는 플러그인을 고르세요.
 
 ```text
-https://github.com/qpwoei0123/orkit
+https://github.com/dosomethingplace/orkit
 INSTALL.md를 읽고 어떤 플러그인을 설치할지 먼저 물어본 뒤 설치해 줘.
 ```
 
 Tide만 설치하려면 이름을 지정하세요.
 
 ```text
-https://github.com/qpwoei0123/orkit
+https://github.com/dosomethingplace/orkit
 INSTALL.md에 따라 Orkit Tide만 설치해 줘.
 ```
 
-[직접 설치하기](INSTALL.md#manual-installation) · [플러그인 카탈로그](orca-catalog.json) · [릴리스](https://github.com/qpwoei0123/orkit/releases) · [기여 가이드](CONTRIBUTING.md) · [MIT](LICENSE) · [브랜드 자산](BRAND.md)
+[직접 설치하기](INSTALL.md#manual-installation) · [플러그인 카탈로그](orca-catalog.json) · [릴리스](https://github.com/dosomethingplace/orkit/releases) · [기여 가이드](CONTRIBUTING.md) · [MIT](LICENSE) · [브랜드 자산](BRAND.md)

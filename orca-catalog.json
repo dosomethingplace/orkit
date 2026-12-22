@@ -1,13 +1,13 @@
 {
   "catalogVersion": 2,
   "name": "Orkit",
-  "owner": "qpwoei0123",
+  "owner": "dosomethingplace",
   "plugins": [
     {
-      "id": "qpwoei0123.orkit-tide",
+      "id": "dosomethingplace.orkit-tide",
       "source": {
         "kind": "git",
-        "url": "https://github.com/qpwoei0123/orkit.git",
+        "url": "https://github.com/dosomethingplace/orkit.git",
         "ref": "main",
         "path": "plugins/tide"
       },
@@ -300,10 +300,10 @@
       ]
     },
     {
-      "id": "qpwoei0123.orkit-marks",
+      "id": "dosomethingplace.orkit-marks",
       "source": {
         "kind": "git",
-        "url": "https://github.com/qpwoei0123/orkit.git",
+        "url": "https://github.com/dosomethingplace/orkit.git",
         "ref": "main",
         "path": "plugins/marks"
       },
@@ -415,10 +415,10 @@
       ]
     },
     {
-      "id": "qpwoei0123.orkit-pod",
+      "id": "dosomethingplace.orkit-pod",
       "source": {
         "kind": "git",
-        "url": "https://github.com/qpwoei0123/orkit.git",
+        "url": "https://github.com/dosomethingplace/orkit.git",
         "ref": "main",
         "path": "plugins/pod"
       },
