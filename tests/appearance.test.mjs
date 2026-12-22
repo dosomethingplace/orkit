@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { colorBlind, contrast, distance, luminance } from './color.mjs'
+import { blend, colorBlind, contrast, distance, luminance } from './color.mjs'
 
 const read = path => readFileSync(new URL('../plugins/' + path, import.meta.url), 'utf8')
 const data = path => JSON.parse(read(path))
@@ -99,6 +99,28 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
       readable(t['--tab-inactive-foreground'], t['--' + strip], 'other tabs on ' + strip)
     }
     assert.equal(t['--tab-inactive'], undefined, 'a fixed color gives every other tab a box once the strip changes')
+  })
+
+  // Orca paints the row you point at with --accent, and mixes the selected row from it in the file tree.
+  // https://github.com/stablyai/orca/blob/v1.4.318/src/renderer/src/assets/main.css#L3176-L3193
+  test(id + ' keeps names and icons legible on the row you select or point at', () => {
+    const select = (accent, ink, water) => mode === 'dark' ? blend(accent, .7, water) : blend(ink, .08, accent)
+    const pointed = t['--accent'], selected = select(pointed, t['--foreground'], t['--sidebar'])
+    // Below these values, Salt would read worse than in 0.4.0.
+    const least = mode === 'dark' ? {} : { added: 4.51, modified: 4.48, deleted: 4.76, renamed: 4.35, copied: 4.58 }
+    for (const state of ['added', 'modified', 'deleted', 'renamed', 'untracked', 'copied', 'ignored']) {
+      const ratio = contrast(t['--git-decoration-' + state], selected)
+      assert.ok(ratio >= (least[state] ?? 4.5), state + ' on the selected row = ' + ratio.toFixed(2))
+      readable(t['--git-decoration-' + state], pointed, state + ' on the row you point at')
+    }
+    // Icons keep one color on every row, so the rows may not come closer to them than in 0.4.0.
+    const [accent, ink, water] = mode === 'dark' ? ['#2B3B47', '#EDF2F3', '#0A1015'] : ['#E3E9EA', '#1A232B', '#F3F0E9']
+    const far = mode === 'dark' ? '#FFFFFF' : '#000000'
+    for (const [row, before] of [[pointed, accent], [selected, select(accent, ink, water)]]) {
+      assert.ok(contrast(far, row) >= contrast(far, before), row + ' leaves icons less contrast than ' + before)
+    }
+    const step = contrast(selected, t['--sidebar'])
+    assert.ok(step >= 1.2, 'selected row on the sidebar = ' + step.toFixed(2))
   })
 
   test(id + ' keeps links legible, and removed apart from added', () => {

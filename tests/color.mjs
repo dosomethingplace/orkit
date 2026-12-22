@@ -20,6 +20,12 @@ export function contrast(ink, paper) {
   return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
 }
 
+// What CSS color-mix(in srgb, top share, under) paints.
+export function blend(top, share, under) {
+  const [a, b] = [top, under].map(hex => hex.slice(1).match(/../g).map(byte => parseInt(byte, 16)))
+  return '#' + a.map((value, i) => Math.round(value * share + b[i] * (1 - share)).toString(16).padStart(2, '0')).join('')
+}
+
 // Machado, Oliveira and Fernandes (2009), full severity, for linear RGB.
 export const colorBlind = {
   protanopia: [[.152286, 1.052583, -.204868], [.114503, .786281, .099216], [-.003882, -.048116, 1.051998]],

@@ -41,7 +41,7 @@ Tide, Reef and Pod use the same color for the same meaning. The Tide themes set 
 | Working | `#8FC4FF` | `#155FA6` | Heading in Pod, the blue of Tide |
 | Completed | `#74D7D4` | `#006C72` | Heading in Pod, links and the teal of Tide |
 | Focus | `#FF8157` | `#B33910` | Outline around the item the keyboard is on, in Tide and Pod |
-| Selection | `#214553` | `#BDE5DC` | Row you select or point at, in Tide and Pod |
+| Selection | `#09364C` | `#C4F2E8` | Row you select or point at, in Tide and Pod |
 
 - Shape tells the meanings of orange apart. A pale fill is where you are, an outline is where the keyboard is, and text is something that needs attention. The current workspace has an outline as well as its fill. Colors in code are outside this rule.
 - As a status color, green is only for additions in Tide and tests in Reef. Completed is teal.
