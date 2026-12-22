@@ -23,7 +23,7 @@ Open a plugin from the links above, press **Open in Orca** on its page, then **I
 
 Tide and Reef switch on right away. To undo it, press **Switch back** in the message that appears for a few seconds, or choose another theme later in **Settings → Appearance**. Pod opens from the right sidebar.
 
-If you installed Orkit from `qpwoei0123`, remove it and install it again. Do Something Place publishes Orkit now. Orca no longer updates the old plugins, and their settings do not carry over. [How to switch](INSTALL.md#switch-from-qpwoei0123)
+If you installed an earlier Orkit, remove it and install it again to keep getting updates. [How to switch](INSTALL.md#switch-from-an-earlier-orkit)
 
 ## Install with your agent
 

@@ -23,7 +23,7 @@ Abra um plugin pelos links acima, clique em **Open in Orca** na página dele e d
 
 O Tide e o Reef são aplicados na hora. Para desfazer, clique em **Voltar** no aviso que aparece por alguns segundos ou escolha outro tema depois em **Configurações → Aparência**. O Pod abre na barra lateral direita.
 
-Se você instalou o Orkit de `qpwoei0123`, remova-o e instale de novo. Agora ele é publicado por Do Something Place. Os plugins antigos não recebem mais atualizações, e as configurações deles não passam para os novos. [Como trocar](INSTALL.md#switch-from-qpwoei0123)
+Se você instalou um Orkit anterior, remova-o e instale de novo para continuar recebendo atualizações. [Como trocar](INSTALL.md#switch-from-an-earlier-orkit)
 
 ## Instale com seu agente
 

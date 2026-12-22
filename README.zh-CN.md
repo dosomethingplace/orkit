@@ -23,7 +23,7 @@
 
 Tide 和 Reef 安装后立即生效。在随后短暂出现的提示中点击 **切换回去**，即可恢复原来的主题。之后也可以在 **设置 → 外观** 中更改。Pod 在右侧边栏中打开。
 
-如果你安装的是 `qpwoei0123` 发布的 Orkit，请先移除，再重新安装。Orkit 现在由 Do Something Place 发布。旧插件不会再更新，设置也不会保留。[如何切换](INSTALL.md#switch-from-qpwoei0123)
+如果你安装的是以前的 Orkit，请先移除，再重新安装，这样才能继续收到更新。[如何切换](INSTALL.md#switch-from-an-earlier-orkit)
 
 ## 让智能体安装
 

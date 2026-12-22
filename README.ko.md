@@ -23,7 +23,7 @@
 
 Tide와 Reef는 설치하면 바로 적용됩니다. 잠시 나타나는 알림에서 **되돌리기**를 누르면 이전 테마로 돌아가고, 나중에는 **설정 → 모양**에서 바꿀 수 있습니다. Pod는 오른쪽 사이드바에서 엽니다.
 
-`qpwoei0123`에서 Orkit을 설치했다면 지우고 새로 설치하세요. 이제 Do Something Place가 Orkit을 배포합니다. 예전 플러그인은 더 이상 업데이트되지 않고, 설정도 이어지지 않습니다. [바꾸는 방법](INSTALL.md#switch-from-qpwoei0123)
+예전 Orkit을 설치했다면 지우고 새로 설치해야 업데이트를 받을 수 있습니다. [바꾸는 방법](INSTALL.md#switch-from-an-earlier-orkit)
 
 ## 에이전트로 설치하기
 

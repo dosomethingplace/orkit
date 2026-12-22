@@ -8,7 +8,7 @@ Press **Open in Orca** on the plugin’s page, then **Install** in Orca. The fir
 
 Tide and Reef require Orca 1.4.246 or later. Pod requires Orca 1.4.313 or later.
 
-[Manual installation](#manual-installation) · [Choose a theme](#choose-a-theme) · [Remove a plugin](#remove-a-plugin) · [Switch from qpwoei0123](#switch-from-qpwoei0123) · [Agent instructions](#agent-instructions)
+[Manual installation](#manual-installation) · [Choose a theme](#choose-a-theme) · [Remove a plugin](#remove-a-plugin) · [Switch from an earlier Orkit](#switch-from-an-earlier-orkit) · [Agent instructions](#agent-instructions)
 
 ## Manual installation
 
@@ -70,24 +70,28 @@ orca plugin uninstall dosomethingplace.orkit-tide
 
 Use `dosomethingplace.orkit-marks` for Reef or `dosomethingplace.orkit-pod` for Pod. Orca also clears the plugin’s approval and theme choices.
 
-## Switch from qpwoei0123
+## Switch from an earlier Orkit
 
-Orkit moved from `qpwoei0123` to [Do Something Place](https://github.com/dosomethingplace). Orca keeps a plugin’s installation, settings, saved data and approval under its publisher and ID, and [does not move them to a new publisher](https://github.com/stablyai/orca-community-plugins/issues/44). `qpwoei0123.orkit-tide`, `qpwoei0123.orkit-marks` and `qpwoei0123.orkit-pod` keep working but get no more updates.
+Orkit now comes from [Do Something Place](https://github.com/dosomethingplace). Orca keeps a plugin’s installation, settings, saved data and approval under its publisher and ID, and [does not move them to a new publisher](https://github.com/stablyai/orca-community-plugins/issues/44). Plugins you installed before the move keep working but get no more updates.
 
-[Remove](#remove-a-plugin) the old plugins, then install the new ones. Some things start over.
+1. Remove the old plugins in **Settings → Plugins**, or run the lines that apply to you. The last one removes Orkit’s old catalog, if you added it.
+
+   ```sh
+   orca plugin uninstall qpwoei0123.orkit-tide
+   orca plugin uninstall qpwoei0123.orkit-marks
+   orca plugin uninstall qpwoei0123.orkit-pod
+   orca plugin catalog rm https://github.com/qpwoei0123/orkit.git
+   ```
+
+2. Install the new ones from the [links above](#install-orkit) or [with the CLI](#manual-installation).
+
+Some things start over.
 
 - **Tide** loses the app themes and terminal palettes you chose.
 - **Reef** loses your choice of icon theme.
 - **Pod** needs your approval again. It forgets whether you paused the animation and which agents failed. A chat that Pod met before it had a session may get a different orca. All other orcas come back the same.
 
 Installing Tide and Reef in Orca turns them on again. After installing from the command line or with an agent, [choose them yourself](#choose-a-theme).
-
-If you added Orkit’s own catalog, replace that too.
-
-```sh
-orca plugin catalog rm https://github.com/qpwoei0123/orkit.git
-orca plugin catalog add dosomethingplace/orkit --ref main
-```
 
 ## Agent instructions
 
@@ -113,7 +117,7 @@ Read the [live catalog](https://raw.githubusercontent.com/dosomethingplace/orkit
 - Read `plugins[]` and use each full `id` for installation. Match names and features using `description`, the release `name` and `contributes`. Check `minimumOrca` against the app version, using the first compatible release in catalog order. Report incompatible choices.
 - If the user named a plugin, install only that selection. Deep and Salt both belong to Tide. If they asked for all, use all compatible plugins. Otherwise show a short list with each name, purpose and current status, then ask which to install. Resolve ambiguous names before making changes.
 - Check `result.plugins[]` by `pluginKey`. Skip existing installations and report the version and status. Leave disabled plugins disabled unless asked to enable them. Check `isDev` and local keys such as `local.orkit-tide` too. If a matching development or local copy exists, explain the overlap and ask before installing a second copy or switching sources.
-- Keys that start with `qpwoei0123.orkit-` are copies from before Orkit moved. They get no more updates. Explain [what starts over](#switch-from-qpwoei0123) and ask before you replace them.
+- Keys that start with `qpwoei0123.orkit-` come from an earlier Orkit and get no more updates. Explain [what starts over](#switch-from-an-earlier-orkit) and ask before you replace them.
 - If nothing remains to install, report the result without adding a catalog.
 
 ### 3. Add the source if needed
