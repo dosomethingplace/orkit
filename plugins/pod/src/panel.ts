@@ -88,7 +88,9 @@ let names = new Map<string, string>()
 let board: Board | null = null
 let workspaceId: string | undefined
 let timer: ReturnType<typeof setTimeout> | undefined
+let round: ReturnType<typeof setTimeout> | undefined
 let loading = 0,
+  reading = false,
   // Whether the open workspace has loaded, and whom the latest news was about.
   loaded = false,
   told: string[] = [],
@@ -253,10 +255,33 @@ function render() {
 function refreshIn(ms: number) {
   timer ??= setTimeout(refresh, ms)
 }
+// Orca sends no event when a chat closes, so look again now and then while somebody can see the pod.
+// A planned refresh does that anyway, and a refusal says how long to wait.
+function lookAgainLater() {
+  clearTimeout(round)
+  if (!document.hidden && !timer && board?.agents.length) round = setTimeout(refresh, 30000)
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearTimeout(round)
+  else if (!timer && !reading) void refresh()
+})
 async function refresh() {
   const token = ++loading
+  reading = true
   clearTimeout(timer)
+  clearTimeout(round)
   timer = undefined
+  try {
+    await load(token)
+  } finally {
+    // Unless a newer refresh has taken over.
+    if (token === loading) {
+      reading = false
+      lookAgainLater()
+    }
+  }
+}
+async function load(token: number) {
   let ws: HostResult<'workspace.readContext'> = null
   let agents: HostResult<'agents.list'>['agents'] = []
   let failure: HostCallError | undefined

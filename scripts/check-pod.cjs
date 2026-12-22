@@ -568,6 +568,103 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.equal(await page.evaluate(() => window.calls), 2, 'one refresh is enough')
   })
 
+  const rowCount = (page) => page.locator('.row').count()
+  const show = (page, visible) =>
+    page.evaluate((visible) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: !visible })
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        value: visible ? 'visible' : 'hidden'
+      })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }, visible)
+  const calls = (page) => page.evaluate(() => window.calls)
+  const closeFirst = (page) => page.evaluate(() => (window.calls = 0, window.agents.shift(), undefined))
+
+  // Orca sends no event when a chat is closed.
+  test('a closed chat leaves by itself while the panel is visible', async (t) => {
+    const page = await open(t, ['done', 'done'], { chats: true })
+    await closeFirst(page)
+    await page.clock.runFor(31000)
+    assert.equal(await rowCount(page), 1)
+    assert.equal(await calls(page), 2, 'one read')
+    await closeFirst(page)
+    await page.clock.runFor(31000)
+    assert.equal(await page.textContent('main'), 'No agents here yet.')
+    const last = await calls(page)
+    await page.clock.runFor(120000)
+    assert.equal(await calls(page), last, 'nobody is left to look after')
+  })
+
+  test('a hidden panel stops reading and catches up once it shows again', async (t) => {
+    const page = await open(t, ['done', 'done'], { chats: true })
+    await show(page, false)
+    await closeFirst(page)
+    await page.clock.runFor(120000)
+    assert.equal(await calls(page), 0)
+    // A report still counts, and does not start the reading again.
+    await report(page, 0)
+    await page.clock.runFor(120000)
+    assert.equal(await calls(page), 2)
+    await page.evaluate(() => window.agents.push({ ...window.agents[0], sessionId: 'more' }))
+    await show(page, true)
+    await page.clock.runFor(10)
+    assert.equal(await rowCount(page), 2)
+    assert.equal(await calls(page), 4)
+    await page.clock.runFor(31000)
+    assert.equal(await calls(page), 6, 'a single timer is left')
+  })
+
+  test('reads never overlap, and a slow one does not bring back a closed chat', async (t) => {
+    const page = await open(t, ['done', 'done'], { chats: true })
+    await page.evaluate(() => {
+      const { call } = window.orca.host
+      window.running = window.most = 0
+      window.orca.host.call = async (...args) => {
+        window.most = Math.max(window.most, ++window.running)
+        try {
+          return await call(...args)
+        } finally {
+          window.running--
+        }
+      }
+      window.latency = { 'agents.list': 40000 }
+    })
+    // The next look is due while this read is still under way.
+    await page.clock.runFor(25000)
+    await page.click('#refresh')
+    await page.clock.runFor(31000)
+    await show(page, false)
+    await show(page, true)
+    await page.clock.runFor(100000)
+    assert.equal(await page.evaluate(() => window.most), 1)
+    // Refresh does not wait for a slow read, whose old answer then no longer counts.
+    await page.evaluate(() => ((window.latency = { 'agents.list': 5000 }), undefined))
+    await page.click('#refresh')
+    await page.evaluate(() => ((window.latency = {}), window.agents.shift(), undefined))
+    await page.click('#refresh')
+    await page.clock.runFor(6000)
+    assert.equal(await rowCount(page), 1)
+  })
+
+  test('a failed read in between keeps the pod, and waits as long as Orca asks', async (t) => {
+    const page = await open(t, ['done', 'done'], { chats: true })
+    await page.evaluate(() => (window.outage = { code: 'busy', retryable: true, retryAfterMs: 50000 }))
+    await page.clock.runFor(31000)
+    assert.equal(await rowCount(page), 2)
+    assert.match(page.errors.splice(0).join(), /busy/)
+    await closeFirst(page)
+    await page.evaluate(() => (window.outage = undefined))
+    await page.clock.runFor(35000)
+    await show(page, false)
+    await show(page, true)
+    await page.clock.runFor(10000)
+    assert.equal(await calls(page), 0)
+    await page.clock.runFor(6000)
+    assert.equal(await rowCount(page), 1)
+    assert.equal(await page.textContent('#message'), '')
+  })
+
   test('pressing Refresh replaces the retry that was planned', async (t) => {
     const outage = { code: 'unavailable', retryable: true, retryAfterMs: 500 }
     const page = await open(t, ['working'], { outage })
@@ -649,14 +746,21 @@ describe('Pod panel', { concurrency: 4 }, () => {
   test('a drawing problem reaches the log and leaves the list usable', async (t) => {
     const page = await open(t, ['working', 'working'], { reduced: true })
     await page.evaluate(() => {
-      CanvasRenderingContext2D.prototype.ellipse = () => {
+      const sea = CanvasRenderingContext2D.prototype
+      const { ellipse } = sea
+      sea.ellipse = () => {
         throw Error('drawing problem')
       }
+      window.repair = () => (sea.ellipse = ellipse)
     })
     await become(page, 0, 'waiting')
     await fitted(page)
     assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
     assert.match(page.errors.splice(0).join(), /drawing problem/)
+    // A shorter list resizes the sea, which draws it again at a time of the browser's choosing.
+    await page.evaluate(() => (window.repair(), window.agents.pop(), undefined))
+    await page.clock.runFor(31000)
+    assert.deepEqual(await headings(page), ['Needs attention1'], 'and up to date')
   })
 
   test('narrow rows shorten labels before the coat, the state and the time', async (t) => {
