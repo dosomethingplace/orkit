@@ -65,8 +65,8 @@ Reef's icons use a 16-unit grid and flat shapes. Judge them at 12 px, the size i
 - Draw a picture when the name or the job of a file brings a sea creature or one clear object to mind, like the crab for Rust, the scallop for shell scripts and the crown for Nim.
 - Otherwise use a label, a tile with a dorsal fin and one to three letters, like TS, GO and ELM. Take the color from the language when you can, and keep labels with similar letters apart by color.
 - Do not follow an official logo. Put the two side by side, large and at 12 px. If the logo comes to mind first, draw something else.
-- Give each language its own icon. What a file is for comes first, so tests, settings and lockfiles look the same in every language.
-- Folders share one shape with a fin and differ by color. Do not add open folders, because the arrow in the tree shows that. Files that Reef does not know get a page with a fin.
+- Give each widely used language its own icon. What a file is for comes first, so tests, settings and lockfiles look the same in every language.
+- Folders share one shape with a fin and differ by color. Only the agent and tools folders carry a mark, a sparkle and a gear, in place of the fin. Do not add open folders, because the arrow in the tree shows that. Files that Reef does not know get a page with a fin.
 - Give the main color of a new icon a contrast of at least 3:1 on both water colors.
 
 ## Sources and export

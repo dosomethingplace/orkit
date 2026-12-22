@@ -246,6 +246,14 @@ test('Reef recognises the purpose of a file before its language', () => {
     terraform: ['main.tf'],
     protobuf: ['tide.proto'],
     haskell: ['Main.hs'],
+    clojure: ['tide.cljs', 'tide.cljc', 'deps.edn'],
+    fortran: ['tide.f90', 'tide.f95', 'tide.f'],
+    h: ['tide.hxx'],
+    v: ['tide.sv'],
+    shader: ['tide.vert', 'tide.frag'],
+    gdscript: ['Tide.tscn', 'tide.tres'],
+    i18n: ['ko.po', 'tide.pot', 'ko.mo', 'ko.xlf', 'ko.xliff'],
+    agent: ['AGENTS.md', 'CLAUDE.md'],
     text: ['notes.txt'],
     file: ['unknown.zzz']
   }
@@ -254,13 +262,20 @@ test('Reef recognises the purpose of a file before its language', () => {
   }
 })
 
-// The names that Reef 0.4.0 gave an icon other than the plain file or folder. The list stays as it is.
-test('Reef still recognises every name that 0.4.0 recognised', () => {
+// Every name that Reef 0.4.0 gave an icon other than the plain file or folder, under what it means.
+// The list was written from the names, not from theme.json. Change it only when a name should mean something else.
+test('Reef still gives every name that 0.4.0 recognised the icon for its meaning', () => {
   const known = JSON.parse(readFileSync(new URL('./fixtures/reef-0.4.0-names.json', import.meta.url), 'utf8'))
-  assert.deepEqual(Object.values(known).map(names => names.length), [97, 213, 52])
-  const files = [...known.files, ...known.extensions.map(end => 'tide.' + end)]
-  assert.deepEqual(files.filter(name => fileIcon(name) === icons.icons.file), [])
-  assert.deepEqual(known.folders.filter(name => (icons.folderNames[name] ?? icons.icons.folder) === icons.icons.folder), [])
+  const count = groups => new Set(Object.values(groups).flat()).size
+  assert.deepEqual(Object.values(known).map(count), [97, 213, 52])
+  const check = (groups, find) => {
+    for (const [meaning, names] of Object.entries(groups)) {
+      for (const name of names) assert.equal(find(name), 'icons/' + meaning + '.svg', name)
+    }
+  }
+  check(known.files, fileIcon)
+  check(known.extensions, end => fileIcon('tide.' + end))
+  check(known.folders, name => icons.folderNames[name])
 })
 
 test('Reef gives each widely used language an icon of its own', () => {
@@ -294,6 +309,20 @@ test('Reef writes every name in lowercase, because Orca lowercases names before 
   }
 })
 
+// The eight colors here come from 0.4.0 and stay as people know them.
+test('Reef keeps the main color of each icon at 3:1 or more on both water colors', () => {
+  const older = { container: '#468DE7', docs: '#DC971B', folder: '#F36533', js: '#F3CA42', license: '#DC971B',
+    orkit: '#F36533', source: '#468DE7', 'test-folder': '#29A877' }
+  for (const path of new Set(['icons', 'fileNames', 'fileExtensions', 'folderNames'].flatMap(key => Object.values(icons[key])))) {
+    const color = read('marks/' + path).match(/(?:fill|stroke)="(#[0-9a-f]{6})"/i)[1]
+    if (older[path.slice(6, -4)] === color) continue
+    for (const mode of ['dark', 'light']) {
+      const ratio = contrast(color, data('tide/themes/' + mode + '.json').tokens['--sidebar'])
+      assert.ok(ratio >= 3, path + ' ' + color + ' on the ' + mode + ' sidebar = ' + ratio.toFixed(2))
+    }
+  }
+})
+
 test('Generated folders recede and stay legible, while everyday folders keep their color', () => {
   const color = path => read('marks/' + path).match(/fill="(#[0-9a-f]{6})"/i)[1]
   const chroma = path => {
@@ -311,6 +340,7 @@ test('Generated folders recede and stay legible, while everyday folders keep the
       assert.ok(contrast(color(quiet), sidebar) >= 3, name + ' fades into the ' + mode + ' sidebar')
     }
   }
+  assert.notEqual(icons.folderNames.bin, icons.folderNames.dist, 'many repositories keep their own scripts in bin')
   for (const [name, like] of [['server', 'src'], ['hooks', 'src'], ['fixtures', 'tests'], ['fonts', 'assets'], ['examples', 'docs']]) {
     assert.equal(icons.folderNames[name], icons.folderNames[like], name)
   }

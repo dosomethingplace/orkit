@@ -104,7 +104,10 @@
         <path fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M8 4V11.4M4.7 5.2L6.4 11M11.3 5.2L9.6 11"/>
       </g>
       <g id="git" transform="translate(530.6 842) scale(5.125)">
-        <path fill="none" stroke="#D9512F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M8 15V9.4M8 12L4.2 9.4V6.2M4.2 9.2L1.6 6.6M8 9.6L6.6 5.6V2.2M8 9.6L10.4 6.4V3.4M8 12L12 9.6L14.2 6.2"/>
+        <path fill="none" stroke="#DB4B3F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 14.8V3M7 12.6Q2.4 12 2.6 8M7 10Q13 9.4 13 6"/>
+        <circle fill="#DB4B3F" cx="7" cy="2.7" r="2.3"/>
+        <circle fill="#DB4B3F" cx="2.6" cy="7.2" r="2.2"/>
+        <circle fill="#DB4B3F" cx="13" cy="5" r="2.3"/>
       </g>
       <g id="container" transform="translate(644 842) scale(5.125)">
         <path fill="#468DE7" d="M.8 8.2H15.2L13.6 11.6Q13.2 12.4 12.4 12.4H3.6Q2.8 12.4 2.4 11.6ZM3 4.8H6V7.2H3ZM7 4.8H10V7.2H7ZM11 4.8H14V7.2H11ZM7 1.4H10V3.8H7Z"/>

@@ -10,9 +10,9 @@
 
 [Instalar o Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
-O Reef associa 94 ícones SVG desenhados em uma grade de 16×16 a 106 nomes de arquivo, 321 extensões e 81 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.
+O Reef associa 94 ícones SVG desenhados em uma grade de 16×16 a 105 nomes de arquivo, 325 extensões e 80 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.
 
-Cada linguagem tem seu próprio ícone. Alguns são animais marinhos, como o caranguejo do Rust e o peixe-voador do Swift. Outros são letras em uma etiqueta com barbatana, como TypeScript e Go. Uma pasta aberta mantém o ícone, e a seta ao lado mostra que ela está aberta.
+Cada linguagem de uso amplo tem seu próprio ícone. Alguns são animais marinhos, como o caranguejo do Rust e o peixe-voador do Swift. Outros são letras em uma etiqueta com barbatana, como TypeScript e Go. Uma pasta aberta mantém o ícone, e a seta ao lado mostra que ela está aberta.
 
 | Exemplo | Ícones |
 | --- | --- |

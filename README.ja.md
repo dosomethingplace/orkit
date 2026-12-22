@@ -14,7 +14,7 @@
 | [Orkit Tide](plugins/tide/README.ja.md) | [Orkit Reef](plugins/marks/README.ja.md) | [Orkit Pod](plugins/pod/README.ja.md) |
 | --- | --- | --- |
 | [![Deep と Salt のシンタックスハイライトとターミナルの配色](plugins/tide/images/cover.png)](plugins/tide/README.ja.md) | [![暗い背景と明るい背景に表示したファイルとフォルダーのアイコン](plugins/marks/images/cover.png)](plugins/marks/README.ja.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep と Salt の Orkit Pod。1 頭のシャチが水面でオレンジ色の波紋に囲まれて返事を待ち、ほかのシャチは泳ぎ、2 頭は吹き出しの中で眠っています。"></picture>](plugins/pod/README.ja.md) |
-| ダークテーマ Deep とライトテーマ Salt。それぞれに合うターミナルの配色も付属します。 | ファイルとフォルダー用の SVG アイコン 94 種類。言語ごとに絵柄が違います。 | シャチの泳ぎで、エージェントの状態がわかります。 |
+| ダークテーマ Deep とライトテーマ Salt。それぞれに合うターミナルの配色も付属します。 | ファイルとフォルダー用の SVG アイコン 94 種類。広く使われている言語には、それぞれ専用の絵柄があります。 | シャチの泳ぎで、エージェントの状態がわかります。 |
 | [Tide をインストール](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Reef をインストール](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Pod をインストール](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 
 ## インストール

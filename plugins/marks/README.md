@@ -10,9 +10,9 @@
 
 [Install Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
-Reef maps 94 SVG icons on a 16×16 grid to 106 filenames, 321 extensions and 81 folder names. The same icons work on light and dark backgrounds.
+Reef maps 94 SVG icons on a 16×16 grid to 105 filenames, 325 extensions and 80 folder names. The same icons work on light and dark backgrounds.
 
-Each language has its own icon. Some are sea creatures, like the crab for Rust and the flying fish for Swift. Others are letters on a tile with a fin, like TypeScript and Go. An open folder keeps its icon, and the arrow next to it shows that it is open.
+Each widely used language has its own icon. Some are sea creatures, like the crab for Rust and the flying fish for Swift. Others are letters on a tile with a fin, like TypeScript and Go. An open folder keeps its icon, and the arrow next to it shows that it is open.
 
 | Example | Icons |
 | --- | --- |
