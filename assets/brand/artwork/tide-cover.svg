@@ -34,11 +34,11 @@
       <text x="80" y="801">5</text>
     </g>
     <g font-size="37" fill="#EDF2F3">
-      <text x="145" y="581"><tspan fill="#FF8157">export const</tspan> tide <tspan fill="#BECBD3">=</tspan> {</text>
+      <text x="145" y="581"><tspan fill="#FF8157">export const</tspan> tide <tspan fill="#BECBD3">=</tspan> <tspan fill="#BECBD3">{</tspan></text>
       <text x="189.548" y="636"><tspan fill="#74D7D4">name</tspan><tspan fill="#BECBD3">:</tspan> <tspan fill="#97DBAB">'Orkit'</tspan><tspan fill="#BECBD3">,</tspan></text>
       <text x="189.548" y="691"><tspan fill="#74D7D4">height</tspan><tspan fill="#BECBD3">:</tspan> <tspan fill="#B694FD">2.4</tspan><tspan fill="#BECBD3">,</tspan></text>
       <text x="189.548" y="746"><tspan fill="#74D7D4">active</tspan><tspan fill="#BECBD3">:</tspan> <tspan fill="#B694FD">true</tspan></text>
-      <text x="145" y="801">}</text>
+      <text x="145" y="801"><tspan fill="#BECBD3">}</tspan></text>
     </g>
     <rect x="82" y="898" width="94" height="38" rx="9" fill="#FF8990"/>
     <rect x="191" y="898" width="94" height="38" rx="9" fill="#FFCF83"/>
@@ -60,11 +60,11 @@
       <text x="80" y="801">5</text>
     </g>
     <g font-size="37" fill="#1A232B">
-      <text x="145" y="581"><tspan fill="#B33910">export const</tspan> tide <tspan fill="#41515B">=</tspan> {</text>
+      <text x="145" y="581"><tspan fill="#B33910">export const</tspan> tide <tspan fill="#41515B">=</tspan> <tspan fill="#41515B">{</tspan></text>
       <text x="189.548" y="636"><tspan fill="#006C72">name</tspan><tspan fill="#41515B">:</tspan> <tspan fill="#176C44">'Orkit'</tspan><tspan fill="#41515B">,</tspan></text>
       <text x="189.548" y="691"><tspan fill="#006C72">height</tspan><tspan fill="#41515B">:</tspan> <tspan fill="#5A2A90">2.4</tspan><tspan fill="#41515B">,</tspan></text>
       <text x="189.548" y="746"><tspan fill="#006C72">active</tspan><tspan fill="#41515B">:</tspan> <tspan fill="#5A2A90">true</tspan></text>
-      <text x="145" y="801">}</text>
+      <text x="145" y="801"><tspan fill="#41515B">}</tspan></text>
     </g>
     <rect x="82" y="898" width="94" height="38" rx="9" fill="#AC263B"/>
     <rect x="191" y="898" width="94" height="38" rx="9" fill="#885300"/>
