@@ -201,6 +201,19 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.deepEqual(await headings(reopened), ['Working1', 'Completed1'])
   })
 
+  test('a failure stays when Orca loses the terminal or gives it a new number', async (t) => {
+    const page = await open(t, ['done', 'working'])
+    await report(page, 0, { mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 1 } })
+    for (const terminalId of [null, 'terminal9']) {
+      await page.evaluate((terminalId) => (window.agents[0].terminalId = terminalId), terminalId)
+      await page.click('#refresh')
+      assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'], String(terminalId))
+    }
+    await page.clock.runFor(1000)
+    await become(page, 0, 'working')
+    assert.deepEqual(await headings(page), ['Working2'])
+  })
+
   // Orca gives a chat no terminal and, until somebody names it, no title.
   test('chats without a title go by the names of their companions, and their failures count', async (t) => {
     const page = await open(t, ['done', 'done', 'working'], { chats: true })

@@ -307,6 +307,66 @@ test('a list that failed to load does not make Pod forget who is who', () => {
   assert.equal(who(look(feed, working(100, 's1'))[0]), who(before))
 })
 
+// An agent in a terminal, which Orca may list without its terminal or, after a restart, with a new one.
+test('a failure stays with its session when the terminal is missing or new', () => {
+  let saved = {}
+  const feed = activityFeed({}, (failures) => (saved = failures))
+  const state = (row: object, from = feed) =>
+    from.snapshot(worktree, [{ ...finished, sessionId: 's1', ...row }])!.agents[0].state
+  const report = { ...failure, sessionId: 's1' }
+  feed.onStatus(report)
+  for (const from of [feed, activityFeed(JSON.parse(JSON.stringify(saved)))]) {
+    assert.equal(state({}, from), 'failed')
+    assert.equal(state({ terminalId: null }, from), 'failed', 'missing')
+    assert.equal(state({ terminalId: 't9' }, from), 'failed', 'new')
+    assert.equal(state({ sessionId: null }, from), 'failed', 'the terminal alone still tells')
+    assert.equal(state({ stateStartedAt: 90 }, from), 'done', 'a later run succeeded')
+  }
+  // It works again, in its new terminal.
+  const again = { state: 'working' as const, stateStartedAt: 60 }
+  feed.onStatus({ ...report, terminalId: 't9', receivedAt: 61, state: 'working', mainAgent: again })
+  assert.deepEqual([state({}), state({ terminalId: 't9' }), state({ sessionId: null })], Array(3).fill('done'))
+  assert.deepEqual(saved, {})
+})
+
+test('an event without a terminal still tells which session failed, and that it works again', () => {
+  const feed = activityFeed()
+  const { terminalId, ...report } = { ...failure, sessionId: 's1' }
+  const state = () => feed.snapshot(worktree, [{ ...finished, sessionId: 's1' }])!.agents[0].state
+  feed.onStatus(report)
+  assert.equal(state(), 'failed')
+  feed.onStatus({ ...report, terminalId })
+  assert.equal(state(), 'failed')
+  feed.onStatus({ ...report, mainAgent: { state: 'working', stateStartedAt: 60 } })
+  assert.equal(state(), 'done')
+})
+
+test('a failure never moves to another agent in the same terminal', () => {
+  const feed = activityFeed()
+  feed.onStatus({ ...failure, sessionId: 's1' })
+  const states = (...rows: object[]) =>
+    feed.snapshot(worktree, rows.map((row) => ({ ...finished, ...row })))!.agents.map((a) => a.state)
+  // A resumed session can have finished before the failure.
+  assert.deepEqual(states({ sessionId: 's2', stateStartedAt: 10 }), ['done'])
+  assert.deepEqual(states({ sessionId: 's2', stateStartedAt: 10 }, { sessionId: 's1', terminalId: 't9' }), [
+    'done',
+    'failed'
+  ])
+  // Two terminals show the same session, so only the terminal tells which of them failed.
+  assert.deepEqual(states({ sessionId: 's1' }, { sessionId: 's1', terminalId: 't2' }), ['failed', 'done'])
+})
+
+test('failures stored by Pod 0.12.0, or damaged ones, are read without trouble', () => {
+  const state = (saved: any, row: object = {}) =>
+    activityFeed(saved).snapshot(worktree, [{ ...finished, sessionId: 's1', ...row }])!.agents[0].state
+  assert.equal(state({ t1: 43 }), 'failed')
+  assert.equal(state({ s1: 43 }, { terminalId: null }), 'failed')
+  assert.equal(state({ t1: 43 }, { stateStartedAt: 90 }), 'done')
+  for (const value of [null, 'x', {}, [], [null], true])
+    for (const id of ['t1', 's1']) assert.equal(state({ [id]: value }), 'done', JSON.stringify(value))
+  assert.equal(state('nonsense'), 'done')
+})
+
 test('a new outcome replaces a failure, a report without an outcome does not', () => {
   const feed = activityFeed()
   const state = () => feed.snapshot(worktree, [finished])!.agents[0].state
@@ -328,7 +388,7 @@ test('a reopened panel remembers failures, but never the success that followed o
 })
 
 test('remembered failures stay bounded and drop the oldest first', () => {
-  let saved: Record<string, number> = {}
+  let saved: Record<string, unknown> = {}
   const feed = activityFeed({}, (failures) => (saved = failures))
   for (let i = 0; i < 300; i++) feed.onStatus({ ...failure, terminalId: 'term_' + i })
   assert.equal(Object.keys(saved).length, 256)

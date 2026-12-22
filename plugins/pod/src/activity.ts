@@ -32,6 +32,9 @@ const bare = (title: string) =>
 
 type Row = HostResult<'agents.list'>['agents'][number]
 type Kept = Record<string, number>
+// When a failure was received. One kept by its terminal also names the session, if the event did.
+type Failure = number | [at: number, session: string]
+type Failures = Record<string, Failure>
 // A chat as Pod last saw it. Its pane is known once an event has told.
 type Chat = Pick<Row, 'agent' | 'stateStartedAt'> & {
   seed: number
@@ -47,8 +50,8 @@ function trim(map: Map<unknown, unknown>) {
 }
 
 export function activityFeed(
-  saved: Kept = {},
-  save: (failures: Kept) => void = () => {},
+  saved: Failures = {},
+  save: (failures: Failures) => void = () => {},
   // The seeds that chats had before they got a session. Every open Pod shares them, so read them anew.
   kinship: { recall: () => Kept; remember: (kin: Kept) => void } = {
     recall: () => ({}),
@@ -56,8 +59,8 @@ export function activityFeed(
   }
 ) {
   // Only live events carry the outcome, so keep the time each agent was last seen failing.
-  // Match on its terminal, or on its session for a chat, which has no terminal. An event names its
-  // workspace by a different id than readContext does.
+  // Keep it by terminal and by session, because Orca can leave out either, and gives an agent a new
+  // terminal after a restart. An event names its workspace by a different id than readContext does.
   // A chat whose agent never started has neither. Its failure goes by its workspace and start time.
   const failures = new Map(Object.entries(saved))
   // The chats last seen in each workspace.
@@ -66,30 +69,46 @@ export function activityFeed(
   const panes = new Map<string, { start: number; sessionId?: string }>()
 
   function onStatus(event: PluginEvents['agent.status.changed']) {
-    const { mainAgent, receivedAt, workspaceListId } = event
+    const { mainAgent, receivedAt, workspaceListId, terminalId, sessionId } = event
     if (!mainAgent) return
     const at = (start: number) => workspaceListId && workspaceListId + '@' + start
     const start = at(mainAgent.stateStartedAt)
-    const id = event.terminalId || event.sessionId || start
-    // Whatever a chat reports replaces the failure it had before its session.
-    const past = [id, start]
-    if (!event.terminalId) {
+    // Whatever an agent reports replaces its failure, also the one from its last terminal or from
+    // before its session.
+    const past = [terminalId, sessionId, start]
+    for (const [id, failure] of failures)
+      if (sessionId && Array.isArray(failure) && failure[1] === sessionId) past.push(id)
+    if (!terminalId) {
       const last = panes.get(event.paneKey)
       if (last) past.push(at(last.start))
       panes.delete(event.paneKey)
       panes.set(event.paneKey, {
         start: mainAgent.stateStartedAt,
-        sessionId: event.sessionId ?? last?.sessionId
+        sessionId: sessionId ?? last?.sessionId
       })
       trim(panes)
     }
-    if (!id) return
     const failed = mainAgent.state === 'done' && mainAgent.outcome === 'failure'
     const known = past.filter((id) => id && failures.delete(id))
     if (!known.length && !failed) return
-    if (failed) failures.set(id, receivedAt)
+    if (failed) {
+      if (terminalId) failures.set(terminalId, sessionId ? [receivedAt, sessionId] : receivedAt)
+      if (sessionId) failures.set(sessionId, receivedAt)
+      if (!terminalId && !sessionId && start) failures.set(start, receivedAt)
+    }
     trim(failures)
     save(Object.fromEntries(failures))
+  }
+
+  // Whether the last run of an agent failed. A later one starts after the failure was received.
+  function hasFailed({ terminalId, sessionId, stateStartedAt }: Row, rows: Row[]) {
+    const kept = failures.get(terminalId || '')
+    const [at, session] = Array.isArray(kept) ? kept : [kept, undefined]
+    // Another agent may have taken over the terminal.
+    if (at && stateStartedAt <= at && (!session || !sessionId || session === sessionId)) return true
+    // With one session in two terminals, only the terminal tells which of them failed.
+    const alone = rows.filter((row) => row.sessionId === sessionId).length === 1
+    return alone && stateStartedAt <= Number(failures.get(sessionId || '') ?? -1)
   }
 
   // The chats that failed before they had a session. Orca gives a chat and its event the same start
@@ -182,9 +201,7 @@ export function activityFeed(
         let key = a.terminalId ? 'terminal:' + a.terminalId : 'chat:' + seed
         if (keys.has(key)) key += ':' + index
         keys.add(key)
-        // A later run of the same agent starts after the failure was received.
-        const failedAt = failures.get(a.terminalId || a.sessionId || '') ?? -1
-        const failed = a.state === 'done' && (a.stateStartedAt <= failedAt || failedEarly.includes(a))
+        const failed = a.state === 'done' && (hasFailed(a, agents!) || failedEarly.includes(a))
         const agent = displayName(a.agent)
         const title = bare(
           a.task?.title || a.title || ws.terminals.find((t) => t.id === a.terminalId)?.title || ''
