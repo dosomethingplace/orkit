@@ -40,7 +40,7 @@ const colorBlind = {
 // OKLab distance times 100. About 2 is the smallest difference people notice between two swatches.
 function distance(one, two, vision) {
   const [a, b] = [one, two].map(hex => {
-    const seen = mix(colorBlind[vision], linear(hex)).map(value => Math.min(1, Math.max(0, value)))
+    const seen = (vision ? mix(colorBlind[vision], linear(hex)) : linear(hex)).map(value => Math.min(1, Math.max(0, value)))
     const cones = mix([[.4122214708, .5363325363, .0514459929], [.2119034982, .6806995451, .1073969566],
       [.0883024619, .2817188376, .6299787005]], seen).map(Math.cbrt)
     return mix([[.2104542553, .793617785, -.0040720468], [1.9779984951, -2.428592205, .4505937099],
@@ -65,9 +65,19 @@ test('Both packages contain only declarative artwork with no grants', () => {
   }
 })
 
+// Orca stores the chosen theme by these IDs, so a new one drops the choice of everyone who has the plugin.
+test('Plugins and themes keep the IDs that people have already chosen', () => {
+  const ids = items => items.map(item => item.id)
+  assert.deepEqual([tide.id, marks.id, data('pod/orca-plugin.json').id], ['orkit-tide', 'orkit-marks', 'orkit-pod'])
+  assert.deepEqual(ids(tide.contributes.themes), ['deep', 'salt'])
+  assert.deepEqual(ids(tide.contributes.terminalThemes), ['deep', 'salt'])
+  assert.deepEqual(ids(marks.contributes.iconThemes), ['marks'])
+})
+
 for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
   const app = tide.contributes.themes.find(item => item.id === id)
   const terminal = tide.contributes.terminalThemes.find(item => item.id === id)
+  assert.ok(app && terminal, 'Tide lost the theme ID ' + id)
   const theme = data('tide/' + app.path)
   const palette = data('tide/' + terminal.path)
   const t = theme.tokens
@@ -118,6 +128,24 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
       readable(t['--tab-inactive-foreground'], t['--' + strip], 'other tabs on ' + strip)
     }
     assert.equal(t['--tab-inactive'], undefined, 'a fixed color gives every other tab a box once the strip changes')
+  })
+
+  test(id + ' keeps links legible, and removed apart from added', () => {
+    for (const surface of ['background', 'editor-surface', 'card', 'popover', 'chat-user-message', 'chat-code-block']) {
+      readable(t['--text-link'], t['--' + surface], 'link on ' + surface)
+    }
+    const apart = (one, two, least, name) => {
+      const gap = distance(one, two)
+      assert.ok(gap >= least, name + ' ' + one + ' and ' + two + ' = ' + gap.toFixed(1))
+    }
+    apart(t['--diff-added'], t['--diff-removed'], 5, 'diff text')
+    apart(t['--git-decoration-added'], t['--git-decoration-deleted'], 5, 'file names')
+    apart(paint(theme, 'markup.inserted'), paint(theme, 'markup.deleted'), 5, 'markup')
+    apart(ansi.green, ansi.red, 5, 'terminal')
+    apart(ansi.brightGreen, ansi.brightRed, 5, 'bright terminal')
+    for (const part of ['background', 'emphasis', 'gutter']) {
+      apart(t['--diff-added-' + part], t['--diff-removed-' + part], 2, 'diff ' + part)
+    }
   })
 
   test(id + ' supplies complete ANSI colors and legible cursor and selection', () => {
@@ -236,13 +264,55 @@ test('The preview page speaks English, the default language', () => {
   assert.doesNotMatch(page, /\p{Script=Hangul}/u)
 })
 
-test('Every Reef mapping references a shipped 16-unit vector, with no unused drawings', () => {
+// Reads the plain SVG that Reef uses: nested tags with quoted attributes, no text or comments.
+function checkSvg(text, name) {
+  const tag = /\s*<(\/?)([a-z]\w*)((?:\s+[\w:-]+="[^"<&]*")*)\s*(\/?)>/gy
+  const open = []
+  let shapes = 0, end = 0
+  for (const [all, closing, element, list, single] of text.matchAll(tag)) {
+    assert.ok(open.length > 0 || end === 0, name + ' has more than one root')
+    end += all.length
+    if (closing) {
+      assert.equal(element, open.pop(), name + ' closes the wrong tag')
+      continue
+    }
+    const pairs = [...list.matchAll(/([\w:-]+)="([^"]*)"/g)].map(match => match.slice(1))
+    const attributes = Object.fromEntries(pairs)
+    assert.equal(Object.keys(attributes).length, pairs.length, name + ' repeats an attribute')
+    if (end === all.length) {
+      assert.equal(element, 'svg', name)
+      assert.equal(attributes.xmlns, 'http://www.w3.org/2000/svg', name)
+      assert.equal(attributes.viewBox, '0 0 16 16', name)
+    } else {
+      assert.ok(['path', 'circle'].includes(element), name + ' has an unknown shape: ' + element)
+      if (element === 'path') checkPath(attributes.d, name)
+      else assert.ok(['cx', 'cy', 'r'].every(key => Number(attributes[key]) > 0), name + ' has a broken circle')
+      shapes++
+    }
+    if (!single) open.push(element)
+  }
+  assert.equal(text.slice(end).trim(), '', name + ' is malformed')
+  assert.deepEqual(open, [], name + ' leaves a tag open')
+  assert.ok(shapes > 0, name + ' is empty')
+}
+
+function checkPath(d = '', name) {
+  const takes = { M: 2, L: 2, H: 1, V: 1, Q: 4, T: 2, C: 6, S: 4, A: 7, Z: 0 }
+  assert.match(d, /^M[\d\s.,MLHVQTCSAZ-]+$/i, name + ' has broken path data')
+  for (const [, command, values] of d.matchAll(/([a-z])([^a-z]*)/gi)) {
+    const count = values.match(/-?(?:\d+\.?\d*|\.\d+)/g)?.length ?? 0
+    const step = takes[command.toUpperCase()]
+    assert.ok(step ? count > 0 && count % step === 0 : count === 0, name + ' has broken path data: ' + command + values)
+  }
+}
+
+test('Every Reef mapping references a shipped, well-formed 16-unit vector, with no unused drawings', () => {
   const paths = new Set(['icons', 'fileNames', 'fileExtensions', 'folderNames', 'folderNamesExpanded']
     .flatMap(key => Object.values(icons[key])))
   const files = readdirSync(new URL('../plugins/marks/icons/', import.meta.url))
     .filter(file => file.endsWith('.svg')).map(file => 'icons/' + file)
   assert.deepEqual(paths, new Set(files))
   for (const path of paths) {
-    assert.match(read('marks/' + path), /viewBox="0 0 16 16"/, path)
+    checkSvg(read('marks/' + path), path)
   }
 })

@@ -43,7 +43,7 @@ npm run check
 
 It has three parts, which you can also run on their own.
 
-- `npm test` checks palette contrast, theme pairing, icon mappings and README links and numbers, and runs Pod’s unit tests.
+- `npm test` checks palette contrast, theme pairing, plugin and theme IDs, icon mappings and drawings, and README links and numbers, and runs Pod’s unit tests.
 - `npm run test:panel` opens the real Pod panel in Chromium with a stand-in for Orca and uses it like a person would. Set `CHROME_BIN` to use a Chromium you already have.
 - `node scripts/preview.mjs --check` tells you when the preview data is out of date.
 
