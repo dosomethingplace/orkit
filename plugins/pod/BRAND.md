@@ -4,7 +4,7 @@ The MIT [license](LICENSE) covers the plugin code, themes, terminal palettes, fu
 
 ## Orkit brand artwork
 
-Copyright © 2026 qpwoei0123. All rights reserved.
+Copyright © 2026 Do Something Place. All rights reserved.
 
 The Orkit logo, wordmark and symbol, the artwork in `assets/brand/`, the clip `assets/pod.webp`, each plugin’s `images/icon.png` and `images/cover.png`, and Reef’s `icons/orkit.svg` are excluded from the MIT license. The Tide backgrounds in the plugin’s `images/` folder remain available under MIT.
 
