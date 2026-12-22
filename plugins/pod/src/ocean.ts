@@ -67,6 +67,10 @@ export function ocean(
       s.y *= down
       s.originX *= across
       s.originY *= down
+      if (s.bubble) {
+        s.bubble.x *= across
+        s.bubble.y *= down
+      }
     }
     paint(0)
   }
@@ -121,22 +125,24 @@ export function ocean(
       c.fillText(asking(a) ? '?' : '!', -38, -26)
     }
     c.restore()
-    if (s.left < 0 && (s.size >= namedSize || active) && a.state !== 'done' && join >= 2.4) {
-      const name = names.get(a.key)!
-      c.font = '600 12px system-ui'
-      c.textAlign = 'center'
-      const width = c.measureText(name).width + 20
-      const middle = max(width / 2 + 4, min(w - width / 2 - 4, s.x))
-      const top = s.y + (attention(a) ? 47 : 37) * s.scale
-      if (active) {
-        c.fillStyle = light ? '#10161c' : '#fbf8ef'
-        c.beginPath()
-        c.roundRect(middle - width / 2, top, width, 21, 11)
-        c.fill()
-      }
-      c.fillStyle = light !== active ? '#10161c' : '#fbf8ef'
-      c.fillText(name, middle, top + 15)
+    if (s.left < 0 && (s.size >= namedSize || active) && a.state !== 'done' && join >= 2.4)
+      label(a.key, s.x, s.y + (attention(a) ? 47 : 37) * s.scale, active)
+  }
+  function label(key: string, x: number, top: number, active: boolean) {
+    const name = names.get(key)!
+    c.font = '600 12px system-ui'
+    c.textAlign = 'center'
+    const width = c.measureText(name).width + 20
+    const middle = max(width / 2 + 4, min(w - width / 2 - 4, x))
+    top = min(top, h - 23)
+    if (active) {
+      c.fillStyle = light ? '#10161c' : '#fbf8ef'
+      c.beginPath()
+      c.roundRect(middle - width / 2, top, width, 21, 11)
+      c.fill()
     }
+    c.fillStyle = light !== active ? '#10161c' : '#fbf8ef'
+    c.fillText(name, middle, top + 15)
   }
   function ripple(kind: 'done' | 'waiting' | 'wake', x: number, y: number, age: number, reach: number) {
     const rings = echoes(kind, age)
@@ -193,12 +199,23 @@ export function ocean(
     for (const s of school) {
       const previous = s.bubble
       s.bubble = restingBubble(s, positions, t)
-      if (s.bubble && previous && !paused) {
-        s.bubble.y += (previous.y - s.bubble.y) * Math.exp(-dt * 4)
+      if (!s.bubble) continue
+      if (previous && !paused) {
+        const rest = Math.exp(-dt * 4)
+        s.bubble.x += (previous.x - s.bubble.x) * rest
+        s.bubble.y += (previous.y - s.bubble.y) * rest
+        s.bubble.radius += (previous.radius - s.bubble.radius) * rest
       }
-      if (s.bubble) portrait(c, s, s.bubble, t, light, s.key === over || s.key === picked)
+      portrait(c, s, s.bubble, t, light, s.key === over || s.key === picked)
     }
+    // Names go over every bubble, and the one in use over everything.
+    const sleepers = school.filter((s) => s.bubble && s.bubble.radius > 5)
+    const active = sleepers.filter((s) => s.key === over || s.key === picked)
+    const name = (s: Swim) =>
+      label(s.key, s.bubble!.x, s.bubble!.y + s.bubble!.radius + 3, active.includes(s))
+    for (const s of sleepers) if (positions.slots.get(s)!.named && !active.includes(s)) name(s)
     for (const s of school) swim(s, dt)
+    active.forEach(name)
   }
   function loop(now: number) {
     if (paused) return
@@ -212,10 +229,15 @@ export function ocean(
   }
   function hit(e: MouseEvent) {
     const rect = canvas.getBoundingClientRect()
-    const bubble = school.find(
-      ({ bubble: b }) =>
-        b && Math.hypot(e.clientX - rect.left - b.x, e.clientY - rect.top - b.y) <= b.radius + 3
-    )
+    const bubble = school.find((s) => {
+      if (!s.bubble) return false
+      const { x, y, radius } = s.bubble
+      const dx = Math.abs(e.clientX - rect.left - x),
+        dy = e.clientY - rect.top - y
+      // The name below a sleeper counts as part of it.
+      const name = positions.slots.get(s)?.named && dx <= 38 && dy > 0 && dy <= radius + 24
+      return name || Math.hypot(dx, dy) <= radius + 3
+    })
     if (bubble) return bubble.key
     return (
       school.find(

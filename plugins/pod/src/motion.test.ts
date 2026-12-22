@@ -158,10 +158,12 @@ test('the last echo fades before a face appears, and removed agents leave no bub
 
 test('a resumed session swims out of its own bubble, even across terminals', () => {
   for (const key of ['a', 'new-terminal']) {
-    const school = reconcile([], [{ ...done, seed: 37 }], 0, true)
+    // Beside a swimmer it sleeps at the left edge, so it has some way to go.
+    const other = { ...swim, key: 'other' }
+    const school = reconcile([], [{ ...done, seed: 37 }, other], 0, true)
     const face = restingBubble(school[0], layout(school, 320, 620, 0), 1)!
     school[0].bubble = face
-    const resumed = reconcile(school, [{ ...swim, key, seed: 37 }], 1, false)
+    const resumed = reconcile(school, [{ ...swim, key, seed: 37 }, other], 1, false)
     const lanes = layout(resumed, 320, 620, 0)
     const start = course(resumed[0], 320, lanes, 1)!
     assert.equal(start.x, face.x)
@@ -185,6 +187,31 @@ test('sleepers fit along the left edge clear of working and waiting companions',
   for (const s of school.slice(8)) assert.ok(course(s, 290, lanes, 0)!.x > 100)
 })
 
+test('with nobody swimming, sleepers gather around the middle and a few show their names', () => {
+  const sleep = (count: number, width: number, height: number) => {
+    const agents = Array.from({ length: count }, (_, i) => ({ ...done, key: String(i) }))
+    const lanes = layout(reconcile([], agents, 0, true), width, height, 0)
+    return { surface: lanes.surface, slots: [...lanes.slots.values()] }
+  }
+  for (const count of [1, 2, 3, 5, 8, 18, 30])
+    for (const [width, height] of [[220, 230], [290, 414], [400, 720], [523, 933], [900, 400]]) {
+      const { slots, surface } = sleep(count, width, height)
+      const where = `${count} in ${width}×${height}`
+      assert.equal(slots.length, count, where)
+      const left = Math.min(...slots.map((s) => s.x - s.radius))
+      const right = Math.max(...slots.map((s) => s.x + s.radius))
+      assert.ok(Math.abs(left + right - width) < 1, where + ' is off center')
+      for (const s of slots) {
+        // The tail of a bubble reaches out to the left, its Zs to the right.
+        assert.ok(s.x - 1.27 * s.radius >= 0 && s.x + 1.27 * s.radius <= width, where)
+        assert.ok(s.radius >= 5 && s.y - s.radius >= surface, where)
+        assert.ok(s.y + s.radius + (s.named ? 22 : 0) <= height, where)
+      }
+    }
+  for (const [count, height] of [[5, 414], [7, 368], [8, 320], [9, 368]])
+    assert.ok(sleep(count, 290, height).slots.every((s) => s.named), count + ' at ' + height)
+})
+
 test('a different session reusing the same terminal enters from offscreen', () => {
   const school = reconcile([], [{ ...done, seed: 37 }], 0, true)
   school[0].bubble = restingBubble(school[0], layout(school, 320, 620, 0), 1)
@@ -197,7 +224,9 @@ function box(a: Swim, width: number, lanes: ReturnType<typeof layout>, t: number
   const bubble = restingBubble(a, lanes, t)
   if (bubble) {
     const { x, y, radius } = bubble
-    return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius }
+    const named = lanes.slots.get(a)!.named
+    const across = named ? Math.max(radius, 38) : radius
+    return { left: x - across, right: x + across, top: y - radius, bottom: y + radius + (named ? 22 : 0) }
   }
   const { x, y } = course(a, width, lanes, t)!
   return {
@@ -230,6 +259,7 @@ test('companions, names and bubbles never cover each other or leave the sea', ()
       { waiting: 2, working: 3, done: 3 },
       { waiting: 3, working: 4, done: 1 },
       { waiting: 2, failed: 1, working: 7, done: 6 },
+      { done: 5 },
       { done: 16 }
     ]) {
       const school = reconcile([], crew(counts), 0, true)

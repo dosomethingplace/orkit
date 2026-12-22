@@ -22,7 +22,7 @@ Cada agente del espacio de trabajo actual es una orca. Basta mirar el mar para s
 
 Pod solo detecta los fallos mientras su panel está abierto.
 
-Pasa el cursor sobre una orca para ver su nombre, su personalidad y la tarea actual. Haz clic en ella para encontrar esa tarea en la lista. La pausa solo detiene la animación: la lista se sigue actualizando. Si tu sistema reduce el movimiento, Pod se abre en pausa y recuerda lo que elijas.
+Pasa el cursor sobre una orca para ver su nombre, su personalidad y la tarea actual. Haz clic en ella para encontrar esa tarea en la lista. Un chat sin título aparece con el nombre de su orca. La pausa solo detiene la animación: la lista se sigue actualizando. Si tu sistema reduce el movimiento, Pod se abre en pausa y recuerda lo que elijas.
 
 La misma sesión siempre trae de vuelta a la misma orca, incluso en otra terminal. La lista sigue el tema de Orca y está disponible en los seis idiomas de arriba.
 

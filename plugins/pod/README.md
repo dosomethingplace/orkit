@@ -22,7 +22,7 @@ Every agent in the current workspace gets an orca: Claude Code, Codex, Gemini an
 
 Pod notices failures only while its panel is open.
 
-Point at an orca to see its name, personality and current task. Click it to find that task in the list. Pause stops the animation, not the list. Pod starts paused if your system reduces motion, and remembers what you choose.
+Point at an orca to see its name, personality and current task. Click it to find that task in the list. A chat without a title goes by the name of its orca. Pause stops the animation, not the list. Pod starts paused if your system reduces motion, and remembers what you choose.
 
 The same session always brings back the same orca, even in another terminal. The list follows Orca’s theme and speaks the six languages above.
 

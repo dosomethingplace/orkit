@@ -204,10 +204,13 @@ function rowFor(a: Activity) {
   }
   const part = (selector: string) => row.querySelector<HTMLElement>(selector)!
   const { coat, mood } = traits(a)
-  part('.title').textContent = a.title
+  // Without a title, the companion's own name tells the rows apart.
+  const name = names.get(a.key)!
+  part('.title').textContent = a.title || name
   part('.dot').style.setProperty('--salt', coat.salt)
   part('.dot').style.setProperty('--deep', coat.deep)
-  part('b').textContent = names.get(a.key)!
+  part('b').textContent = name
+  part('b').hidden = !a.title
   part('.who').textContent = (attention(a) ? text[a.state] + ' · ' : '') + a.agent
   part('.traits').textContent = mood + ' Orca · ' + looks(a)
   const time = part('time')
@@ -298,7 +301,7 @@ async function refresh() {
   if (!fresh.length && calls.some((a) => told.includes(a.key))) return
   told = fresh.map((a) => a.key)
   byId('news').textContent = fresh
-    .map((a) => names.get(a.key) + ', ' + text[a.state] + ': ' + a.title)
+    .map((a) => names.get(a.key) + ', ' + text[a.state] + (a.title && ': ' + a.title))
     .join('. ')
 }
 // Mention the wait only when the first answer is slow, so a normal start does not flash.

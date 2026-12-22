@@ -23,16 +23,16 @@ after(() => browser?.close())
 // Runs in the page. Answers like Orca 1.4.313, including the parts that are easy to get wrong:
 // events name a workspace by another id than readContext does and arrive from every workspace,
 // the list has the newest status first, and each subscriber first gets the current context.
-function standIn({ states, titles = [], locale, outage, latency }) {
+function standIn({ states, titles = [], chats, locale, outage, latency }) {
   const listeners = {}
   window.calls = 0
   window.outage = outage
   window.latency = latency ?? {}
   window.workspace = { workspaceId: 'identity:orkit', displayName: 'Orkit', branch: 'main', terminals: [] }
   window.agents = states.map((state, i) => ({
-    terminalId: 'terminal' + i,
+    terminalId: chats ? null : 'terminal' + i,
     sessionId: 'session' + i,
-    title: titles[i] ?? 'Task ' + i,
+    title: chats ? null : (titles[i] ?? 'Task ' + i),
     agent: 'claude',
     state,
     stateStartedAt: Date.now() - 754000 - i
@@ -43,9 +43,9 @@ function standIn({ states, titles = [], locale, outage, latency }) {
       workspaceId: 'repo::/orkit',
       workspaceListId: 'identity:orkit',
       paneKey: 'pane' + i,
-      terminalId,
+      terminalId: terminalId ?? undefined,
       sessionId,
-      title,
+      title: title ?? undefined,
       state,
       receivedAt: Date.now(),
       mainAgent: { state, stateStartedAt: stateStartedAt - 1 },
@@ -94,7 +94,7 @@ function standIn({ states, titles = [], locale, outage, latency }) {
 
 // Open a panel with one agent per state, twelve minutes old. Its clock moves only when a case says so.
 async function open(t, states, options = {}) {
-  const { width = 290, height = 700, reduced, style = '', locale = 'en', titles, outage, latency } = options
+  const { width = 290, height = 700, reduced, style = '', locale = 'en', titles, chats, outage, latency } = options
   let { context } = options
   if (!context) {
     context = await browser.newContext({ viewport: { width, height } })
@@ -116,7 +116,7 @@ async function open(t, states, options = {}) {
   const body = `<!doctype html><html class="dark" style="${style}"><body></body></html>`
   await page.route('**', (route) => route.fulfill({ contentType: 'text/html', body }))
   await page.goto('http://pod.test')
-  await page.evaluate(standIn, { states, titles, locale, outage, latency })
+  await page.evaluate(standIn, { states, titles, chats, locale, outage, latency })
   await page.addScriptTag({ content: code })
   await fitted(page)
   return page
@@ -183,6 +183,70 @@ describe('Pod panel', { concurrency: 4 }, () => {
     await become(reopened, 0, 'working')
     await become(reopened, 0, 'done')
     assert.deepEqual(await headings(reopened), ['Working1', 'Completed1'])
+  })
+
+  // Orca gives a chat no terminal and, until somebody names it, no title.
+  test('chats without a title go by the names of their companions, and their failures count', async (t) => {
+    const page = await open(t, ['done', 'done', 'working'], { chats: true })
+    const titles = await page.locator('.row .title').allTextContents()
+    assert.equal(new Set(titles).size, 3, titles.join())
+    assert.ok(titles.every((title) => title && title !== 'Claude Code'), titles.join())
+    const first = page.locator('.row', { hasText: titles[1] })
+    assert.equal((await first.innerText()).split(titles[1]).length, 2, 'the name shows once')
+    await become(page, 2, 'waiting')
+    assert.match(await page.textContent('#news'), /^[\w ]+, Waiting$/)
+    await report(page, 0, { mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 1 } })
+    assert.deepEqual(await headings(page), ['Needs attention2', 'Completed1'])
+  })
+
+  test('the name under a sleeper belongs to it and is never covered', async (t) => {
+    const page = await open(t, Array(5).fill('done'), { chats: true, reduced: true })
+    // What the sea writes and draws after it, with the names where they are.
+    const draw = () =>
+      page.evaluate(() => {
+        const c = document.querySelector('canvas').getContext('2d')
+        const drawn = []
+        const { fillText, clip } = c
+        c.fillText = (text, x, y) => drawn.push({ text, x, y })
+        c.clip = (...args) => (drawn.push({ text: 'bubble' }), clip.apply(c, args))
+        window.useTheme('dark')
+        Object.assign(c, { fillText, clip })
+        return drawn
+      })
+    const names = await page.locator('.row .title').allTextContents()
+    const isName = ({ text }) => names.includes(text)
+    const first = await draw()
+    assert.equal(first.filter(isName).length, 5)
+    assert.ok(first.findIndex(isName) > first.findLastIndex(({ text }) => text === 'bubble'))
+
+    const { text, x, y } = first.find(isName)
+    const sea = await page.locator('canvas').boundingBox()
+    await page.mouse.move(sea.x + x, sea.y + y - 4)
+    assert.match(await page.textContent('#identity'), new RegExp('^' + text + ' · '))
+    assert.equal(await page.isVisible('#detail strong'), false, 'a chat has no title to show')
+    await page.mouse.down()
+    await page.mouse.up()
+    assert.equal(await chosen(page).locator('.title').textContent(), text)
+    assert.equal((await draw()).at(-1).text, text, 'the chosen name is on top')
+  })
+
+  test('sleepers stay in the sea while the panel gets narrower', async (t) => {
+    const page = await open(t, Array(4).fill('done'), { chats: true, width: 800 })
+    await page.clock.runFor(3000)
+    await page.setViewportSize({ width: 290, height: 700 })
+    await fitted(page)
+    const names = await page.locator('.row .title').allTextContents()
+    const spots = await page.evaluate((names) => {
+      const c = document.querySelector('canvas').getContext('2d')
+      const spots = []
+      const { fillText } = c
+      c.fillText = (text, x) => names.includes(text) && spots.push(Math.round(x))
+      window.useTheme('dark')
+      c.fillText = fillText
+      return spots
+    }, names)
+    assert.equal(spots.length, 4)
+    assert.ok(Math.min(...spots) < 145 && Math.max(...spots) > 145, 'on both sides: ' + spots)
   })
 
   test('whoever needs a person shows without scrolling, however long the list is', async (t) => {
@@ -257,6 +321,7 @@ describe('Pod panel', { concurrency: 4 }, () => {
     const page = await open(t, ['waiting', 'working'])
     await row(page, 1).click()
     assert.match(await chosen(page).innerText(), /Task 1[^]+Orca · /)
+    assert.equal(await chosen(page).locator('b').isVisible(), true, 'its name, next to the title')
     assert.equal(await page.locator('.traits:visible').count(), 1)
     assert.equal(await page.isVisible('#detail'), false)
     await page.keyboard.press('Escape')

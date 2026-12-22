@@ -2,6 +2,8 @@ import { traits, type Pet } from './traits'
 import { asking, attention, type Activity } from './activity'
 
 export type Bubble = { x: number; y: number; radius: number }
+// Where a sleeper belongs, and whether there is room for its name below.
+export type Slot = Bubble & { named: boolean }
 export type Swim = {
   // Who it is.
   key: string
@@ -119,6 +121,37 @@ function columns(count: number, options: number[], size: (columns: number, rows:
     .reduce((best, n) => (drawn(n) > drawn(best) * 1.1 ? n : best))
 }
 
+// With nobody swimming, the sleepers gather in the middle of the open sea, named where that fits.
+function moor(resting: Swim[], width: number, top: number, bottom: number, slots: Map<Swim, Slot>) {
+  const across = (n: number) => (width - 24) / n
+  const down = (rows: number) => (bottom - top) / rows
+  // In a short sea, stay small enough for the card to open beside a sleeper.
+  const named = (n: number, rows: number) =>
+    across(n) < 84 ? 0 : Math.min(42, across(n) / 2 - 12, (down(rows) - 30) / 2, (bottom - top) / 4)
+  const plain = (n: number, rows: number) => Math.min(30, across(n) / 2 - 7, down(rows) * 0.42)
+  const fit = (size: typeof named) => {
+    const cols = columns(resting.length, [1, 2, 3, 4, 5, 6], size)
+    const rows = Math.ceil(resting.length / cols)
+    return { cols, rows, radius: size(cols, rows) }
+  }
+  // Names matter more than size, down to a face that still reads well.
+  const best = fit(named)
+  const label = best.radius >= 18
+  const { cols, rows, radius } = label ? best : fit(plain)
+  const wide = Math.min(across(cols), 2 * radius + 56)
+  const tall = Math.min(down(rows), 2 * radius + (label ? 54 : 24))
+  resting.forEach((s, i) => {
+    const row = Math.floor(i / cols)
+    const count = Math.min(cols, resting.length - row * cols)
+    slots.set(s, {
+      x: width / 2 + ((i % cols) - (count - 1) / 2) * wide,
+      y: (top + bottom) / 2 + (row - (rows - 1) / 2) * tall - (label ? 11 : 0),
+      radius,
+      named: label
+    })
+  })
+}
+
 // Reserve each finishing companion's lane until its last echo fades.
 export function layout(school: Swim[], width: number, height: number, time: number) {
   const surface = Math.min(158, height * 0.225)
@@ -139,29 +172,29 @@ export function layout(school: Swim[], width: number, height: number, time: numb
     else waiting.push(s)
   }
 
-  // Sleepers line up on the left. Without swimmers they may spread out over the open sea.
-  const alone = !waiting.length && !working.length
+  // Sleepers line up on the left, clear of the swimmers.
   const spacing = (rows: number) => Math.min(86, (height * 0.91 - surface) / Math.max(1, rows))
   const face = (stacks: number, rows: number) =>
     Math.min(
-      alone || stacks === 1 ? 30 : 16,
+      stacks === 1 ? 30 : 16,
       spacing(rows) * 0.39,
       width * 0.105,
       (width - 20) / stacks / 2 - 7
     )
-  const stacks = columns(resting.length, alone ? [1, 2, 3, 4] : [1, 2], (n, rows) =>
-    Math.min(alone ? 30 : 14, face(n, rows))
-  )
+  const stacks = columns(resting.length, [1, 2], (n, rows) => Math.min(14, face(n, rows)))
   const stack = Math.ceil(resting.length / stacks)
   const radius = face(stacks, stack)
-  const slots = new Map<Swim, Bubble>()
-  resting.forEach((s, i) =>
-    slots.set(s, {
-      x: radius + 10 + Math.floor(i / stack) * (2 * radius + 14),
-      y: (surface + height * 0.91) / 2 + ((i % stack) - (stack - 1) / 2) * spacing(stack),
-      radius
-    })
-  )
+  const slots = new Map<Swim, Slot>()
+  if (waiting.length || working.length)
+    resting.forEach((s, i) =>
+      slots.set(s, {
+        x: radius + 10 + Math.floor(i / stack) * (2 * radius + 14),
+        y: (surface + height * 0.91) / 2 + ((i % stack) - (stack - 1) / 2) * spacing(stack),
+        radius,
+        named: false
+      })
+    )
+  else moor(resting, width, surface + 6, height * 0.91, slots)
   const inset = resting.length ? stacks * (2 * radius + 14) + 2 : 0
   const span = Math.max(0, width - inset)
 

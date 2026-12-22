@@ -40,18 +40,22 @@ test('shows the current task and clears on workspace close', () => {
   assert.equal(feed.snapshot(null, [entry]), null)
 })
 
-test('names the provider without a list position, also when it stands in for a missing title', () => {
-  const agents = activityFeed().snapshot(workspace, [
-    { ...finished, title: null },
-    { ...finished, title: null, terminalId: 't2' }
-  ])!.agents
-  assert.deepEqual(
-    agents.map((a) => [a.agent, a.title]),
-    [
-      ['Codex', 'Codex'],
-      ['Codex', 'Codex']
-    ]
-  )
+test('leaves the title empty when Orca has none or only repeats the agent', () => {
+  const titles = (agent: string, ...titles: (string | null)[]) =>
+    activityFeed()
+      .snapshot(
+        workspace,
+        titles.map((title, i) => ({ ...finished, agent, title, terminalId: 't' + i }))
+      )!
+      .agents.map((a) => a.title)
+  assert.deepEqual(titles('codex', null, 'Codex', 'codex'), ['', '', ''])
+  // Claude Code names its terminal after itself until it knows the topic, behind a status sign.
+  assert.deepEqual(titles('claude', '✳ Claude Code', '⠂ Claude Code', 'claude'), ['', '', ''])
+  assert.deepEqual(titles('claude', '✳ Fix login', '⠐ Claude Code hooks', '#42 → done'), [
+    'Fix login',
+    'Claude Code hooks',
+    '#42 → done'
+  ])
 })
 
 test('reports a live failure in a Git worktree, only for its terminal and that run', () => {
@@ -67,6 +71,23 @@ test('reports a live failure in a Git worktree, only for its terminal and that r
   feed.onStatus(failure)
   assert.deepEqual(states(42), ['failed', 'done'])
   assert.deepEqual(states(90), ['done', 'done'], 'a later run in the same terminal succeeded')
+})
+
+test('a chat has no terminal, so its failure follows the session', () => {
+  let saved = {}
+  const feed = activityFeed({}, (failures) => (saved = failures))
+  const chat = { ...finished, terminalId: null, title: null, sessionId: 's1' }
+  const states = (feed: ReturnType<typeof activityFeed>, stateStartedAt = 42) =>
+    feed
+      .snapshot(worktree, [{ ...chat, stateStartedAt }, { ...chat, sessionId: 's2' }])!
+      .agents.map((a) => a.state)
+  const { terminalId, ...report } = { ...failure, sessionId: 's1' }
+  feed.onStatus(report)
+  assert.deepEqual(states(feed), ['failed', 'done'])
+  assert.deepEqual(states(activityFeed(saved)), ['failed', 'done'], 'remembered')
+  assert.deepEqual(states(feed, 90), ['done', 'done'], 'a later run succeeded')
+  feed.onStatus({ ...report, mainAgent: { ...failure.mainAgent, outcome: 'success' } })
+  assert.deepEqual(states(feed), ['done', 'done'])
 })
 
 test('a new outcome replaces a failure, a report without an outcome does not', () => {
