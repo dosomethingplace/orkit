@@ -18,9 +18,9 @@
       ],
       "releases": [
         {
-          "version": "0.4.0",
-          "commit": "c4f2868822a38b6974cadc5d86c9bd3570ce809e",
-          "contentHash": "6a529dbbc753e911a9b65c12b09ca156edbff7b10ff35cacac65c566e369bfe6",
+          "version": "0.4.1",
+          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
+          "contentHash": "9264f65e30946abc63913f319372b338bc88b9031b7d17c79fb3c19228ebe65f",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Tide",
@@ -58,6 +58,50 @@
               "height": 1000
             }
           },
+          "themePreview": [
+            {
+              "label": "Orkit Tide · Deep",
+              "base": "dark",
+              "background": "#10161C",
+              "foreground": "#EDF2F3",
+              "accent": "#FF6939",
+              "surface": "#0A1015"
+            },
+            {
+              "label": "Orkit Tide · Salt",
+              "base": "light",
+              "background": "#FCFAF5",
+              "foreground": "#1A232B",
+              "accent": "#B83D13",
+              "surface": "#F3F0E9"
+            }
+          ]
+        },
+        {
+          "version": "0.4.0",
+          "commit": "c4f2868822a38b6974cadc5d86c9bd3570ce809e",
+          "contentHash": "6a529dbbc753e911a9b65c12b09ca156edbff7b10ff35cacac65c566e369bfe6",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Tide",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Salt"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Salt"
+            }
+          ],
           "themePreview": [
             {
               "label": "Orkit Tide · Deep",
@@ -313,9 +357,9 @@
       ],
       "releases": [
         {
-          "version": "0.4.0",
-          "commit": "c4f2868822a38b6974cadc5d86c9bd3570ce809e",
-          "contentHash": "032ca4548b479fdf205423f0a5ce3123946b5936ddb2a01abffcd3f69d57af01",
+          "version": "0.4.1",
+          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
+          "contentHash": "415e967fed41050f6a54eb78447a46011bf7bf6b88d34f964089ba4c3b76e722",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Reef",
@@ -341,6 +385,20 @@
               "height": 1000
             }
           }
+        },
+        {
+          "version": "0.4.0",
+          "commit": "c4f2868822a38b6974cadc5d86c9bd3570ce809e",
+          "contentHash": "032ca4548b479fdf205423f0a5ce3123946b5936ddb2a01abffcd3f69d57af01",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Reef",
+          "contributes": [
+            {
+              "kind": "iconThemes",
+              "name": "Orkit Reef"
+            }
+          ]
         },
         {
           "version": "0.3.0",
@@ -428,9 +486,9 @@
       ],
       "releases": [
         {
-          "version": "0.13.0",
-          "commit": "c4f2868822a38b6974cadc5d86c9bd3570ce809e",
-          "contentHash": "a81a91b8d9105234ef86747e976f3b5dc0b0b55a71dde225b3394f54e26f8bbd",
+          "version": "0.13.1",
+          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
+          "contentHash": "397885f472cc7b44c75e153b4591771a4da00f9bc4325cacaa093b4785ab5dab",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -476,6 +534,24 @@
               }
             ]
           }
+        },
+        {
+          "version": "0.13.0",
+          "commit": "c4f2868822a38b6974cadc5d86c9bd3570ce809e",
+          "contentHash": "a81a91b8d9105234ef86747e976f3b5dc0b0b55a71dde225b3394f54e26f8bbd",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "0.12.0",
