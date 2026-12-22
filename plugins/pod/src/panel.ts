@@ -282,8 +282,10 @@ function lookAgainLater() {
   if (!document.hidden && !timer && board?.agents.length) round = setTimeout(refresh, 30000)
 }
 document.addEventListener('visibilitychange', () => {
+  // A read under way finishes, or is given up on, either way.
+  if (reading) return
   if (document.hidden) clearTimeout(round)
-  else if (!timer && !reading) void refresh()
+  else if (!timer) void refresh()
 })
 // A person who presses Refresh or opens another workspace does not wait for the read under way.
 async function refresh() {
@@ -293,6 +295,8 @@ async function refresh() {
   clearTimeout(timer)
   clearTimeout(round)
   timer = undefined
+  // Orca takes two minutes to give up on a call without an answer. A slow answer needs a few seconds.
+  round = setTimeout(refresh, 15000)
   try {
     await load(token)
   } finally {

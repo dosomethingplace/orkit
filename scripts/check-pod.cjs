@@ -687,6 +687,80 @@ describe('Pod panel', { concurrency: 4 }, () => {
       assert.equal(await calls(page), last, 'and stop with the news')
     })
 
+  // Orca gives up on a call without an answer after two minutes.
+  const leaveUnanswered = (page, count) =>
+    page.evaluate((count) => {
+      const { call } = window.orca.host
+      window.calls = 0
+      window.orca.host.call = async (...args) => {
+        if (count-- <= 0) return call(...args)
+        window.calls++
+        await new Promise((resolve) => setTimeout(resolve, 120000))
+        throw Object.assign(Error('timeout'), { code: 'timeout', retryable: true })
+      }
+    }, count)
+
+  for (const [count, limit, news] of [
+    [1, 20000, true],
+    [3, 60000, true],
+    [1, 20000, false]
+  ])
+    test(`${count} unanswered in a row ${news ? 'and more' : 'without'} news do not hold up the panel`, async (t) => {
+      const page = await open(t, ['working', 'working'], { reduced: true })
+      await leaveUnanswered(page, count)
+      await page.evaluate((news) => {
+        window.report(1)
+        if (news) window.news = setInterval(() => window.report(1), 2000)
+      }, news)
+      await page.clock.runFor(1000)
+      // Without news, only a new read can tell.
+      await page.evaluate((news) => {
+        if (news) window.become(0, 'waiting')
+        else window.agents[0].state = 'waiting'
+      }, news)
+      let waited = 0
+      while (waited < 400000 && !(await headings(page)).includes('Needs attention1')) {
+        await page.clock.runFor(500)
+        waited += 500
+      }
+      if (process.env.POD_TIMES) console.log(`${count} unanswered, news ${news}: ${waited} ms`)
+      assert.ok(waited <= limit, 'shown after ' + waited + ' ms')
+      await page.evaluate(() => clearInterval(window.news))
+      await page.clock.runFor(1000)
+      const last = await calls(page)
+      await page.clock.runFor(25000)
+      assert.equal(await calls(page), last, 'no timer is left')
+      // The calls given up on fail in the end, which is no news anymore.
+      await page.clock.runFor(120000)
+      assert.equal(await page.textContent('#message'), '')
+      assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    })
+
+  test('a read without an answer does not outlast the time a panel is hidden', async (t) => {
+    const page = await open(t, ['working', 'working'], { reduced: true })
+    await leaveUnanswered(page, 1)
+    await report(page, 1)
+    await show(page, false)
+    await page.evaluate(() => (window.agents[0].state = 'waiting'))
+    await page.clock.runFor(20000)
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    const last = await calls(page)
+    await page.clock.runFor(60000)
+    assert.equal(await calls(page), last, 'and then a hidden panel rests')
+  })
+
+  test('a slow read is not cut short while its answers come', async (t) => {
+    const page = await open(t, ['working', 'working'], { reduced: true })
+    await page.evaluate(() => {
+      window.latency = { 'workspace.readContext': 3000, 'agents.list': 3000 }
+      window.calls = 0
+      window.become(0, 'waiting')
+    })
+    await page.clock.runFor(6400)
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    assert.equal(await calls(page), 2)
+  })
+
   test('news during a read that Orca refuses waits as long as Orca asks', async (t) => {
     const page = await open(t, ['working', 'working'], { reduced: true })
     await page.evaluate(() => {
@@ -798,12 +872,13 @@ describe('Pod panel', { concurrency: 4 }, () => {
           window.running--
         }
       }
-      window.latency = { 'agents.list': 40000 }
+      // Slow, but not so slow that Pod gives up on it.
+      window.latency = { 'agents.list': 12000 }
     })
-    // The next look is due while this read is still under way.
+    // The panel hides and shows again while this read is still under way.
     await page.clock.runFor(25000)
     await page.click('#refresh')
-    await page.clock.runFor(31000)
+    await page.clock.runFor(6000)
     await show(page, false)
     await show(page, true)
     await page.clock.runFor(100000)
