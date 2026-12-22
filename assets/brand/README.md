@@ -57,7 +57,17 @@ Plugin names and the Deep and Salt labels are [Figtree](https://fonts.google.com
 - Every cover has one motif in front of the sun: a fin for Tide, coral for Reef, a pod of three orcas for Pod. The logo, name and samples share a left edge at x = 82.
 - The lower half shows Deep and Salt side by side, with the plugin's real colors, icons or panel.
 - Catalog icons show the suitcase orca on the plugin's color.
-- Reef's file icons use a 16-unit grid and flat shapes. Judge them at 12 px, the size in Orca's file tree.
+
+### Reef icons
+
+Reef's icons use a 16-unit grid and flat shapes. Judge them at 12 px, the size in Orca's file tree, on both water colors.
+
+- Draw a picture when the name or the job of a file brings a sea creature or one clear object to mind, like the crab for Rust, the scallop for shell scripts and the crown for Nim.
+- Otherwise use a label, a tile with a dorsal fin and one to three letters, like TS, GO and ELM. Take the color from the language when you can, and keep labels with similar letters apart by color.
+- Do not follow an official logo. Put the two side by side, large and at 12 px. If the logo comes to mind first, draw something else.
+- Give each language its own icon. What a file is for comes first, so tests, settings and lockfiles look the same in every language.
+- Folders share one shape with a fin and differ by color. Do not add open folders, because the arrow in the tree shows that. Files that Reef does not know get a page with a fin.
+- Give the main color of a new icon a contrast of at least 3:1 on both water colors.
 
 ## Sources and export
 
