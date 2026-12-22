@@ -18,9 +18,9 @@
       ],
       "releases": [
         {
-          "version": "0.4.1",
-          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
-          "contentHash": "9264f65e30946abc63913f319372b338bc88b9031b7d17c79fb3c19228ebe65f",
+          "version": "1.0.0",
+          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
+          "contentHash": "222061c0893a8de33bfd812ccdbf51efcc7029eae2774ed88f736fe6827be2dc",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Tide",
@@ -53,11 +53,55 @@
             "cover": {
               "path": "plugins/tide/images/cover.png",
               "alt": "Deep and Salt editor palettes against the Orkit swell.",
-              "sha256": "61c3bf6e5ad5774011dc40d4ecea0f294dec4be1d3486e35a922d465aa62ca41",
+              "sha256": "3ae58684612e1ea8e59d39f6b34299ab9b1985bd2ec282dd235891080a5da7ea",
               "width": 1600,
               "height": 1000
             }
           },
+          "themePreview": [
+            {
+              "label": "Orkit Tide · Deep",
+              "base": "dark",
+              "background": "#10161C",
+              "foreground": "#EDF2F3",
+              "accent": "#FF6939",
+              "surface": "#0B1F2E"
+            },
+            {
+              "label": "Orkit Tide · Salt",
+              "base": "light",
+              "background": "#FCFAF5",
+              "foreground": "#1A232B",
+              "accent": "#B83D13",
+              "surface": "#DFF6F1"
+            }
+          ]
+        },
+        {
+          "version": "0.4.1",
+          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
+          "contentHash": "9264f65e30946abc63913f319372b338bc88b9031b7d17c79fb3c19228ebe65f",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Tide",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Salt"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Salt"
+            }
+          ],
           "themePreview": [
             {
               "label": "Orkit Tide · Deep",
@@ -357,9 +401,9 @@
       ],
       "releases": [
         {
-          "version": "0.4.1",
-          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
-          "contentHash": "415e967fed41050f6a54eb78447a46011bf7bf6b88d34f964089ba4c3b76e722",
+          "version": "1.0.0",
+          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
+          "contentHash": "8dc61c7e9a8c3dc6c8a0b7168ced75a6b0201a92fdf732b4716c228264573570",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Reef",
@@ -380,11 +424,25 @@
             "cover": {
               "path": "plugins/marks/images/cover.png",
               "alt": "Orkit Reef file and folder icons on dark and light backgrounds, labelled Deep and Salt.",
-              "sha256": "11c086463fff6336f0d7274280f0da52a05d91d6b38d63abf7fe2bbb72f988de",
+              "sha256": "3cb4c36b28292af1791a283837e6ae49efec42cfc562d628d701694b3de36b50",
               "width": 1600,
               "height": 1000
             }
           }
+        },
+        {
+          "version": "0.4.1",
+          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
+          "contentHash": "415e967fed41050f6a54eb78447a46011bf7bf6b88d34f964089ba4c3b76e722",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Reef",
+          "contributes": [
+            {
+              "kind": "iconThemes",
+              "name": "Orkit Reef"
+            }
+          ]
         },
         {
           "version": "0.4.0",
@@ -486,9 +544,9 @@
       ],
       "releases": [
         {
-          "version": "0.13.1",
-          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
-          "contentHash": "397885f472cc7b44c75e153b4591771a4da00f9bc4325cacaa093b4785ab5dab",
+          "version": "1.0.0",
+          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
+          "contentHash": "7aa56462b243d71c00f658507be99713d3de6007ef855110a66838e8547ca3b7",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -521,19 +579,37 @@
               {
                 "path": "plugins/pod/images/panel-deep.png",
                 "alt": "Two Pod panels in Deep, with three and with seven agents. Those that need attention lead the list, and their orcas wait at the surface with a question mark.",
-                "sha256": "a86636b54975aa9e724ba54cf57847139af2156842acba5b482d13bae20539a8",
+                "sha256": "d587288bd4d07c887bd2dc2e56a4cd6023e3d737780a1c3908146b8ba27246ef",
                 "width": 1600,
                 "height": 1000
               },
               {
                 "path": "plugins/pod/images/panel-salt.png",
                 "alt": "Two Pod panels in Salt. The same blue orca swims while its agent works and rests in a bubble once it is done. Its selected row shows its name and traits.",
-                "sha256": "0d0df1061fb03bf1f1cff6e30261f42f88b5dcf163ef5f92bdb61c853750fc12",
+                "sha256": "7a6baa8eddeba54a9fa4dba7ff6fea5b4bf2b336647c67c9e19d890eb50742c9",
                 "width": 1600,
                 "height": 1000
               }
             ]
           }
+        },
+        {
+          "version": "0.13.1",
+          "commit": "41d7a1d05c350504d3d2e5abb0d2082033317fc6",
+          "contentHash": "397885f472cc7b44c75e153b4591771a4da00f9bc4325cacaa093b4785ab5dab",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "0.13.0",
