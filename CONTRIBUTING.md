@@ -29,6 +29,10 @@ orca plugin dev unload ./plugins/marks --json
 orca plugin dev unload ./plugins/pod --json
 ```
 
+To keep the released plugins installed next to yours, run `npm run dev:plugins`. It copies all three to `~/Library/Application Support/orkit-dev`, names them Orkit Tide Dev, Orkit Reef Dev and Orkit Pod Dev, and asks Orca to read them again. The first time, run the load commands it prints, approve Pod, and unload the folders above.
+
+To try another workspace, run the same command there. The folders stay the same, so your theme choices and Pod’s approval stay too, unless Pod asks for new access. Never release from the copies.
+
 Tide pairs app and terminal themes by name and mode. Reef maps filenames, extensions and folders to 16-unit SVGs. Pod draws its ocean on a canvas, and its labels in six languages are in [strings.ts](plugins/pod/src/strings.ts).
 
 ## Preview and test
@@ -43,7 +47,7 @@ npm run check
 
 It has four parts, which you can also run on their own.
 
-- `npm test` checks palette contrast, theme pairing, plugin and theme IDs, icon mappings, README links and numbers, and the shared colors in the brand guide, and runs Pod’s unit tests.
+- `npm test` checks palette contrast, theme pairing, plugin and theme IDs, icon mappings, README links and numbers, the shared colors in the brand guide, and that development names stay out of releases, and runs Pod’s unit tests.
 - `npm run test:icons` opens every Reef icon in Chromium and finds files that are broken or empty.
 - `npm run test:panel` opens the real Pod panel in Chromium with a stand-in for Orca and uses it like a person would.
 - `node scripts/preview.mjs --check` tells you when the preview data is out of date.

@@ -11,6 +11,7 @@
     "test": "node --test \"tests/*.test.mjs\" && node scripts/test-pod.mjs",
     "test:icons": "node scripts/check-icons.cjs",
     "test:panel": "node scripts/check-pod.cjs",
+    "dev:plugins": "node scripts/dev-plugins.mjs",
     "types": "orca plugin types ./plugins/pod && tsc -p plugins/pod"
   },
   "devDependencies": {
