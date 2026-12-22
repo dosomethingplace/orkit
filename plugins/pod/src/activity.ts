@@ -24,7 +24,9 @@ function displayName(agent: string | null) {
 }
 
 // Agents put a status sign before their terminal title, such as ✳ or a spinner. Pod shows the status.
-const bare = (title: string) => title.replace(/^[✳✦⏲◇✋▲◐-◓\u2800-\u28ff\ufe0f\s]+/, '').trim()
+// The plain signs * and . count only before a space, so .env stays whole.
+const bare = (title: string) =>
+  title.replace(/^(?:[✳✦⏲◇✋▲◐-◓\u2800-\u28ff\ufe0f\s]|[*.]\s)+/, '').trim()
 
 export function activityFeed(
   saved: Record<string, number> = {},

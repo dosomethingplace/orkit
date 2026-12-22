@@ -56,6 +56,13 @@ test('leaves the title empty when Orca has none or only repeats the agent', () =
     'Claude Code hooks',
     '#42 → done'
   ])
+  // Orca marks a resting Claude Code with an asterisk and a busy one with a period.
+  assert.deepEqual(titles('claude', '* Claude Code', '. Claude Code', '* Fix login'), ['', '', 'Fix login'])
+  assert.deepEqual(titles('claude', '.env cleanup', '*args rename', '... and more'), [
+    '.env cleanup',
+    '*args rename',
+    '... and more'
+  ])
 })
 
 test('reports a live failure in a Git worktree, only for its terminal and that run', () => {
