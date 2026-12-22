@@ -89,23 +89,23 @@ Review the diff and commit the catalog on its own. The catalog pins the first co
 
 ## Publish
 
-The [community directory](https://orca.dev/plugins/qpwoei0123/orkit) lists whatever the newest `vX.Y.Z` tag contains. One tag covers all three plugins, so its number must be higher than every earlier tag, even when the plugin that changed has a lower version. After `v0.12.0`, an update to Tide alone ships as `v0.12.1` or later. Never move a pushed tag. The directory keeps the first commit it saw for each version.
+The [community directory](https://orca.dev/plugins/qpwoei0123/orkit) lists whatever the newest `vX.Y.Z` tag contains. One tag covers all three plugins, so its number must be higher than every earlier tag, even when the plugin that changed has a lower version. After `v0.13.0`, an update to Tide alone ships as `v0.13.1` or later. Never move a pushed tag. The directory keeps the first commit it saw for each version.
 
 Both commits must be on `main` before you tag, because the Orkit catalog and Pod’s README picture are read from there. Check that `git status` is clean, then bring them over, tag the catalog commit and push both together.
 
 ```sh
 git switch main
 git merge --ff-only <branch>
-git tag -a v0.12.0 -m "Orkit v0.12.0"
-git push --atomic origin main v0.12.0
+git tag -a v0.13.0 -m "Orkit v0.13.0"
+git push --atomic origin main v0.13.0
 ```
 
 Build one ZIP per plugin, named after that plugin’s own version. Reef’s folder is still called `marks`. These commands write the ZIPs next to the repository, so they cannot end up in a commit.
 
 ```sh
-git archive --format=zip -o ../orkit-tide-v0.3.0.zip v0.12.0:plugins/tide
-git archive --format=zip -o ../orkit-reef-v0.3.0.zip v0.12.0:plugins/marks
-git archive --format=zip -o ../orkit-pod-v0.12.0.zip v0.12.0:plugins/pod
+git archive --format=zip -o ../orkit-tide-v0.4.0.zip v0.13.0:plugins/tide
+git archive --format=zip -o ../orkit-reef-v0.4.0.zip v0.13.0:plugins/marks
+git archive --format=zip -o ../orkit-pod-v0.13.0.zip v0.13.0:plugins/pod
 ```
 
 Check the listing page, usually within an hour, before you push another tag. A tag replaced too soon is never listed, as happened with `v0.2.1`. Then write a GitHub release that names the version of each changed plugin, and attach the three ZIPs. Installed copies update by themselves once the listing is 12 hours old.
