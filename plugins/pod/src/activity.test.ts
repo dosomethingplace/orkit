@@ -341,6 +341,52 @@ test('an event without a terminal still tells which session failed, and that it 
   assert.equal(state(), 'done')
 })
 
+test('one session in two terminals: work in one leaves the failure of the other', () => {
+  const first = { ...finished, sessionId: 's1' }
+  // The second terminal reports before or after Orca lists it, and then works or fails too.
+  for (const listed of [true, false])
+    for (const state of ['working', 'done'] as const) {
+      let saved = {}
+      const feed = activityFeed({}, (failures) => (saved = failures))
+      const states = (rows: (typeof first | (Omit<typeof first, 'state'> & { state: typeof state }))[]) =>
+        feed.snapshot(worktree, rows)!.agents.map((a) => a.state)
+      const report = { ...failure, sessionId: 's1' }
+      feed.onStatus(report)
+      assert.deepEqual(states(listed ? [first, { ...first, terminalId: 't2' }] : [first]).slice(0, 1), ['failed'])
+      const outcome = state === 'done' ? { outcome: 'failure' as const } : {}
+      const mainAgent = { state, stateStartedAt: 60, ...outcome }
+      feed.onStatus({ ...report, terminalId: 't2', receivedAt: 61, state, mainAgent })
+      const second = { ...first, terminalId: 't2', state, stateStartedAt: 60 }
+      const both = ['failed', state === 'done' ? 'failed' : 'working']
+      assert.deepEqual(states([first, second]), both)
+      assert.deepEqual(states([first]), ['failed'], 'also once the second one is closed')
+      const reopened = activityFeed(JSON.parse(JSON.stringify(saved)))
+      assert.equal(reopened.snapshot(worktree, [first, second])!.agents[0].state, 'failed', 'remembered')
+      // The first one works again itself.
+      feed.onStatus({ ...report, state: 'working', mainAgent: { state: 'working', stateStartedAt: 70 } })
+      assert.equal(states([first, second])[0], 'done')
+    }
+})
+
+test('a failure that moved on does not stay behind, and a new one in the old terminal counts', () => {
+  const feed = activityFeed()
+  const states = (rows: Parameters<typeof feed.snapshot>[1]) =>
+    feed.snapshot(worktree, rows)!.agents.map((a) => a.state)
+  const report = { ...failure, sessionId: 's1' }
+  const working = { state: 'working' as const, stateStartedAt: 60 }
+  const elsewhere = { ...report, terminalId: 't9', receivedAt: 61, state: 'working' as const, mainAgent: working }
+  feed.onStatus(report)
+  feed.onStatus(elsewhere)
+  // Whoever is in the old terminal now, nothing says that it is the session that failed.
+  const unknown = { ...finished, sessionId: null }
+  assert.deepEqual(states([unknown, { ...finished, ...working, terminalId: 't9', sessionId: 's1' }]), ['done', 'working'])
+
+  feed.onStatus(report)
+  feed.onStatus(elsewhere)
+  feed.onStatus({ ...report, receivedAt: 80 })
+  assert.deepEqual(states([unknown]), ['failed'])
+})
+
 test('a failure never moves to another agent in the same terminal', () => {
   const feed = activityFeed()
   feed.onStatus({ ...failure, sessionId: 's1' })

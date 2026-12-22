@@ -63,6 +63,9 @@ export function activityFeed(
   // terminal after a restart. An event names its workspace by a different id than readContext does.
   // A chat whose agent never started has neither. Its failure goes by its workspace and start time.
   const failures = new Map(Object.entries(saved))
+  // Failures of a session that has since reported from another terminal, by the one that failed. Either
+  // Orca gave the agent a new terminal, or the session is open in two. Only the next list can tell.
+  const moved = new Map<string, { terminalId: string; sessionId: string }>()
   // The chats last seen in each workspace.
   const chats = new Map<string, Chat[]>()
   // What the last event told about each pane without a terminal. The list never names a chat's pane.
@@ -77,8 +80,12 @@ export function activityFeed(
     // before its session.
     const past = [terminalId, sessionId, start]
     for (const [id, failure] of failures)
-      if (sessionId && Array.isArray(failure) && failure[1] === sessionId) past.push(id)
-    if (!terminalId) {
+      if (sessionId && Array.isArray(failure) && failure[1] === sessionId) {
+        if (!terminalId) past.push(id)
+        else if (id !== terminalId) moved.set(id, { terminalId, sessionId })
+      }
+    if (terminalId) moved.delete(terminalId)
+    else {
       const last = panes.get(event.paneKey)
       if (last) past.push(at(last.start))
       panes.delete(event.paneKey)
@@ -100,9 +107,19 @@ export function activityFeed(
     save(Object.fromEntries(failures))
   }
 
+  // A failure stays with a terminal that is still listed beside the one its session reported from.
+  function settle(rows: Row[]) {
+    for (const [id, { terminalId, sessionId }] of moved) {
+      if (!rows.some((row) => row.terminalId === terminalId)) continue
+      moved.delete(id)
+      if (rows.some((row) => row.terminalId === id && row.sessionId === sessionId)) continue
+      if (failures.delete(id)) save(Object.fromEntries(failures))
+    }
+  }
+
   // Whether the last run of an agent failed. A later one starts after the failure was received.
   function hasFailed({ terminalId, sessionId, stateStartedAt }: Row, rows: Row[]) {
-    const kept = failures.get(terminalId || '')
+    const kept = moved.has(terminalId || '') ? undefined : failures.get(terminalId || '')
     const [at, session] = Array.isArray(kept) ? kept : [kept, undefined]
     // Another agent may have taken over the terminal.
     if (at && stateStartedAt <= at && (!session || !sessionId || session === sessionId)) return true
@@ -191,6 +208,7 @@ export function activityFeed(
     const id = placeOf(ws)
     if (!ws || !id) return null
     const seeds = agents && recognise(id, agents)
+    settle(agents ?? [])
     const failedEarly = neverStarted(ws.workspaceId, agents ?? [])
     const keys = new Set<string>()
     return {
