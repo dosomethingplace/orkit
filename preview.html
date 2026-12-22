@@ -103,7 +103,7 @@ footer{font-size:12px}
       <div id="editor">
 <pre id="code"><span><i>// Read the tide at sunrise.</i></span><span><em>export function</em> <u>forecast</u>(m<b class="mark">:</b> <b class="type">number</b>) {</span><span>  <em>const</em> level <b class="mark">=</b> m <b class="mark">&gt;</b> <strong>2.4</strong> <b class="mark">?</b> <s>'high'</s> <b class="mark">:</b> <s>'low'</s></span><span>  <em>return</em> { level<b class="mark">,</b> m }</span><span>}</span><span> </span><span><em>const</em> tide <b class="mark">=</b> <u>forecast</u>(<strong>3.8</strong>)</span><span>console<b class="mark">.</b><u>log</u>(tide<b class="mark">.</b><b class="prop">level</b>)</span></pre>
 <pre id="diff" hidden><span>  <i>// Read the tide at sunrise.</i></span><span>  export function forecast(m: number) {</span><span class="del">-   const level = m &gt; 2 ? 'high' : 'low'</span><span class="add">+   const level = m &gt; 2.4 ? 'high' : 'low'</span><span class="del">-   return { level }</span><span class="add">+   return { level, m }</span><span>  }</span></pre>
-        <div id="icons" hidden aria-label="File icons. An arrow marks an open folder."></div>
+        <div id="icons" hidden aria-label="File and folder icons"></div>
       </div>
       <div class="terminal-head">TERMINAL<div id="swatch"></div></div>
       <div class="shell"><b>~/orkit</b> <span>❯</span> node src/tide.ts<br>high<br><b>~/orkit</b> <span>❯</span> <mark></mark></div>
@@ -128,9 +128,9 @@ function glyph(file) {
   return image
 }
 for (const [file, name, style] of [
-  ['source-open','src'], ['ts','tide.ts','child active'], ['jsx','Wave.tsx','child'],
+  ['source','src'], ['ts','tide.ts','child active'], ['jsx','Wave.tsx','child'],
   ['css','tide.css','child'], ['test','tide.test.ts','child'], ['assets','assets'],
-  ['docs','docs'], ['quiet','node_modules'], ['folder','plugins'], ['git','.gitignore'], ['orkit','orca-catalog.json'],
+  ['docs','docs'], ['quiet','node_modules'], ['folder','waves'], ['git','.gitignore'], ['orkit','orca-catalog.json'],
   ['package','package.json'], ['readme','README.md'], ['config','tsconfig.json']
 ]) {
   const row = document.createElement('div')
@@ -142,7 +142,7 @@ for (const file of icons) {
   const name = file.slice(0,-4)
   const tile = document.createElement('div')
   tile.title = name
-  tile.append(glyph(name),name.replace('test-folder','tests').replace('-open',' ↗'))
+  tile.append(glyph(name),name.replace('test-folder','tests'))
   byId('icons').append(tile)
 }
 for (const color of ['red','yellow','green','cyan','blue','magenta']) {

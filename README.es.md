@@ -14,7 +14,7 @@
 | [Orkit Tide](plugins/tide/README.es.md) | [Orkit Reef](plugins/marks/README.es.md) | [Orkit Pod](plugins/pod/README.es.md) |
 | --- | --- | --- |
 | [![Resaltado de sintaxis y paletas de la terminal en Deep y Salt](plugins/tide/images/cover.png)](plugins/tide/README.es.md) | [![Iconos de archivos y carpetas sobre fondos claros y oscuros](plugins/marks/images/cover.png)](plugins/marks/README.es.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Orkit Pod en Deep y Salt. Una orca espera en la superficie rodeada de ondas naranjas, otras nadan y dos duermen en burbujas."></picture>](plugins/pod/README.es.md) |
-| Dos temas, Deep para el modo oscuro y Salt para el claro, con paletas a juego para la terminal. | 43 iconos SVG para archivos y carpetas. | Cada agente es una orca: mira cómo nada mientras trabaja. |
+| Dos temas, Deep para el modo oscuro y Salt para el claro, con paletas a juego para la terminal. | 94 iconos SVG para archivos y carpetas, con uno propio para cada lenguaje. | Cada agente es una orca: mira cómo nada mientras trabaja. |
 | [Instalar Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Instalar Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Instalar Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 
 ## Instalar

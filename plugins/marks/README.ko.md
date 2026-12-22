@@ -10,15 +10,18 @@
 
 [Reef 설치](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
-16×16 그리드에 그린 SVG 아이콘 43개를 파일 이름 97개, 확장자 217개, 폴더 이름 52개에 연결했습니다. 밝은 화면과 어두운 화면에서 같은 아이콘을 씁니다.
+16×16 그리드에 그린 SVG 아이콘 94개를 파일 이름 106개, 확장자 321개, 폴더 이름 81개에 연결했습니다. 밝은 화면과 어두운 화면에서 같은 아이콘을 씁니다.
+
+언어마다 아이콘이 다릅니다. Rust는 꽃게, Swift는 날치처럼 바다 생물로 그린 것도 있고, TypeScript와 Go처럼 지느러미 달린 이름표에 글자를 넣은 것도 있습니다. 폴더는 열어도 아이콘이 바뀌지 않고, 열렸는지는 옆의 화살표로 알 수 있습니다.
 
 | 대상 | 아이콘 |
 | --- | --- |
 | `orca-plugin.json`, `orca-catalog.json` | [Orkit 심볼](icons/orkit.svg) |
 | `tide.ts`, `tide.test.ts` | [TypeScript](icons/ts.svg) · [테스트](icons/test.svg) |
-| `src`, `lib`, `components` | [닫힌 소스 폴더](icons/source.svg) · [열린 소스 폴더](icons/source-open.svg) |
+| `tide.rs`, `tide.py`, `tide.swift` | [Rust](icons/rust.svg) · [Python](icons/python.svg) · [Swift](icons/swift.svg) |
+| `src`, `lib`, `components` | [소스 폴더](icons/source.svg) |
 | `node_modules`, `dist`, `build` | [자동 생성 폴더](icons/quiet.svg) |
-| 그 외 파일과 폴더 | [파일](icons/file.svg) · [폴더](icons/folder.svg) · [열린 폴더](icons/folder-open.svg) |
+| 그 외 파일과 폴더 | [파일](icons/file.svg) · [폴더](icons/folder.svg) |
 
 Orca에서 설치하면 바로 적용됩니다. 명령어나 에이전트로 설치했다면 **설정 → 모양 → 아이콘 테마**에서 **Orkit Reef**를 고릅니다. Tide 없이도 쓸 수 있습니다.
 

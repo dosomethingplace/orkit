@@ -10,15 +10,18 @@
 
 [Reef をインストール](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
-Reef は 16×16 のグリッドで描いた 43 個の SVG アイコンを、97 種類のファイル名、217 種類の拡張子、52 種類のフォルダー名に割り当てます。ライトモードとダークモードで同じアイコンを使えます。
+Reef は 16×16 のグリッドで描いた 94 個の SVG アイコンを、106 種類のファイル名、321 種類の拡張子、81 種類のフォルダー名に割り当てます。ライトモードとダークモードで同じアイコンを使えます。
+
+アイコンは言語ごとに違います。Rust のカニや Swift のトビウオのような海の生き物もあれば、TypeScript や Go のように、ひれの付いた札に文字を入れたものもあります。フォルダーは開いてもアイコンが変わらず、開いているかどうかは横の矢印でわかります。
 
 | 対象 | アイコン |
 | --- | --- |
 | `orca-plugin.json`, `orca-catalog.json` | [Orkit シンボル](icons/orkit.svg) |
 | `tide.ts`, `tide.test.ts` | [TypeScript](icons/ts.svg) · [テスト](icons/test.svg) |
-| `src`, `lib`, `components` | [閉じたソースフォルダー](icons/source.svg) · [開いたソースフォルダー](icons/source-open.svg) |
+| `tide.rs`, `tide.py`, `tide.swift` | [Rust](icons/rust.svg) · [Python](icons/python.svg) · [Swift](icons/swift.svg) |
+| `src`, `lib`, `components` | [ソースフォルダー](icons/source.svg) |
 | `node_modules`, `dist`, `build` | [自動生成フォルダー](icons/quiet.svg) |
-| その他のファイルとフォルダー | [ファイル](icons/file.svg) · [フォルダー](icons/folder.svg) · [開いたフォルダー](icons/folder-open.svg) |
+| その他のファイルとフォルダー | [ファイル](icons/file.svg) · [フォルダー](icons/folder.svg) |
 
 Orca の画面からインストールすると、すぐに適用されます。コマンドラインやエージェントでインストールした場合は、**設定 → 外観 → アイコンテーマ** で **Orkit Reef** を選びます。Reef は Tide なしでも使えます。
 

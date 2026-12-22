@@ -10,15 +10,18 @@
 
 [Install Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
-Reef maps 43 SVG icons on a 16×16 grid to 97 filenames, 217 extensions and 52 folder names. The same icons work on light and dark backgrounds.
+Reef maps 94 SVG icons on a 16×16 grid to 106 filenames, 321 extensions and 81 folder names. The same icons work on light and dark backgrounds.
+
+Each language has its own icon. Some are sea creatures, like the crab for Rust and the flying fish for Swift. Others are letters on a tile with a fin, like TypeScript and Go. An open folder keeps its icon, and the arrow next to it shows that it is open.
 
 | Example | Icons |
 | --- | --- |
 | `orca-plugin.json`, `orca-catalog.json` | [Orkit symbol](icons/orkit.svg) |
 | `tide.ts`, `tide.test.ts` | [TypeScript](icons/ts.svg) · [Test](icons/test.svg) |
-| `src`, `lib`, `components` | [Closed source folder](icons/source.svg) · [Open source folder](icons/source-open.svg) |
+| `tide.rs`, `tide.py`, `tide.swift` | [Rust](icons/rust.svg) · [Python](icons/python.svg) · [Swift](icons/swift.svg) |
+| `src`, `lib`, `components` | [Source folder](icons/source.svg) |
 | `node_modules`, `dist`, `build` | [Generated folder](icons/quiet.svg) |
-| Other files and folders | [File](icons/file.svg) · [Folder](icons/folder.svg) · [Open folder](icons/folder-open.svg) |
+| Other files and folders | [File](icons/file.svg) · [Folder](icons/folder.svg) |
 
 Installing Reef in Orca turns it on. If you installed it from the command line or with an agent, choose **Orkit Reef** under **Settings → Appearance → Icon theme**. Reef works without Tide.
 

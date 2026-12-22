@@ -10,15 +10,18 @@
 
 [Instalar o Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
-O Reef associa 43 ícones SVG desenhados em uma grade de 16×16 a 97 nomes de arquivo, 217 extensões e 52 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.
+O Reef associa 94 ícones SVG desenhados em uma grade de 16×16 a 106 nomes de arquivo, 321 extensões e 81 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.
+
+Cada linguagem tem seu próprio ícone. Alguns são animais marinhos, como o caranguejo do Rust e o peixe-voador do Swift. Outros são letras em uma etiqueta com barbatana, como TypeScript e Go. Uma pasta aberta mantém o ícone, e a seta ao lado mostra que ela está aberta.
 
 | Exemplo | Ícones |
 | --- | --- |
 | `orca-plugin.json`, `orca-catalog.json` | [Símbolo do Orkit](icons/orkit.svg) |
 | `tide.ts`, `tide.test.ts` | [TypeScript](icons/ts.svg) · [Teste](icons/test.svg) |
-| `src`, `lib`, `components` | [Pasta de código fechada](icons/source.svg) · [Pasta de código aberta](icons/source-open.svg) |
+| `tide.rs`, `tide.py`, `tide.swift` | [Rust](icons/rust.svg) · [Python](icons/python.svg) · [Swift](icons/swift.svg) |
+| `src`, `lib`, `components` | [Pasta de código](icons/source.svg) |
 | `node_modules`, `dist`, `build` | [Pasta gerada](icons/quiet.svg) |
-| Outros arquivos e pastas | [Arquivo](icons/file.svg) · [Pasta](icons/folder.svg) · [Pasta aberta](icons/folder-open.svg) |
+| Outros arquivos e pastas | [Arquivo](icons/file.svg) · [Pasta](icons/folder.svg) |
 
 Ao instalar o Reef pelo Orca, ele é ativado na hora. Se você instalou pela linha de comando ou com um agente, selecione **Orkit Reef** em **Configurações → Aparência → Tema de ícones**. Você pode usar o Reef sem o Tide.
 

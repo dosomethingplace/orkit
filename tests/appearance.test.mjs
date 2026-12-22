@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { colorBlind, contrast, distance, luminance } from './color.mjs'
 
 const read = path => readFileSync(new URL('../plugins/' + path, import.meta.url), 'utf8')
@@ -184,17 +184,19 @@ for (const [language, file] of ['README.md', 'README.ko.md'].entries()) {
 }
 
 const icons = data('marks/' + marks.contributes.iconThemes[0].path)
-test('Reef distinguishes manifests, source, tests and open folders', () => {
+test('Reef distinguishes manifests, source and tests', () => {
   for (const file of ['orca-plugin.json', 'orca-catalog.json']) {
     assert.equal(icons.fileNames[file], 'icons/orkit.svg')
   }
   assert.equal(icons.fileExtensions.ts, 'icons/ts.svg')
   assert.equal(icons.fileExtensions['test.ts'], 'icons/test.svg')
-  assert.notEqual(icons.icons.folder, icons.icons['folder-open'])
-  for (const name of Object.keys(icons.folderNames)) {
-    assert.ok(icons.folderNamesExpanded[name], name)
-    assert.notEqual(icons.folderNames[name], icons.folderNamesExpanded[name])
-  }
+  for (const folder of ['src', 'tests', 'docs']) assert.notEqual(icons.folderNames[folder], icons.icons.folder, folder)
+})
+
+// Orca keeps the closed icon only when a theme has neither of these. With "folder-open" alone, src would lose its icon.
+test('Reef leaves open folders to the arrow in the tree, so an open folder keeps its icon', () => {
+  assert.equal(icons.icons['folder-open'], undefined)
+  assert.equal(icons.folderNamesExpanded, undefined)
 })
 
 // Orca lowercases the name, tries it whole, then tries each dotted suffix from the longest.
@@ -208,7 +210,7 @@ function fileIcon(name) {
 test('Reef recognises the purpose of a file before its language', () => {
   const expected = {
     config: ['vite.config.ts', 'tailwind.config.js', 'eslint.config.mjs', 'tsconfig.json', '.babelrc', '.eslintrc.cjs',
-      'CMakeLists.txt', 'main.tf'],
+      'CMakeLists.txt'],
     test: ['tide.test.mjs', 'tide.spec.cts', 'login.e2e.ts', 'vite.config.test.ts'],
     key: ['.env', '.env.local', '.env.example', '.env.staging', '.env.dev', '.env.prod', '.env.template',
       '.env.development.local', '.env.production.local', 'id_ed25519.pub'],
@@ -219,17 +221,54 @@ test('Reef recognises the purpose of a file before its language', () => {
     java: ['build.gradle.kts', 'settings.gradle.kts'],
     ts: ['tide.ts', 'config.ts'],
     json: ['data.json', 'site.webmanifest'],
-    code: ['tide.proto', 'Main.hs'],
-    file: ['notes.txt', 'unknown.zzz']
+    terraform: ['main.tf'],
+    protobuf: ['tide.proto'],
+    haskell: ['Main.hs'],
+    text: ['notes.txt'],
+    file: ['unknown.zzz']
   }
   for (const [icon, names] of Object.entries(expected)) {
     for (const name of names) assert.equal(fileIcon(name), 'icons/' + icon + '.svg', name)
   }
 })
 
+// The names that Reef 0.4.0 gave an icon other than the plain file or folder. The list stays as it is.
+test('Reef still recognises every name that 0.4.0 recognised', () => {
+  const known = JSON.parse(readFileSync(new URL('./fixtures/reef-0.4.0-names.json', import.meta.url), 'utf8'))
+  assert.deepEqual(Object.values(known).map(names => names.length), [97, 213, 52])
+  const files = [...known.files, ...known.extensions.map(end => 'tide.' + end)]
+  assert.deepEqual(files.filter(name => fileIcon(name) === icons.icons.file), [])
+  assert.deepEqual(known.folders.filter(name => (icons.folderNames[name] ?? icons.icons.folder) === icons.icons.folder), [])
+})
+
+test('Reef gives each widely used language an icon of its own', () => {
+  const owner = {}
+  for (const name of ['tide.ts', 'tide.js', 'Tide.tsx', 'tide.py', 'Tide.java', 'tide.c', 'tide.h', 'tide.cpp', 'Tide.cs', 'tide.go',
+    'tide.rs', 'tide.php', 'tide.rb', 'Tide.swift', 'Tide.kt', 'tide.dart', 'Tide.scala', 'tide.m', 'tide.lua', 'tide.pl', 'tide.r',
+    'tide.jl', 'tide.ex', 'tide.erl', 'Tide.hs', 'tide.clj', 'tide.ml', 'Tide.fs', 'Tide.vb', 'tide.zig', 'tide.nix', 'Tide.sol',
+    'tide.sh', 'tide.ps1', 'tide.sql', 'tide.graphql', 'tide.proto', 'tide.tf', 'tide.html', 'tide.css', 'tide.scss',
+    'Tide.vue', 'Tide.svelte', 'tide.astro', 'tide.md', 'tide.json', 'tide.xml', 'tide.txt', 'tide.zzz']) {
+    const icon = fileIcon(name)
+    assert.equal(owner[icon], undefined, name + ' and ' + owner[icon] + ' share ' + icon)
+    owner[icon] = name
+  }
+})
+
+// https://github.com/stablyai/orca/blob/v1.4.318/docs/reference/plugin-themes.md#icon-themes
+test('Reef stays inside the limits of an Orca icon theme', () => {
+  const size = path => statSync(new URL('../plugins/marks/' + path, import.meta.url)).size
+  const maps = Object.values(icons).filter(value => typeof value === 'object')
+  const mappings = maps.flatMap(Object.values)
+  const drawings = [...new Set(mappings)].map(size)
+  assert.ok(mappings.length <= 512, mappings.length + ' mappings')
+  assert.ok(size(marks.contributes.iconThemes[0].path) <= 64 * 1024, 'theme file')
+  assert.ok(Math.max(...drawings) <= 64 * 1024, 'largest drawing')
+  assert.ok(drawings.reduce((sum, bytes) => sum + bytes) <= 4 * 1024 * 1024, 'all drawings')
+})
+
 test('Reef writes every name in lowercase, because Orca lowercases names before the lookup', () => {
   for (const key of ['fileNames', 'fileExtensions', 'folderNames', 'folderNamesExpanded']) {
-    for (const name of Object.keys(icons[key])) assert.equal(name, name.toLowerCase())
+    for (const name of Object.keys(icons[key] ?? {})) assert.equal(name, name.toLowerCase())
   }
 })
 
@@ -252,7 +291,6 @@ test('Generated folders recede and stay legible, while everyday folders keep the
   }
   for (const [name, like] of [['server', 'src'], ['hooks', 'src'], ['fixtures', 'tests'], ['fonts', 'assets'], ['examples', 'docs']]) {
     assert.equal(icons.folderNames[name], icons.folderNames[like], name)
-    assert.equal(icons.folderNamesExpanded[name], icons.folderNamesExpanded[like], name)
   }
 })
 
@@ -264,7 +302,7 @@ test('The preview page speaks English, the default language', () => {
 
 test('Every Reef mapping references a shipped 16-unit vector, with no unused drawings', () => {
   const paths = new Set(['icons', 'fileNames', 'fileExtensions', 'folderNames', 'folderNamesExpanded']
-    .flatMap(key => Object.values(icons[key])))
+    .flatMap(key => Object.values(icons[key] ?? {})))
   const files = readdirSync(new URL('../plugins/marks/icons/', import.meta.url))
     .filter(file => file.endsWith('.svg')).map(file => 'icons/' + file)
   assert.deepEqual(paths, new Set(files))
