@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 import { failedSign, roles } from '../plugins/pod/src/colors.ts'
 import { colorBlind, contrast, distance } from './color.mjs'
 
+const panel = readFileSync(new URL('../plugins/pod/src/panel.ts', import.meta.url), 'utf8')
+
 const data = path => JSON.parse(readFileSync(new URL('../plugins/tide/' + path, import.meta.url), 'utf8'))
 
 for (const [name, mode] of [['deep', 'dark'], ['salt', 'light']]) {
@@ -21,6 +23,14 @@ for (const [name, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     same(done, t['--chart-2'], 'done')
     same(done, ansi.cyan, 'done, in the terminal')
     same(focus, t['--ring'], 'focus')
+  })
+
+  // Pod's pictures show these too, because they are taken without Orca.
+  test('Pod in ' + name + ' falls back to the colors of Tide when Orca sends no theme', () => {
+    const rule = panel.split('\n').find(line => line.startsWith(name === 'deep' ? ':root{' : ':root.light{'))
+    const colors = [...rule.matchAll(/var\(--orca-([a-z-]+),(#[0-9a-f]{6})\)/g)]
+    assert.deepEqual(colors.map(match => match[1]), ['background', 'foreground', 'muted-foreground', 'border', 'accent'])
+    for (const [, token, color] of colors) assert.equal(color, t['--' + token].toLowerCase(), token)
   })
 
   test('Pod in ' + name + ' keeps its states apart for red-green color blindness', () => {
