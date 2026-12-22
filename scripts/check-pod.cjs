@@ -57,6 +57,8 @@ function standIn({ states, titles = [], chats, locale, outage, latency }) {
     Object.assign(window.agents[i], { state, stateStartedAt: Date.now() })
     window.report(i)
   }
+  // Orca also reports the workspace when a terminal opens, closes or gets another title.
+  window.renameTerminal = () => void listeners['workspace.changed']({ context: window.workspace })
   // Resolves once the panel has loaded the workspace.
   window.focusWorkspace = (workspace, agents = []) => {
     Object.assign(window, { workspace, agents })
@@ -171,6 +173,19 @@ const companions = (page) =>
 const long = 'Move the billing worker to the new queue '.repeat(3).trim()
 
 describe('Pod panel', { concurrency: 4 }, () => {
+  const other = { workspaceId: 'identity:other', displayName: 'Other', branch: 'main', terminals: [] }
+  const rowCount = (page) => page.locator('.row').count()
+  const show = (page, visible) =>
+    page.evaluate((visible) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: !visible })
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        value: visible ? 'visible' : 'hidden'
+      })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }, visible)
+  const calls = (page) => page.evaluate(() => window.calls)
+
   test('a failure in a Git worktree needs attention until the agent runs again', async (t) => {
     const page = await open(t, ['done', 'working'])
     await report(page, 0, { mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 1 } })
@@ -590,6 +605,101 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.ok(calls <= 120, calls + ' calls in ten seconds')
   })
 
+  // Every host call takes `latency`, and news keeps arriving before two of them can finish.
+  for (const [latency, every, news] of [
+    [20, 500, 'report'],
+    [300, 500, 'report'],
+    [600, 1000, 'report'],
+    [300, 200, 'report'],
+    [300, 200, 'renameTerminal']
+  ])
+    test(`${news} every ${every} ms does not hold back answers of ${latency} ms`, async (t) => {
+      const page = await open(t, ['working', 'working'], { reduced: true })
+      await page.evaluate(
+        ([latency, every, news]) => {
+          const { call } = window.orca.host
+          window.running = window.most = window.calls = 0
+          window.orca.host.call = async (...args) => {
+            window.most = Math.max(window.most, ++window.running)
+            try {
+              return await call(...args)
+            } finally {
+              window.running--
+            }
+          }
+          window.latency = { 'workspace.readContext': latency, 'agents.list': latency }
+          window.news = setInterval(() => window[news](1), every)
+        },
+        [latency, every, news]
+      )
+      // The request comes while a read is under way, which has already passed it by.
+      await page.clock.runFor(1700)
+      await page.evaluate(() => window.become(0, 'waiting'))
+      let waited = 0
+      while (waited < 6000 && !(await headings(page)).includes('Needs attention1')) {
+        await page.clock.runFor(50)
+        waited += 50
+      }
+      if (process.env.POD_TIMES) console.log(`${news} ${latency}/${every}: ${waited} ms`)
+      assert.ok(waited <= 3000, 'shown after ' + waited + ' ms')
+      await page.clock.runFor(10000 - 1700 - waited)
+      assert.ok((await calls(page)) <= 90, (await calls(page)) + ' calls in ten seconds')
+      // The last word counts, also when it comes during a read.
+      await page.evaluate(() => {
+        clearInterval(window.news)
+        window.become(0, 'done')
+      })
+      await page.clock.runFor(3000)
+      assert.deepEqual(await headings(page), ['Working1', 'Completed1'])
+      assert.equal(await page.evaluate(() => window.most), 1, 'reads never overlap')
+      const last = await calls(page)
+      await page.clock.runFor(20000)
+      assert.equal(await calls(page), last, 'and stop with the news')
+    })
+
+  test('news during a read that Orca refuses waits as long as Orca asks', async (t) => {
+    const page = await open(t, ['working', 'working'], { reduced: true })
+    await page.evaluate(() => {
+      const { call } = window.orca.host
+      window.orca.host.call = async (...args) => {
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        return call(...args)
+      }
+      window.outage = { code: 'rate_limited', retryable: true, retryAfterMs: 5000 }
+      window.report(1)
+    })
+    await page.clock.runFor(400)
+    await page.evaluate(() => window.become(0, 'waiting'))
+    await page.clock.runFor(400)
+    assert.match(page.errors.splice(0).join(), /rate_limited/)
+    await page.evaluate(() => {
+      window.outage = undefined
+      window.calls = 0
+    })
+    await page.clock.runFor(4500)
+    assert.equal(await calls(page), 0)
+    await page.clock.runFor(1500)
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+  })
+
+  test('another workspace loads at once, however slow and busy the last one was', async (t) => {
+    const page = await open(t, ['working', 'working'])
+    await page.evaluate(() => {
+      window.latency = { 'workspace.readContext': 800, 'agents.list': 800 }
+      window.report(1)
+    })
+    await page.clock.runFor(1200)
+    await page.evaluate((other) => void window.focusWorkspace(other, [window.agents[1]]), other)
+    const names = new Set()
+    for (let i = 0; i < 34; i++) {
+      // Its terminals change titles meanwhile.
+      if (i % 4 === 3) await page.evaluate(() => window.renameTerminal())
+      await page.clock.runFor(50)
+      names.add((await page.textContent('#name')) + ' ' + (await rowCount(page)))
+    }
+    assert.deepEqual([...names], ['Orkit 2', 'Other 1'])
+  })
+
   test('a failed refresh says so, keeps the pod and recovers by itself', async (t) => {
     const page = await open(t, ['working', 'done'])
     await page.evaluate(() => (window.outage = { code: 'rate_limited', retryable: true, retryAfterMs: 900 }))
@@ -609,17 +719,6 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.equal(await page.evaluate(() => window.calls), 2, 'one refresh is enough')
   })
 
-  const rowCount = (page) => page.locator('.row').count()
-  const show = (page, visible) =>
-    page.evaluate((visible) => {
-      Object.defineProperty(document, 'hidden', { configurable: true, value: !visible })
-      Object.defineProperty(document, 'visibilityState', {
-        configurable: true,
-        value: visible ? 'visible' : 'hidden'
-      })
-      document.dispatchEvent(new Event('visibilitychange'))
-    }, visible)
-  const calls = (page) => page.evaluate(() => window.calls)
   const closeFirst = (page) => page.evaluate(() => (window.calls = 0, window.agents.shift(), undefined))
 
   // Orca sends no event when a chat is closed.
@@ -745,7 +844,6 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.deepEqual(await headings(page), ['Working1'])
   })
 
-  const other = { workspaceId: 'identity:other', displayName: 'Other', branch: 'main', terminals: [] }
   test('another workspace never shows the agents of the last one', async (t) => {
     const page = await open(t, ['working', 'working'])
     await row(page, 0).click()

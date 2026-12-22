@@ -1,5 +1,5 @@
 import type { HostCallError, HostResult } from 'orca/host'
-import { activityFeed, attention, type Activity, type Board } from './activity'
+import { activityFeed, attention, placeOf, type Activity, type Board } from './activity'
 import { recall, remember } from './memory'
 import { ocean } from './ocean'
 import { strings } from './strings'
@@ -91,10 +91,13 @@ const feed = activityFeed(
 let names = new Map<string, string>()
 let board: Board | null = null
 let workspaceId: string | undefined
+let place: ReturnType<typeof placeOf> | undefined
 let timer: ReturnType<typeof setTimeout> | undefined
 let round: ReturnType<typeof setTimeout> | undefined
 let loading = 0,
   reading = false,
+  // Whether news came in during a read, which may have missed it.
+  missed = false,
   // Whether the open workspace has loaded, and whom the latest news was about.
   loaded = false,
   told: string[] = [],
@@ -254,10 +257,15 @@ function render() {
   tick()
 }
 
-// One refresh answers a burst of reports, because Orca limits how often a panel may ask.
 // Whatever is planned already stays, so a report never cuts short the wait after a refusal.
 function refreshIn(ms: number) {
   timer ??= setTimeout(refresh, ms)
+}
+// One refresh answers a burst of news, because Orca limits how often a panel may ask. News during a
+// read waits for its end. Starting over each time would never finish while news keeps coming.
+function refreshSoon() {
+  if (reading) missed = true
+  else refreshIn(250)
 }
 // Orca sends no event when a chat closes, so look again now and then while somebody can see the pod.
 // A planned refresh does that anyway, and a refusal says how long to wait.
@@ -269,9 +277,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) clearTimeout(round)
   else if (!timer && !reading) void refresh()
 })
+// A person who presses Refresh or opens another workspace does not wait for the read under way.
 async function refresh() {
   const token = ++loading
   reading = true
+  missed = false
   clearTimeout(timer)
   clearTimeout(round)
   timer = undefined
@@ -281,6 +291,7 @@ async function refresh() {
     // Unless a newer refresh has taken over.
     if (token === loading) {
       reading = false
+      if (missed) refreshIn(250)
       lookAgainLater()
     }
   }
@@ -336,11 +347,17 @@ async function load(token: number) {
 // Mention the wait only when the first answer is slow, so a normal start does not flash.
 const patience = setTimeout(() => (message.textContent = text.loading), 400)
 byId('refresh').onclick = refresh
-orca.on('workspace.changed', refresh)
+orca.on('workspace.changed', ({ context }) => {
+  const next = placeOf(context)
+  // Terminals come, go and change their titles in the same workspace.
+  if (next === place) return refreshSoon()
+  place = next
+  return refresh()
+})
 orca.on('agent.status.changed', (event) => {
   feed.onStatus(event)
   // Orca reports the agents of every workspace.
   if (workspaceId && event.workspaceListId && event.workspaceListId !== workspaceId) return
-  refreshIn(250)
+  refreshSoon()
 })
 void refresh()

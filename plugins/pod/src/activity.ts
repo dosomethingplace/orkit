@@ -10,6 +10,8 @@ export type Activity = {
   state: 'waiting' | 'blocked' | 'working' | 'done' | 'failed'
   since: number
 }
+type Workspace = HostResult<'workspace.readContext'>
+export const placeOf = (ws: Workspace) => ws && (ws.workspaceId || ws.displayName + '@' + ws.branch)
 export type Board = { id: string; name: string; agents: Activity[] }
 
 // Orca reports either state when an agent needs a person. Which one appears depends on the agent.
@@ -166,9 +168,9 @@ export function activityFeed(
   }
 
   // Leave out the agents when they could not be loaded.
-  function snapshot(ws: HostResult<'workspace.readContext'>, agents?: Row[]): Board | null {
-    if (!ws) return null
-    const id = ws.workspaceId || ws.displayName + '@' + ws.branch
+  function snapshot(ws: Workspace, agents?: Row[]): Board | null {
+    const id = placeOf(ws)
+    if (!ws || !id) return null
     const seeds = agents && recognise(id, agents)
     const failedEarly = neverStarted(ws.workspaceId, agents ?? [])
     const keys = new Set<string>()
