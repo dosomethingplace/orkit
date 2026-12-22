@@ -14,11 +14,17 @@ const code = buildSync({
   // Pod's own settings extend a file that only the Orca CLI writes.
   tsconfigRaw: {}
 }).outputFiles[0].text
-let browser
+// One browser per system setting for motion. Playwright stops emulating a setting while it closes a page.
+// A panel that is still there takes that for a change of the system, which rightly ends a person's choice.
+// With the same setting in the browser itself, closing a page changes nothing.
+let browsers
 before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
+  const launch = (setting) =>
+    chromium.launch({ executablePath: process.env.CHROME_BIN || undefined, args: ['--force-prefers-' + setting] })
+  const [full, reduced] = await Promise.all([launch('no-reduced-motion'), launch('reduced-motion')])
+  browsers = { full, reduced }
 })
-after(() => browser?.close())
+after(() => Promise.all(Object.values(browsers ?? {}).map((browser) => browser.close())))
 
 // Runs in the page. Answers like Orca 1.4.313, including the parts that are easy to get wrong:
 // events name a workspace by another id than readContext does and arrive from every workspace,
@@ -100,7 +106,7 @@ async function open(t, states, options = {}) {
   const { width = 290, height = 700, reduced, style = '', locale = 'en', titles, chats, outage, latency } = options
   let { context } = options
   if (!context) {
-    context = await browser.newContext({ viewport: { width, height } })
+    context = await browsers[reduced ? 'reduced' : 'full'].newContext({ viewport: { width, height } })
     context.setDefaultTimeout(5000)
     await context.clock.install({ time: '2026-01-01T09:00:00Z' })
     await context.clock.pauseAt('2026-01-01T09:00:01Z')
