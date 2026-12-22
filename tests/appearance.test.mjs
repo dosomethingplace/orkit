@@ -185,6 +185,32 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
   })
 }
 
+// The roles in the brand guide, by their English and Korean names, and where Tide uses them.
+const roles = [
+  ['You are here', '지금 여기', ['--tab-active', '--worktree-sidebar-active']],
+  ['Needs attention', '확인 필요', ['--chart-1']],
+  ['Failed', '실패', ['--git-decoration-deleted', '--diff-removed']],
+  ['Working', '작업 중', ['--chart-4']],
+  ['Completed', '완료', ['--chart-2', '--text-link']],
+  ['Focus', '포커스', ['--ring', '--sidebar-ring', '--worktree-sidebar-ring']],
+  ['Selection', '선택', ['--accent', '--sidebar-accent', '--worktree-sidebar-accent']]
+]
+
+for (const [language, file] of ['README.md', 'README.ko.md'].entries()) {
+  test('The shared colors in assets/brand/' + file + ' match Tide', () => {
+    const guide = readFileSync(new URL('../assets/brand/' + file, import.meta.url), 'utf8')
+    const rows = [...guide.matchAll(/^\| (.+?) \| `(#\w+)` \| `(#\w+)` \| .+ \|$/gm)].map(match => match.slice(1))
+    const [deep, salt] = ['dark', 'light'].map(mode => data('tide/themes/' + mode + '.json').tokens)
+    for (const role of roles) {
+      const found = rows.filter(row => row[0] === role[language])
+      assert.equal(found.length, 1, role[language] + ' needs one row')
+      for (const token of role[2]) {
+        assert.deepEqual(found[0].slice(1), [deep[token], salt[token]], role[language] + ' and ' + token)
+      }
+    }
+  })
+}
+
 const icons = data('marks/' + marks.contributes.iconThemes[0].path)
 test('Reef distinguishes manifests, source, tests and open folders', () => {
   for (const file of ['orca-plugin.json', 'orca-catalog.json']) {

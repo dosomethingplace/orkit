@@ -27,6 +27,24 @@ An orca with a suitcase handle is the Orkit symbol. The sun, the wave and the sh
 
 Shades are for the hills and orcas in the background. Themes and icons may shift a color for contrast: keywords are `#FF8157` in Deep and `#B33910` in Salt.
 
+### Shared roles
+
+Tide, Reef and Pod use the same color for the same meaning. The Tide themes set these values, and `npm test` fails when a value here differs from them.
+
+| Role | Deep | Salt | Where |
+| --- | --- | --- | --- |
+| You are here | `#402920` | `#FBD4C2` | Fill of the open tab and the current workspace in Tide |
+| Needs attention | `#FF8157` | `#B33910` | Heading in Pod, the orange of Tide |
+| Failed | `#FF8990` | `#AC263B` | Failed agents, error messages and the “!” badge in Pod, deleted files and removed lines in Tide |
+| Working | `#8FC4FF` | `#155FA6` | Heading in Pod, the blue of Tide |
+| Completed | `#74D7D4` | `#006C72` | Heading in Pod, links and the teal of Tide |
+| Focus | `#FF8157` | `#B33910` | Outline around the item the keyboard is on, in Tide and Pod |
+| Selection | `#2B3B47` | `#E3E9EA` | Row you select or point at, in Tide and Pod |
+
+- Shape tells the meanings of orange apart. A pale fill is where you are, an outline is where the keyboard is, and text is something that needs attention.
+- As a status color, green is only for additions in Tide and tests in Reef. Completed is teal.
+- Drawings on the water in Pod are an exception. The “?” badge, the ripples and the bubbles keep their own colors.
+
 ## Type
 
 Plugin names and the Deep and Salt labels are [Figtree](https://fonts.google.com/specimen/Figtree) ExtraBold, set tight to match the wordmark. The tagline is Figtree SemiBold. Convert both to paths, so the lettering looks the same everywhere and no font has to ship. Code samples stay as Menlo text.
