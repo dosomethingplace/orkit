@@ -41,11 +41,14 @@ Run the checks from the repository root. GitHub runs the same command on pull re
 npm run check
 ```
 
-It has three parts, which you can also run on their own.
+It has four parts, which you can also run on their own.
 
-- `npm test` checks palette contrast, theme pairing, plugin and theme IDs, icon mappings and drawings, README links and numbers, and the shared colors in the brand guide, and runs Pod’s unit tests.
-- `npm run test:panel` opens the real Pod panel in Chromium with a stand-in for Orca and uses it like a person would. Set `CHROME_BIN` to use a Chromium you already have.
+- `npm test` checks palette contrast, theme pairing, plugin and theme IDs, icon mappings, README links and numbers, and the shared colors in the brand guide, and runs Pod’s unit tests.
+- `npm run test:icons` opens every Reef icon in Chromium and finds files that are broken or empty.
+- `npm run test:panel` opens the real Pod panel in Chromium with a stand-in for Orca and uses it like a person would.
 - `node scripts/preview.mjs --check` tells you when the preview data is out of date.
+
+Set `CHROME_BIN` to check the icons and the panel with a Chromium you already have.
 
 The commands below need the Orca CLI, so GitHub does not run them. Run them yourself before you open a pull request. For a new plugin, also run `orca plugin check` on its folder.
 
