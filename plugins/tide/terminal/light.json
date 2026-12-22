@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "mode": "light",
   "terminal": {
-    "background": "#FCFAF5",
+    "background": "#DFF6F1",
     "foreground": "#1A232B",
     "cursor": "#B83D13",
     "cursorAccent": "#FFFFFF",
-    "selectionBackground": "#CFE2F3",
+    "selectionBackground": "#A9D9E2",
     "selectionForeground": "#1A232B",
     "black": "#172129",
     "red": "#AC263B",

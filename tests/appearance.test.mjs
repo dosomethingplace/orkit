@@ -53,7 +53,9 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     assert.equal(theme.base, mode)
     assert.equal(palette.mode, mode)
     assert.equal(app.title, terminal.title)
-    assert.equal(ansi.background, t['--editor-surface'])
+    // The frame around the page is water, and the terminal is the same water.
+    for (const frame of ['sidebar', 'worktree-sidebar', 'tab-bar']) assert.equal(t['--' + frame], ansi.background, frame)
+    assert.notEqual(t['--editor-surface'], ansi.background, 'code stays on ' + (mode === 'dark' ? 'ink' : 'paper'))
     assert.equal(ansi.foreground, t['--foreground'])
     assert.equal(ansi.cursor, t['--primary'])
     assert.equal(luminance(ansi.background) < luminance(ansi.foreground), mode === 'dark')
@@ -117,7 +119,8 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     }
   })
 
-  test(id + ' supplies complete ANSI colors and legible cursor and selection', () => {
+  test(id + ' supplies complete ANSI colors and legible text, cursor and selection', () => {
+    readable(ansi.foreground, ansi.background, 'terminal text')
     readable(ansi.cursorAccent, ansi.cursor, 'cursor')
     readable(ansi.selectionForeground, ansi.selectionBackground, 'selection')
     const colors = ['black','red','green','yellow','blue','magenta','cyan','white']

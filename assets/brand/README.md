@@ -19,8 +19,10 @@ An orca with a suitcase handle is the Orkit symbol. The sun, the wave and the sh
 | --- | --- | --- | --- |
 | Ink | `#080D11` | | Black in artwork, names on covers |
 | Pearl | `#FBF8EF` | | White in artwork, header background |
-| Deep | `#10161C` | | Dark surface |
-| Salt | `#FCFAF5` | | Light surface |
+| Deep | `#10161C` | | Dark page, under code and documents |
+| Salt | `#FCFAF5` | | Light page, under code and documents |
+| Deep water | `#0B1F2E` | | Sidebars, tab strip and terminal around the dark page |
+| Salt water | `#DFF6F1` | | Sidebars, tab strip and terminal around the light page |
 | Signal | `#FF6939` | `#D3461F` | Tide |
 | Seafoam | `#75DED0` | `#169F98` | Reef |
 | Sky | `#82B8FF` | `#3472BD` | Pod |
@@ -39,7 +41,7 @@ Tide, Reef and Pod use the same color for the same meaning. The Tide themes set 
 | Working | `#8FC4FF` | `#155FA6` | Heading in Pod, the blue of Tide |
 | Completed | `#74D7D4` | `#006C72` | Heading in Pod, links and the teal of Tide |
 | Focus | `#FF8157` | `#B33910` | Outline around the item the keyboard is on, in Tide and Pod |
-| Selection | `#2B3B47` | `#E3E9EA` | Row you select or point at, in Tide and Pod |
+| Selection | `#214553` | `#BDE5DC` | Row you select or point at, in Tide and Pod |
 
 - Shape tells the meanings of orange apart. A pale fill is where you are, an outline is where the keyboard is, and text is something that needs attention. The current workspace has an outline as well as its fill. Colors in code are outside this rule.
 - As a status color, green is only for additions in Tide and tests in Reef. Completed is teal.

@@ -10,7 +10,7 @@
 
 [Instalar Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
-En Deep, las palabras clave en coral y las cadenas en verde menta destacan sobre un fondo casi negro. Salt combina bermellón y verde sobre un fondo de papel cálido. Cada elemento de sintaxis conserva su gama de colores al cambiar de tema.
+Tu código está en una página junto al agua. En Deep, las palabras clave en coral y las cadenas en verde menta destacan sobre una página casi negra, y las barras laterales, la barra de pestañas y las terminales tienen el color del mar profundo. Salt combina bermellón y verde sobre un papel cálido, rodeado de agua de un menta pálido. Cada elemento de sintaxis conserva su gama de colores al cambiar de tema.
 
 | Tema | Aplicación y editor | Terminal | Fondo |
 | --- | --- | --- | --- |
