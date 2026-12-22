@@ -10,7 +10,7 @@
 
 [Install Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community)
 
-Reef maps 43 SVG icons on a 16×16 grid to 89 filenames, 217 extensions and 52 folder names. The same icons work on light and dark backgrounds.
+Reef maps 43 SVG icons on a 16×16 grid to 97 filenames, 217 extensions and 52 folder names. The same icons work on light and dark backgrounds.
 
 | Example | Icons |
 | --- | --- |

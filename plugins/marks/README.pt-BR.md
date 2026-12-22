@@ -10,7 +10,7 @@
 
 [Instalar o Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community)
 
-O Reef associa 43 ícones SVG desenhados em uma grade de 16×16 a 89 nomes de arquivo, 217 extensões e 52 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.
+O Reef associa 43 ícones SVG desenhados em uma grade de 16×16 a 97 nomes de arquivo, 217 extensões e 52 nomes de pasta. Os mesmos ícones funcionam em fundos claros e escuros.
 
 | Exemplo | Ícones |
 | --- | --- |

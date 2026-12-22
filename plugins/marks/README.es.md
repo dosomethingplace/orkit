@@ -10,7 +10,7 @@
 
 [Instalar Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community)
 
-Reef asigna 43 iconos SVG diseñados en una cuadrícula de 16×16 a 89 nombres de archivo, 217 extensiones y 52 nombres de carpeta. Los mismos iconos se usan sobre fondos claros y oscuros.
+Reef asigna 43 iconos SVG diseñados en una cuadrícula de 16×16 a 97 nombres de archivo, 217 extensiones y 52 nombres de carpeta. Los mismos iconos se usan sobre fondos claros y oscuros.
 
 | Ejemplo | Iconos |
 | --- | --- |
