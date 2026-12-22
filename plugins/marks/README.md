@@ -8,7 +8,7 @@
 
 ![File and folder icons on dark and light backgrounds](images/cover.png)
 
-[Install Reef](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community)
+[Install Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
 Reef maps 43 SVG icons on a 16×16 grid to 97 filenames, 217 extensions and 52 folder names. The same icons work on light and dark backgrounds.
 
@@ -22,8 +22,8 @@ Reef maps 43 SVG icons on a 16×16 grid to 97 filenames, 217 extensions and 52 f
 
 Installing Reef in Orca turns it on. If you installed it from the command line or with an agent, choose **Orkit Reef** under **Settings → Appearance → Icon theme**. Reef works without Tide.
 
-Reef keeps the plugin ID `orkit-marks` and theme ID `marks` so existing Marks selections and updates carry over.
+Reef used to be called Marks, so its plugin ID is still `orkit-marks` and its theme ID `marks`.
 
 [All mappings](icons/theme.json)
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.md) · [Installation](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Manifest](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.md) · [Installation](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Manifest](orca-plugin.json)

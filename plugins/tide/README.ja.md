@@ -8,7 +8,7 @@
 
 ![Deep と Salt のシンタックスハイライトとターミナルの配色](images/cover.png)
 
-[Tide をインストール](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community)
+[Tide をインストール](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
 Deep は墨色の背景にコーラルのキーワードとミントグリーンの文字列を配します。Salt は温かみのある紙の色に朱色と緑を合わせました。テーマを切り替えても、同じ構文要素には同系色を使います。
 
@@ -28,4 +28,4 @@ Orca の画面からインストールすると、2 つのテーマとターミ�
 
 Tide に含まれるのはテーマとパレットだけです。コードの実行や権限の要求はありません。
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.ja.md) · [インストール](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [マニフェスト](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.ja.md) · [インストール](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [マニフェスト](orca-plugin.json)

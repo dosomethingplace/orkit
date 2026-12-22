@@ -6,9 +6,9 @@
 
 <h3 align="center">Automatízalo todo. Pásate el día mirando.</h3>
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/qpwoei0123/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod en Deep y Salt. Una orca espera en la superficie rodeada de ondas naranjas, otras nadan y dos duermen en burbujas."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod en Deep y Salt. Una orca espera en la superficie rodeada de ondas naranjas, otras nadan y dos duermen en burbujas."></picture>
 
-[Instalar Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community)
+[Instalar Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 
 Cada agente del espacio de trabajo actual es una orca. Basta mirar el mar para saber quién está trabajando y quién te espera. Pod muestra todos los agentes de los que informa Orca, incluidos Claude Code, Codex y Gemini.
 
@@ -28,4 +28,4 @@ La misma sesión siempre trae de vuelta a la misma orca, incluso en otra termina
 
 Abre **Orkit Pod** en la barra lateral derecha. Requiere Orca 1.4.313 o posterior. Pod se ejecuta en un panel aislado y solo puede leer el espacio de trabajo y el estado de los agentes. No lee el historial de sesiones, no inicia agentes ni reanuda sesiones.
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.es.md) · [Instalación](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Permisos](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.es.md) · [Instalación](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Permisos](orca-plugin.json)

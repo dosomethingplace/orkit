@@ -6,9 +6,9 @@
 
 <h3 align="center">全都自动化了。然后盯着看了一整天。</h3>
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/qpwoei0123/orkit/main/assets/pod.webp" width="1600" alt="Deep 和 Salt 主题下的 Orkit Pod。一头虎鲸浮在水面，被橙色波纹环绕，等待回复；其他虎鲸在游动，两头在气泡里睡觉。"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep 和 Salt 主题下的 Orkit Pod。一头虎鲸浮在水面，被橙色波纹环绕，等待回复；其他虎鲸在游动，两头在气泡里睡觉。"></picture>
 
-[安装 Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community)
+[安装 Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 
 当前工作区里的每个智能体都是一头虎鲸。看看这片海，就知道谁在工作、谁在等你。凡是 Orca 会报告状态的智能体都会出现在这里，包括 Claude Code、Codex 和 Gemini。
 
@@ -28,4 +28,4 @@ Pod 只有在面板打开时才能发现失败。
 
 在右侧边栏打开 **Orkit Pod**。需要 Orca 1.4.313 或更高版本。Pod 在沙盒面板中运行，只读取工作区和智能体状态，不读取会话历史记录、不启动智能体，也不恢复会话。
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.zh-CN.md) · [安装](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [权限](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.zh-CN.md) · [安装](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [权限](orca-plugin.json)

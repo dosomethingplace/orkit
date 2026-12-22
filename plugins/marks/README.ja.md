@@ -8,7 +8,7 @@
 
 ![暗い背景と明るい背景に表示したファイルとフォルダーのアイコン](images/cover.png)
 
-[Reef をインストール](https://orca.dev/plugins/qpwoei0123.orkit-marks?catalog=community)
+[Reef をインストール](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
 Reef は 16×16 のグリッドで描いた 43 個の SVG アイコンを、97 種類のファイル名、217 種類の拡張子、52 種類のフォルダー名に割り当てます。ライトモードとダークモードで同じアイコンを使えます。
 
@@ -22,8 +22,8 @@ Reef は 16×16 のグリッドで描いた 43 個の SVG アイコンを、97 �
 
 Orca の画面からインストールすると、すぐに適用されます。コマンドラインやエージェントでインストールした場合は、**設定 → 外観 → アイコンテーマ** で **Orkit Reef** を選びます。Reef は Tide なしでも使えます。
 
-Marks の設定を引き継ぎ、引き続き更新を受け取れるように、プラグイン ID は `orkit-marks`、テーマ ID は `marks` のままです。
+以前の名前が Marks だったため、プラグイン ID は `orkit-marks`、テーマ ID は `marks` のままです。
 
 [すべての割り当て](icons/theme.json)
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.ja.md) · [インストール](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [マニフェスト](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.ja.md) · [インストール](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [マニフェスト](orca-plugin.json)

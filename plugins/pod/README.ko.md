@@ -6,9 +6,9 @@
 
 <h3 align="center">전부 자동화하고 하루 종일 구경하기.</h3>
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/qpwoei0123/orkit/main/assets/pod.webp" width="1600" alt="Deep과 Salt의 Orkit Pod. 범고래 한 마리가 수면에서 주황색 물결에 둘러싸여 답을 기다리고, 다른 고래들은 헤엄치고, 두 마리는 말풍선에서 잡니다."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep과 Salt의 Orkit Pod. 범고래 한 마리가 수면에서 주황색 물결에 둘러싸여 답을 기다리고, 다른 고래들은 헤엄치고, 두 마리는 말풍선에서 잡니다."></picture>
 
-[Pod 설치](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community)
+[Pod 설치](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 
 현재 워크스페이스의 에이전트마다 범고래가 한 마리씩 있습니다. 누가 일하고 누가 나를 기다리는지 바다만 봐도 알 수 있습니다. Claude Code, Codex, Gemini 등 Orca가 상태를 알려 주는 에이전트는 모두 나타납니다.
 
@@ -28,4 +28,4 @@ Pod는 패널이 열려 있을 때 일어난 실패만 알아챕니다.
 
 오른쪽 사이드바에서 **Orkit Pod**를 엽니다. Orca 1.4.313 이상이 필요합니다. Pod는 격리된 패널에서 실행되며 워크스페이스와 에이전트 상태만 읽습니다. 세션 기록을 읽거나 에이전트를 실행하거나 세션을 재개하지 않습니다.
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.ko.md) · [설치](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [권한](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.ko.md) · [설치](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [권한](orca-plugin.json)

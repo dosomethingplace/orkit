@@ -6,9 +6,9 @@
 
 <h3 align="center">全部自動化した。あとは一日中眺めるだけ。</h3>
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/qpwoei0123/orkit/main/assets/pod.webp" width="1600" alt="Deep と Salt の Orkit Pod。1 頭のシャチが水面でオレンジ色の波紋に囲まれて返事を待ち、ほかのシャチは泳ぎ、2 頭は吹き出しの中で眠っています。"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep と Salt の Orkit Pod。1 頭のシャチが水面でオレンジ色の波紋に囲まれて返事を待ち、ほかのシャチは泳ぎ、2 頭は吹き出しの中で眠っています。"></picture>
 
-[Pod をインストール](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community)
+[Pod をインストール](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 
 今開いているワークスペースのエージェントが、1 頭ずつシャチになります。作業中なのか、あなたを待っているのかは、海を見ればわかります。Claude Code、Codex、Gemini など、Orca が状態を報告するエージェントはすべて表示されます。
 
@@ -28,4 +28,4 @@ Pod が失敗に気づけるのは、パネルを開いている間だけです�
 
 右サイドバーで **Orkit Pod** を開きます。Orca 1.4.313 以降が必要です。Pod は隔離されたパネルで動作し、ワークスペースとエージェントの状態だけを読み取ります。セッション履歴の参照、エージェントの起動、セッションの再開は行いません。
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.ja.md) · [インストール](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [権限](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.ja.md) · [インストール](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [権限](orca-plugin.json)

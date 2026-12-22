@@ -8,7 +8,7 @@
 
 ![Resaltado de sintaxis y paletas de la terminal en Deep y Salt](images/cover.png)
 
-[Instalar Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community)
+[Instalar Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
 En Deep, las palabras clave en coral y las cadenas en verde menta destacan sobre un fondo casi negro. Salt combina bermellón y verde sobre un fondo de papel cálido. Cada elemento de sintaxis conserva su gama de colores al cambiar de tema.
 
@@ -28,4 +28,4 @@ Para ver las olas detrás de la terminal y el chat, baja **Opacidad del fondo** 
 
 Tide solo incluye temas y paletas. No ejecuta código ni solicita permisos.
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.es.md) · [Instalación](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Manifiesto](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.es.md) · [Instalación](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Manifiesto](orca-plugin.json)

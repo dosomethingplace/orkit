@@ -8,7 +8,7 @@
 
 ![Deep과 Salt의 코드 색상과 터미널 팔레트](images/cover.png)
 
-[Tide 설치](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community)
+[Tide 설치](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
 Deep은 먹빛 바탕에 산호색 키워드와 민트색 문자열을 씁니다. Salt는 따뜻한 종이색 바탕에 짙은 주홍색과 초록색을 씁니다. 두 테마에서 같은 문법은 같은 색 계열로 표시됩니다.
 
@@ -28,4 +28,4 @@ Orca에서 설치하면 두 테마와 터미널 팔레트가 바로 적용됩니
 
 Tide에는 테마와 팔레트만 들어 있습니다. 별도 실행 코드나 권한 요청이 없습니다.
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.ko.md) · [설치](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [플러그인 정의](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.ko.md) · [설치](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [플러그인 정의](orca-plugin.json)

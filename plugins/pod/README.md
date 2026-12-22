@@ -6,9 +6,9 @@
 
 <h3 align="center">Automate everything. Watch it all day.</h3>
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/qpwoei0123/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>
 
-[Install Pod](https://orca.dev/plugins/qpwoei0123.orkit-pod?catalog=community)
+[Install Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 
 Every agent in the current workspace gets an orca: Claude Code, Codex, Gemini and any other that Orca reports. The ocean shows who is working and who is waiting for you.
 
@@ -28,4 +28,4 @@ The same session always brings back the same orca, even in another terminal. The
 
 Open **Orkit Pod** in the right sidebar. Pod requires Orca 1.4.313 or later. It runs in a sandboxed panel with read-only access to the workspace and agent status. It never reads session history, starts agents or resumes sessions.
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.md) · [Installation](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Permissions](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.md) · [Installation](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Permissions](orca-plugin.json)

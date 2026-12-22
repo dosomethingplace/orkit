@@ -10,4 +10,4 @@ The Orkit logo, wordmark and symbol, the artwork in `assets/brand/`, the clip `a
 
 You may display these brand assets when using or describing Orkit and redistribute them unchanged as part of an unmodified Orkit package. For other uses, replace the brand assets or obtain permission. This license grants no trademark rights. Third-party marks belong to their respective owners.
 
-For logo use, colors and artwork sources, see the [brand guide](https://github.com/qpwoei0123/orkit/blob/main/assets/brand/README.md).
+For logo use, colors and artwork sources, see the [brand guide](https://github.com/dosomethingplace/orkit/blob/main/assets/brand/README.md).

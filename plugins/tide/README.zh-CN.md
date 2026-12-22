@@ -8,7 +8,7 @@
 
 ![Deep 和 Salt 的语法高亮与终端配色](images/cover.png)
 
-[安装 Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community)
+[安装 Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
 Deep 在墨色背景上用珊瑚色标出关键字，用薄荷绿标出字符串。Salt 在暖白色背景上使用朱红色和绿色。切换主题时，同类语法元素仍使用相同的色系。
 
@@ -28,4 +28,4 @@ Deep 在墨色背景上用珊瑚色标出关键字，用薄荷绿标出字符串
 
 Tide 只包含主题和配色方案，不运行代码，也不请求任何权限。
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.zh-CN.md) · [安装](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [插件清单](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.zh-CN.md) · [安装](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [插件清单](orca-plugin.json)

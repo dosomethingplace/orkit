@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
-const github = 'https://github.com/qpwoei0123/orkit/blob/main/'
+const github = 'https://github.com/dosomethingplace/orkit/blob/main/'
 const languages = ['README.md', 'README.ko.md', 'README.zh-CN.md', 'README.ja.md', 'README.es.md', 'README.pt-BR.md']
 const plugins = ['tide', 'marks', 'pod']
 const read = path => readFileSync(new URL(path, root), 'utf8')

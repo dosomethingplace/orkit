@@ -8,7 +8,7 @@
 
 ![Syntax colors and terminal palettes for Deep and Salt](images/cover.png)
 
-[Install Tide](https://orca.dev/plugins/qpwoei0123.orkit-tide?catalog=community)
+[Install Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
 Deep sets coral keywords and mint strings on near-black ink. Salt uses vermilion and green on warm paper. Each syntax category keeps its color family across both themes.
 
@@ -28,4 +28,4 @@ To see the waves behind terminals and chats, set **Background opacity** below 1.
 
 Tide includes only themes and palettes. It runs no code and requests no permissions.
 
-[Orkit](https://github.com/qpwoei0123/orkit/blob/main/README.md) · [Installation](https://github.com/qpwoei0123/orkit/blob/main/INSTALL.md) · [Manifest](orca-plugin.json)
+[Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.md) · [Installation](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Manifest](orca-plugin.json)
