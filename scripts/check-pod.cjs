@@ -268,6 +268,23 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.equal(await chosen(page).locator('.title').textContent(), name)
   })
 
+  test('a chat keeps the companion it had before its session when the panel opens again', async (t) => {
+    const looks = (page) =>
+      page.locator('.row').evaluate((row) => row.querySelector('.title').textContent + row.querySelector('.traits').textContent)
+    const page = await open(t, ['working'], { chats: 'new' })
+    const before = await looks(page)
+    await page.evaluate(() => (window.agents[0].sessionId = 'late'))
+    await report(page, 0)
+    await page.close()
+    const reopened = await open(t, [], { context: page.context() })
+    await reopened.evaluate(() => {
+      const row = { terminalId: null, sessionId: 'late', title: null, agent: 'claude' }
+      window.agents = [{ ...row, state: 'done', stateStartedAt: Date.now() }]
+    })
+    await reopened.click('#refresh')
+    assert.equal(await looks(reopened), before)
+  })
+
   test('the name under a sleeper belongs to it and is never covered', async (t) => {
     const page = await open(t, Array(5).fill('done'), { chats: true, reduced: true })
     // What the sea writes and draws after it, with the names where they are.

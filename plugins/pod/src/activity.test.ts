@@ -112,7 +112,7 @@ const done = (stateStartedAt: number, sessionId: string | null = null) => ({
 })
 const heard = (
   paneKey: string,
-  state: 'working' | 'done',
+  state: 'working' | 'waiting' | 'done',
   stateStartedAt: number,
   details: { outcome?: 'failure' | 'success'; sessionId?: string; workspaceListId?: string } = {}
 ) => {
@@ -365,6 +365,16 @@ test('failures stored by Pod 0.12.0, or damaged ones, are read without trouble',
   for (const value of [null, 'x', {}, [], [null], true])
     for (const id of ['t1', 's1']) assert.equal(state({ [id]: value }), 'done', JSON.stringify(value))
   assert.equal(state('nonsense'), 'done')
+})
+
+test('a pane keeps its session when an event leaves it out', () => {
+  const feed = activityFeed()
+  feed.onStatus(heard('a', 'working', 100))
+  const [before] = look(feed, working(100)).map(who)
+  feed.onStatus(heard('a', 'waiting', 200, { sessionId: 's1' }))
+  feed.onStatus(heard('a', 'working', 300))
+  // The list is a step behind the events.
+  assert.deepEqual(look(feed, done(200, 's1')).map(who), [before])
 })
 
 test('a new outcome replaces a failure, a report without an outcome does not', () => {
