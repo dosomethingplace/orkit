@@ -105,6 +105,8 @@ let loading = 0,
   reading = false,
   // Whether news came in during a read, which may have missed it.
   missed = false,
+  // Whether the last read took too long.
+  gaveUp = false,
   // Whether the open workspace has loaded, and whom the latest news was about.
   loaded = false,
   told: string[] = [],
@@ -287,6 +289,22 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) clearTimeout(round)
   else if (!timer) void refresh()
 })
+function complain(failed: boolean) {
+  const said = failed ? text.error : ''
+  // A screen reader reads every change aloud.
+  if (message.textContent !== said) message.textContent = said
+  message.className = failed ? 'error' : ''
+}
+// Orca takes two minutes to give up on a call without an answer, so Pod asks again before that. The
+// next read makes up for a single lost answer at once. Only a second one in a row is worth a message.
+function giveUp() {
+  if (gaveUp) {
+    complain(true)
+    if (!board) render()
+  }
+  gaveUp = true
+  void refresh()
+}
 // A person who presses Refresh or opens another workspace does not wait for the read under way.
 async function refresh() {
   const token = ++loading
@@ -295,14 +313,14 @@ async function refresh() {
   clearTimeout(timer)
   clearTimeout(round)
   timer = undefined
-  // Orca takes two minutes to give up on a call without an answer. A slow answer needs a few seconds.
-  round = setTimeout(refresh, 15000)
+  // Where answers are just slow, the second read has the time to finish.
+  round = setTimeout(giveUp, gaveUp ? 20000 : 15000)
   try {
     await load(token)
   } finally {
     // Unless a newer refresh has taken over.
     if (token === loading) {
-      reading = false
+      reading = gaveUp = false
       if (missed) refreshIn(250)
       lookAgainLater()
     }
@@ -324,8 +342,7 @@ async function load(token: number) {
   if (token !== loading) return
   const next = feed.snapshot(ws, agents)
   clearTimeout(patience)
-  message.textContent = failure ? text.error : ''
-  message.className = failure ? 'error' : ''
+  complain(!!failure)
   if (failure) {
     console.error(failure)
     if (failure.retryable) refreshIn(failure.retryAfterMs || 3000)

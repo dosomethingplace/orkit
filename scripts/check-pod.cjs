@@ -719,10 +719,14 @@ describe('Pod panel', { concurrency: 4 }, () => {
         else window.agents[0].state = 'waiting'
       }, news)
       let waited = 0
+      const said = new Set()
       while (waited < 400000 && !(await headings(page)).includes('Needs attention1')) {
         await page.clock.runFor(500)
         waited += 500
+        said.add(await page.textContent('#message'))
       }
+      // One lost answer is made up for at once. A message would only make the list jump.
+      if (count === 1) assert.deepEqual([...said], [''])
       if (process.env.POD_TIMES) console.log(`${count} unanswered, news ${news}: ${waited} ms`)
       assert.ok(waited <= limit, 'shown after ' + waited + ' ms')
       await page.evaluate(() => clearInterval(window.news))
@@ -748,6 +752,68 @@ describe('Pod panel', { concurrency: 4 }, () => {
     await page.clock.runFor(60000)
     assert.equal(await calls(page), last, 'and then a hidden panel rests')
   })
+
+  for (const opening of [true, false])
+    test(`no answers at all ${opening ? 'on opening' : 'later on'} show as an error until one comes`, async (t) => {
+      const never = { 'workspace.readContext': 1e7, 'agents.list': 1e7 }
+      const page = await open(t, ['working', 'working'], { reduced: true, latency: opening ? never : {} })
+      if (!opening) {
+        await page.evaluate((never) => (window.latency = never), never)
+        await report(page, 1)
+      }
+      await page.clock.runFor(14000)
+      assert.equal(await page.textContent('#message'), opening ? 'Looking for the pod…' : '')
+      await page.clock.runFor(26000)
+      const told = async () => {
+        assert.match(await page.textContent('#message.error'), /Couldn't load agents/)
+        assert.equal(await rowCount(page), opening ? 0 : 2, 'the last known pod stays')
+        const sea = await page.getAttribute('canvas', 'aria-label')
+        assert.match(sea, opening ? /Couldn't load agents/ : /Working: 2/)
+      }
+      await told()
+      await page.evaluate(() => (window.said = document.querySelector('#message').firstChild))
+      await page.clock.runFor(180000)
+      await told()
+      const same = await page.evaluate(() => window.said === document.querySelector('#message').firstChild)
+      assert.ok(same, 'it is read aloud only once')
+      await page.evaluate(() => {
+        window.latency = {}
+        window.agents[0].state = 'waiting'
+      })
+      await page.clock.runFor(20500)
+      assert.equal(await page.textContent('#message'), '')
+      assert.equal(await page.locator('#message.error').count(), 0)
+      assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+      // The next lost answer is a first one again.
+      await page.evaluate(() => (window.latency = { 'agents.list': 1e7 }))
+      await report(page, 1)
+      await page.clock.runFor(25000)
+      assert.equal(await page.textContent('#message'), '')
+    })
+
+  for (const news of [true, false])
+    test(`answers of 8 seconds get through ${news ? 'with' : 'without'} news, and without an error`, async (t) => {
+      const page = await open(t, ['working', 'working'], { reduced: true })
+      await page.evaluate((news) => {
+        window.latency = { 'workspace.readContext': 8000, 'agents.list': 8000 }
+        window.report(1)
+        if (news) setInterval(() => window.report(1), 2000)
+      }, news)
+      await page.clock.runFor(1000)
+      // The second time shows that the panel keeps up.
+      for (const [state, limit] of [['waiting', 40000], ['done', 80000]]) {
+        await page.evaluate((state) => (window.agents[0].state = state), state)
+        const heading = state === 'waiting' ? 'Needs attention1' : 'Completed1'
+        let waited = 0
+        while (waited < 120000 && !(await headings(page)).includes(heading)) {
+          await page.clock.runFor(500)
+          waited += 500
+          assert.equal(await page.textContent('#message'), '')
+        }
+        if (process.env.POD_TIMES) console.log(`8 s answers, news ${news}, ${state}: ${waited} ms`)
+        assert.ok(waited <= limit, state + ' shown after ' + waited + ' ms')
+      }
+    })
 
   test('a slow read is not cut short while its answers come', async (t) => {
     const page = await open(t, ['working', 'working'], { reduced: true })
