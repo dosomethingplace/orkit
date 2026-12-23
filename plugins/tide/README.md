@@ -10,11 +10,11 @@
 
 [Install Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
-Behind your terminals and chats, the light of a low moon lies on slow water. In Salt it is the sun. The tide comes in and goes out once a minute, and nothing else happens. **To see it, set Orca’s Background opacity to 0.5.**
+Moonlight on slow, moving water behind your terminals and chats. In Salt it is sunlight. The tide comes in and goes out once a minute, and nothing else happens. **To see it, set Orca’s Background opacity to 0.5.**
 
 Your code sits on a page by the water. In Deep the page is near-black ink with coral keywords and mint strings, and the sidebars, tab strip and terminals around it are deep sea. In Salt the page is warm paper with vermilion and green, and the water around it is pale mint. Each syntax category keeps its color family across both themes.
 
-![Syntax colors and terminal palettes for Deep and Salt](images/cover.png)
+![A moon in Deep and a sun in Salt over slow water, behind the text of a terminal](images/cover.png)
 
 | Theme | App and editor | Terminal | Background |
 | --- | --- | --- | --- |

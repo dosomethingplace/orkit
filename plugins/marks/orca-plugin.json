@@ -2,9 +2,9 @@
   "manifestVersion": 2,
   "id": "orkit-marks",
   "name": "Orkit Reef",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "license": "MIT",
-  "description": "Compact file and folder icons drawn on a 16-pixel grid for light and dark workspaces.",
+  "description": "A sea serpent for Python, a crab for Rust, a flying fish for Swift. 94 file and folder icons cover 325 file extensions, drawn on a 16-pixel grid for light and dark workspaces.",
   "engines": {
     "orca": ">=1.4.246"
   },
@@ -12,7 +12,7 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Orkit Reef file and folder icons on dark and light backgrounds, labelled Deep and Salt."
+    "alt": "Orkit Reef on Deep and Salt. Large icons, with a sea serpent for Python, a crab for Rust and a flying fish for Swift in both."
   },
   "screenshots": [
     {

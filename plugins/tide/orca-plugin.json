@@ -2,9 +2,9 @@
   "manifestVersion": 2,
   "id": "orkit-tide",
   "name": "Orkit Tide",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "license": "MIT",
-  "description": "Deep (dark) and Salt (light). Moonlight or sunlight on slow water behind your terminals, with matching colors for all of Orca, from the file tree to syntax. Set Background opacity to 0.5 to see the water. The moving background contains no code and needs no permissions.",
+  "description": "Moonlight on slow, moving water behind your terminals. Deep (dark) and Salt (light, with a sun) color all of Orca, from the file tree to syntax. Set Background opacity to 0.5 to see the water. No code, no permissions.",
   "engines": {
     "orca": ">=1.4.246"
   },
@@ -12,7 +12,7 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Deep and Salt editor palettes against the Orkit swell."
+    "alt": "Orkit Tide in Deep and Salt. Behind terminal text, half a copper moon and half a pale sun meet over slow water."
   },
   "screenshots": [
     {

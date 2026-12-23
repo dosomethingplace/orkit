@@ -10,7 +10,7 @@
 
 [Instalar Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
-Reef asigna 94 iconos SVG diseñados en una cuadrícula de 16×16 a 105 nombres de archivo, 325 extensiones y 80 nombres de carpeta. Los mismos iconos se usan sobre fondos claros y oscuros.
+Una serpiente marina para Python, un cangrejo para Rust, un pez volador para Swift. Reef asigna 94 iconos SVG diseñados en una cuadrícula de 16×16 a 105 nombres de archivo, 325 extensiones y 80 nombres de carpeta. Los mismos iconos se usan sobre fondos claros y oscuros.
 
 Cada lenguaje de uso extendido tiene su propio icono. Algunos son animales marinos, como el cangrejo de Rust y el pez volador de Swift. Otros son letras en una etiqueta con aleta, como TypeScript y Go. Una carpeta abierta conserva su icono, y la flecha de al lado indica que está abierta.
 

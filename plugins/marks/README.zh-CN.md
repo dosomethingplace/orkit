@@ -10,7 +10,7 @@
 
 [安装 Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
-Reef 将 94 个基于 16×16 网格绘制的 SVG 图标映射到 105 个文件名、325 种扩展名和 80 个文件夹名。浅色和深色背景使用同一套图标。
+Python 是海蛇，Rust 是螃蟹，Swift 是飞鱼。Reef 将 94 个基于 16×16 网格绘制的 SVG 图标映射到 105 个文件名、325 种扩展名和 80 个文件夹名。浅色和深色背景使用同一套图标。
 
 每种常用语言都有自己的图标。有些是海洋生物，例如 Rust 是螃蟹，Swift 是飞鱼；有些是带鱼鳍的字母标签，例如 TypeScript 和 Go。文件夹展开后图标不变，旁边的箭头会显示它是否展开。
 

@@ -6,6 +6,8 @@
 
 <h3 align="center">全都自动化了。然后盯着看了一整天。</h3>
 
+一眼看出哪个智能体在等你。每个智能体都是一头虎鲸，等你回应时浮上水面，完成后就去睡觉。
+
 **Pod 只看，不做任何更改。** 它读取工作区和智能体的名称、状态以及聊天标题。它不读取文件或对话内容，不向外发送任何内容，也不启动或操控智能体。
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep 和 Salt 主题下的 Orkit Pod。一头虎鲸浮在水面，被橙色波纹环绕，等待回复；其他虎鲸在游动，两头在气泡里睡觉。"></picture>

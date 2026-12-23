@@ -6,6 +6,8 @@
 
 <h3 align="center">Automatize tudo. Passe o dia inteiro olhando.</h3>
 
+Veja qual agente precisa de você. Cada agente é uma orca que sobe à superfície quando espera por você e dorme quando termina.
+
 **O Pod só observa. Não altera nada.** Ele lê os nomes e o status do seu espaço de trabalho e dos seus agentes, incluindo os títulos dos chats. Nunca lê arquivos nem conversas, não envia nada para fora e não inicia nem controla agentes.
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod em Deep e Salt. Uma orca espera na superfície cercada por ondas laranja, outras nadam e duas dormem em bolhas."></picture>

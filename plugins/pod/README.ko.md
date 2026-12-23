@@ -6,6 +6,8 @@
 
 <h3 align="center">전부 자동화하고 하루 종일 구경하기.</h3>
 
+어느 에이전트가 나를 기다리는지 보입니다. 에이전트는 모두 범고래이고, 내 차례가 되면 수면으로 올라오고 일을 마치면 잡니다.
+
 **Pod는 보기만 합니다. 아무것도 바꾸지 않습니다.** 워크스페이스와 에이전트의 이름, 상태, 채팅 제목을 읽습니다. 파일이나 대화 내용을 읽지 않고, 아무것도 외부로 보내지 않으며, 에이전트를 시작하거나 조작하지 않습니다.
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep과 Salt의 Orkit Pod. 범고래 한 마리가 수면에서 주황색 물결에 둘러싸여 답을 기다리고, 다른 고래들은 헤엄치고, 두 마리는 말풍선에서 잡니다."></picture>

@@ -117,23 +117,23 @@ Review the diff and commit the catalog on its own. The catalog pins the first co
 
 ## Publish
 
-The [community directory](https://orca.dev/plugins/dosomethingplace/orkit) lists whatever the newest `vX.Y.Z` tag contains. One tag covers all three plugins, so its number must be higher than every earlier tag, even when the plugin that changed has a lower version. After `v1.2.0`, an update to Tide alone ships as `v1.2.1` or later. Never move a pushed tag. The directory keeps the first commit it saw for each version.
+The [community directory](https://orca.dev/plugins/dosomethingplace/orkit) lists whatever the newest `vX.Y.Z` tag contains. One tag covers all three plugins, so its number must be higher than every earlier tag, even when the plugin that changed has a lower version. After `v1.2.1`, an update to Tide alone ships as `v1.2.2` or later. Never move a pushed tag. The directory keeps the first commit it saw for each version.
 
 Both commits must be on `main` before you tag, because the Orkit catalog and Pod’s README picture are read from there. Tag only a commit whose check on Linux is green, because its fonts and browser differ from those on your computer. Open a draft pull request with both commits and wait for the check. Then make sure that `git status` is clean, bring them over without the merge button, which would change the commits, tag the catalog commit and push both together.
 
 ```sh
 git switch main
 git merge --ff-only <branch>
-git tag -a v1.2.0 -m "Orkit v1.2.0"
-git push --atomic origin main v1.2.0
+git tag -a v1.2.1 -m "Orkit v1.2.1"
+git push --atomic origin main v1.2.1
 ```
 
 Build one ZIP per plugin, named after that plugin’s own version. Reef’s folder is still called `marks`. These commands write the ZIPs next to the repository, so they cannot end up in a commit.
 
 ```sh
-git archive --format=zip -o ../orkit-tide-v1.1.0.zip v1.2.0:plugins/tide
-git archive --format=zip -o ../orkit-reef-v1.0.2.zip v1.2.0:plugins/marks
-git archive --format=zip -o ../orkit-pod-v1.1.2.zip v1.2.0:plugins/pod
+git archive --format=zip -o ../orkit-tide-v1.1.1.zip v1.2.1:plugins/tide
+git archive --format=zip -o ../orkit-reef-v1.0.3.zip v1.2.1:plugins/marks
+git archive --format=zip -o ../orkit-pod-v1.1.3.zip v1.2.1:plugins/pod
 ```
 
 Check the listing page, usually within an hour, before you push another tag. A tag replaced too soon is never listed, as happened with `v0.2.1`. Then write a GitHub release that names the version of each changed plugin, and attach the three ZIPs. Installed copies update by themselves once the listing is 12 hours old.

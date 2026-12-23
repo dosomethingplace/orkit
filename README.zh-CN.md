@@ -13,8 +13,8 @@
 
 | [Orkit Tide](plugins/tide/README.zh-CN.md) | [Orkit Reef](plugins/marks/README.zh-CN.md) | [Orkit Pod](plugins/pod/README.zh-CN.md) |
 | --- | --- | --- |
-| [![Deep 和 Salt 的语法高亮与终端配色](plugins/tide/images/cover.png)](plugins/tide/README.zh-CN.md) | [![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png)](plugins/marks/README.zh-CN.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep 和 Salt 主题下的 Orkit Pod。一头虎鲸浮在水面，被橙色波纹环绕，等待回复；其他虎鲸在游动，两头在气泡里睡觉。"></picture>](plugins/pod/README.zh-CN.md) |
-| 深色主题 Deep 和浅色主题 Salt，均配有对应的终端配色。 | 94 个文件和文件夹 SVG 图标，每种常用语言都有自己的图标。 | 看虎鲸怎么游，就知道智能体的状态。Pod 只看，不做任何更改。 |
+| [![Deep 的月亮和 Salt 的太阳，低悬在终端文字后面的水面上](plugins/tide/images/cover.png)](plugins/tide/README.zh-CN.md) | [![深色和浅色背景下的文件与文件夹图标](plugins/marks/images/cover.png)](plugins/marks/README.zh-CN.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep 和 Salt 主题下的 Orkit Pod。一头虎鲸浮在水面，被橙色波纹环绕，等待回复；其他虎鲸在游动，两头在气泡里睡觉。"></picture>](plugins/pod/README.zh-CN.md) |
+| 终端后面，月光映在缓缓流动的水面上。深色主题 Deep，浅色主题 Salt。 | Python 是海蛇，Rust 是螃蟹，Swift 是飞鱼。共 94 个文件和文件夹 SVG 图标。 | 一眼看出哪个智能体在等你。每个智能体都是一头虎鲸，等你回应时会浮上水面。Pod 只看，不做任何更改。 |
 | [安装 Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [安装 Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [安装 Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 
 ## 安装

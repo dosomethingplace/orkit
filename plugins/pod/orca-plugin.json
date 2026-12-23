@@ -2,9 +2,9 @@
   "manifestVersion": 2,
   "id": "orkit-pod",
   "name": "Orkit Pod",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "license": "MIT",
-  "description": "Agent status as an ocean. Pod only watches and changes nothing. It never reads files or conversations, sends anything out, or controls agents. Each coding agent is an orca that surfaces when it needs you and naps when it is done.",
+  "description": "See which agent needs you. Every agent in your workspace is an orca that surfaces when it waits for you and naps when it is done. Each new session draws one, from Common to Legendary (0.2%). Pod only watches: it never reads files or conversations, sends anything out, or controls agents.",
   "engines": {
     "orca": ">=1.4.313"
   },

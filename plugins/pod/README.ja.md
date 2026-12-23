@@ -6,6 +6,8 @@
 
 <h3 align="center">全部自動化した。あとは一日中眺めるだけ。</h3>
 
+どのエージェントがあなたを待っているかがわかります。エージェントはみなシャチで、あなたの番になると水面に上がり、作業を終えると眠ります。
+
 **Pod は見るだけです。何も変更しません。** 読み取るのは、ワークスペースとエージェントの名前と状態、チャットのタイトルです。ファイルや会話の内容を読むこと、外部に何かを送ること、エージェントを起動したり操作したりすることはありません。
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep と Salt の Orkit Pod。1 頭のシャチが水面でオレンジ色の波紋に囲まれて返事を待ち、ほかのシャチは泳ぎ、2 頭は吹き出しの中で眠っています。"></picture>

@@ -287,6 +287,7 @@ async function shoot(port, child) {
   await page.getByText('View all').click()
   await explorer.click()
   await page.getByText('src', { exact: true }).last().click()
+  await closeNews()
   await button('Show floating workspace').click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Hide Floating Workspace' }).click()
   // Close the list of projects, and put the terminal below the changes.

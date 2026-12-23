@@ -13,8 +13,8 @@
 
 | [Orkit Tide](plugins/tide/README.md) | [Orkit Reef](plugins/marks/README.md) | [Orkit Pod](plugins/pod/README.md) |
 | --- | --- | --- |
-| [![Syntax colors and terminal palettes for Deep and Salt](plugins/tide/images/cover.png)](plugins/tide/README.md) | [![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png)](plugins/marks/README.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>](plugins/pod/README.md) |
-| Two themes, Deep for dark mode and Salt for light mode, from editor to terminal. | 94 SVG icons for files and folders, with one for each widely used language. | Watch each agent swim through its work. Pod only watches and changes nothing. |
+| [![A moon in Deep and a sun in Salt over slow water, behind the text of a terminal](plugins/tide/images/cover.png)](plugins/tide/README.md) | [![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png)](plugins/marks/README.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>](plugins/pod/README.md) |
+| Moonlight on slow, moving water behind your terminals. Deep for dark mode, Salt for light mode. | A sea serpent for Python, a crab for Rust, a flying fish for Swift. 94 SVG icons for files and folders. | See which agent needs you. Every agent is an orca that surfaces when it waits for you. Pod only watches and changes nothing. |
 | [Install Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Install Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Install Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 
 ## Install

@@ -10,11 +10,11 @@
 
 [Instalar o Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
-Atrás do terminal e do chat, a luz de uma lua baixa se reflete na água calma. No Salt, é a luz do sol. A maré sobe e desce uma vez por minuto, e nada mais acontece. **Para ver, reduza a opacidade do fundo do Orca para 0.5.**
+Luar sobre a água que se move devagar, atrás dos seus terminais e chats. No Salt, é a luz do sol. A maré sobe e desce uma vez por minuto, e nada mais acontece. **Para ver, reduza a opacidade do fundo do Orca para 0.5.**
 
 Seu código fica em uma página à beira da água. No Deep, as palavras-chave em coral e as strings em verde-menta se destacam sobre uma página quase preta, e as barras laterais, a barra de abas e os terminais têm a cor do mar profundo. O Salt combina vermelhão e verde sobre um papel de tom quente, cercado por água em um menta claro. Cada elemento da sintaxe mantém a mesma família de cores nos dois temas.
 
-![Realce de sintaxe e paletas do terminal nos temas Deep e Salt](images/cover.png)
+![Uma lua no Deep e um sol no Salt sobre a água, atrás do texto de um terminal](images/cover.png)
 
 | Tema | Aplicativo e editor | Terminal | Fundo |
 | --- | --- | --- | --- |
