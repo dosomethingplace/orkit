@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-pod",
   "name": "Orkit Pod",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "description": "Agent status as an ocean. Pod only watches and changes nothing. It never reads files or conversations, sends anything out, or controls agents. Each coding agent is an orca that surfaces when it needs you and naps when it is done.",
   "engines": {

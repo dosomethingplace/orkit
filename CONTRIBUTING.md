@@ -105,7 +105,7 @@ Review the diff and commit the catalog on its own. The catalog pins the first co
 
 ## Publish
 
-The [community directory](https://orca.dev/plugins/dosomethingplace/orkit) lists whatever the newest `vX.Y.Z` tag contains. One tag covers all three plugins, so its number must be higher than every earlier tag, even when the plugin that changed has a lower version. After `v1.0.0`, an update to Tide alone ships as `v1.0.1` or later. Never move a pushed tag. The directory keeps the first commit it saw for each version.
+The [community directory](https://orca.dev/plugins/dosomethingplace/orkit) lists whatever the newest `vX.Y.Z` tag contains. One tag covers all three plugins, so its number must be higher than every earlier tag, even when the plugin that changed has a lower version. After `v1.0.1`, an update to Tide alone ships as `v1.0.2` or later. Never move a pushed tag. The directory keeps the first commit it saw for each version.
 
 Both commits must be on `main` before you tag, because the Orkit catalog and Pod’s README picture are read from there. Check that `git status` is clean, then bring them over, tag the catalog commit and push both together.
 
