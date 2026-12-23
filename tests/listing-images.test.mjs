@@ -27,7 +27,8 @@ for (const [name, count] of Object.entries({ tide: 2, marks: 2, pod: 4 })) {
       // Text, camera data and display profiles can name the person or the computer.
       for (const chunk of ['tEXt', 'zTXt', 'iTXt', 'eXIf', 'iCCP']) assert.ok(!chunks.includes(chunk), path + ' contains ' + chunk)
     }
-    for (const { path, caption } of screenshots) assert.ok(caption, path + ' needs a caption')
+    // Orca also refuses a caption of more than 120.
+    for (const { path, caption } of screenshots) assert.ok(caption && caption.length <= 120, path + ' needs a caption of at most 120 characters')
   })
 }
 
