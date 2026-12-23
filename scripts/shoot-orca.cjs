@@ -84,10 +84,17 @@ test('the rock pools open at low tide', () => {
   'tsconfig.json': '{ "compilerOptions": { "strict": true } }\n'
 }
 
-// More languages for the picture of Reef. They come after the ones of Tide.
-const recipes = {
-  'src/kitchen.rs': 'fn main() {}\n',
-  'src/Loyalty.swift': 'struct Loyalty { var stamps = 0 }\n'
+// The picture of Reef shows one language after the other. The project turns into this after the
+// pictures of Tide.
+const leaves = ['src/components/MenuBoard.tsx', 'src/forecast.py', 'src/orders.sql', 'src/receipt.go', 'src/styles.css']
+const joins = {
+  'src/tests/closing-time.test.ts': 'export {}\n',
+  'src/beach-forecast.py': files['src/forecast.py'],
+  'src/kitchen-orders.rs': 'fn main() {}\n',
+  'src/LoyaltyCardView.swift': 'struct LoyaltyCardView { var stamps = 0 }\n',
+  'src/opening-hours.sql': files['src/orders.sql'],
+  'src/print-receipt.go': files['src/receipt.go'],
+  'src/seaside-theme.css': files['src/styles.css']
 }
 
 // Orca puts sockets into its profile, and macOS limits how long their paths can be.
@@ -276,21 +283,25 @@ async function shoot(port, child) {
 
   // The listing shows the pictures of Reef about 390 pixels wide, so they contain only a few rows of
   // the file list, as large as they get.
-  for (const [path, text] of Object.entries(recipes)) write(path, text)
-  git('add', ...Object.keys(recipes))
-  git('commit', '-q', '-m', 'Bake and reward')
-  const part = 256
+  git('rm', '-q', ...leaves)
+  for (const [path, text] of Object.entries(joins)) write(path, text)
+  git('add', ...Object.keys(joins))
+  git('commit', '-q', '-m', 'Sort the kitchen')
+  write('src/kitchen-orders.rs', 'fn main() { println!("One kelp latte") }\n')
+  // Nine rows. The list is just as wide, so the state of a file at its right edge shows too.
+  const part = 376
   await size(960, part)
   const edge = await explorer.boundingBox()
   await page.mouse.move(edge.x - 9, 300)
   await page.mouse.down()
-  await page.mouse.move(480, 300, { steps: 5 })
+  await page.mouse.move(956 - part, 300, { steps: 5 })
   await page.mouse.up()
   await page.mouse.move(200, 590)
-  await page.getByText('Loyalty.swift', { exact: true }).waitFor()
-  await sleep(800)
+  await page.getByText('seaside-theme.css', { exact: true }).waitFor()
+  await page.getByText('receipt.go', { exact: true }).waitFor({ state: 'detached' })
+  await sleep(2500)
   const top = await page.getByText('src', { exact: true }).last().boundingBox()
-  const clip = { x: 484, y: Math.round(top.y + top.height / 2 - 15), width: part, height: (part * 5) / 8 }
+  const clip = { x: 960 - part, y: Math.round(top.y + top.height / 2 - 14), width: part, height: (part * 5) / 8 }
   await save('plugins/marks/images/files-salt.png', clip)
   await theme('dark')
   await save('plugins/marks/images/files-deep.png', clip)

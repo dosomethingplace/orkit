@@ -17,7 +17,7 @@
   "screenshots": [
     {
       "path": "images/files-deep.png",
-      "alt": "A file list in Orca on a dark background: two folders, a sea serpent for Python, a crab for Rust, a flying fish for Swift and a finned tile for TypeScript.",
+      "alt": "A file list in Orca on a dark background: two folders and seven files, with a sea serpent for Python, a crab for Rust and a flying fish for Swift.",
       "caption": "Find a file by its shape."
     },
     {
