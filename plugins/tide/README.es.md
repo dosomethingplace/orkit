@@ -10,7 +10,7 @@
 
 [Instalar Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
-Luz de luna sobre agua que se mueve despacio, detrás de tus terminales y chats. En Salt es la luz del sol. La marea sube y baja una vez por minuto, y no ocurre nada más. **Para verla, baja la opacidad del fondo de Orca a 0.5.**
+Luz de luna sobre agua que se mueve despacio, detrás de tus terminales y chats. En Salt es la luz del sol. La marea sube y baja una vez por minuto, y no ocurre nada más. **Para verla, baja la opacidad del fondo de Orca a 0.3.**
 
 Tu código está en una página junto al agua. En Deep, las palabras clave en coral y las cadenas en verde menta destacan sobre una página casi negra, y las barras laterales, la barra de pestañas y las terminales tienen el color del mar profundo. Salt combina bermellón y verde sobre un papel cálido, rodeado de agua de un menta pálido. Cada elemento de sintaxis conserva su gama de colores al cambiar de tema.
 
@@ -27,7 +27,7 @@ Si instalas Tide desde Orca, los dos temas y sus paletas de terminal se activan 
 
 1. En **Ajustes → Apariencia**, elige **Orkit Tide · Deep** en **Tema oscuro** y **Orkit Tide · Salt** en **Tema claro**.
 2. En **Temas de terminal**, elige las paletas del mismo nombre.
-3. En los ajustes de la terminal, baja **Opacidad del fondo** de 1 a **0.5**. Con 1, la terminal tapa el agua por completo.
+3. En los ajustes de la terminal, baja **Opacidad del fondo** de 1 a **0.3**. Con 1, la terminal tapa el agua por completo.
 
 El agua se mueve en Orca 1.4.254 y posteriores mientras su ventana está delante. Las versiones anteriores muestran una imagen fija. En los chats, el agua se ve mucho más tenue que en las terminales.
 

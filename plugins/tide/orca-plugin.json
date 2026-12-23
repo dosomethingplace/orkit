@@ -4,7 +4,7 @@
   "name": "Orkit Tide",
   "version": "1.1.1",
   "license": "MIT",
-  "description": "Moonlight on slow, moving water behind your terminals. Deep (dark) and Salt (light, with a sun) color all of Orca, from the file tree to syntax. Set Background opacity to 0.5 to see the water. No code, no permissions.",
+  "description": "Moonlight on slow, moving water behind your terminals. Deep (dark) and Salt (light, with a sun) color all of Orca, from the file tree to syntax. Set Background opacity to 0.3 to see the water. No code, no permissions.",
   "engines": {
     "orca": ">=1.4.246"
   },
@@ -18,12 +18,12 @@
     {
       "path": "images/workspace-deep.png",
       "alt": "Orca in Deep. Below a diff, a terminal shows passing tests in front of a copper moon and its light on dark water.",
-      "caption": "Deep. To see the water, set the terminal’s Background opacity to 0.5, as here."
+      "caption": "Deep. To see the water, set the terminal’s Background opacity to 0.3, as here."
     },
     {
       "path": "images/workspace-salt.png",
       "alt": "The same workspace in Salt. A pale sun rests on mint water behind the terminal, below the diff and beside the file list.",
-      "caption": "Salt, the same workspace by day, also at Background opacity 0.5."
+      "caption": "Salt, the same workspace by day, also at Background opacity 0.3."
     }
   ],
   "contributes": {

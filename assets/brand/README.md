@@ -55,7 +55,7 @@ Plugin names and the Deep and Salt labels are [Figtree](https://fonts.google.com
 
 - Plugin names are **Orkit** plus one short word. Add a variant with a middle dot, as in **Orkit Tide · Deep**.
 - Every cover has the sun and one motif: its path of light on the water for Tide, coral for Reef, a pod of three orcas for Pod. The logo, name and samples share a left edge at x = 82.
-- The lower half shows Deep and Salt side by side, with the plugin's real colors, icons or panel. Tide's water is its own picture at a Background opacity of 0.5, so the cover is never brighter than Orca.
+- The lower half shows Deep and Salt side by side, with the plugin's real colors, icons or panel. Tide's water is its own picture at a Background opacity of 0.3, so the cover is never brighter than Orca.
 - Look at every cover 64 px wide, the size in most lists in Orca, and 295 px wide, the size on orca.dev. Draw few things, and large.
 - Catalog icons show the suitcase orca on the plugin's color.
 

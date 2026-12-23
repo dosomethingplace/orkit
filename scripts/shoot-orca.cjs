@@ -269,7 +269,7 @@ async function shoot(port, child) {
       terminalThemeDark: tide + 'deep',
       terminalThemeLight: tide + 'salt',
       // What Tide's page recommends, so that the water shows.
-      terminalBackgroundOpacity: 0.5,
+      terminalBackgroundOpacity: 0.3,
       pluginIconTheme: 'plugin:local.orkit-marks/marks'
     })
   })

@@ -56,7 +56,7 @@ Installing Tide or Reef in Orca turns it on. Installing from the command line or
 2. Under **Terminal themes**, choose the palettes with the same names.
 3. For Reef, choose **Orkit Reef** under **Settings → Appearance → Icon theme**.
 
-To see Tide’s water behind terminals and chats, lower **Background opacity** in the terminal settings from 1 to 0.5.
+To see Tide’s water behind terminals and chats, lower **Background opacity** in the terminal settings from 1 to 0.3.
 
 To compare the themes offline, open [preview.html](preview.html) from a local copy of this repository. It leaves Orca settings unchanged.
 
