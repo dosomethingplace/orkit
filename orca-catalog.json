@@ -11,16 +11,16 @@
         "ref": "main",
         "path": "plugins/tide"
       },
-      "description": "Deep (dark) and Salt (light). Two matching themes for Orca, from the file tree and diffs to syntax, with terminal palettes to go with them.",
+      "description": "Deep (dark) and Salt (light). Moonlight or sunlight on slow water behind your terminals, with matching colors for all of Orca, from the file tree to syntax. Set Background opacity to 0.5 to see the water. The moving background contains no code and needs no permissions.",
       "categories": [
         "themes",
         "terminal-themes"
       ],
       "releases": [
         {
-          "version": "1.0.1",
-          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
-          "contentHash": "ac631d128722eb9f1f169b2f1ba2ab1517b59e371b454116b4a14e03e7734059",
+          "version": "1.1.0",
+          "commit": "a9bcddafba795b9356b4d007d8dae1c63fe70693",
+          "contentHash": "2b0110600f3c71e1ae0ad775257a43841b0ea95123850bcba6cfc7fef98484ae",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Tide",
@@ -53,27 +53,71 @@
             "cover": {
               "path": "plugins/tide/images/cover.png",
               "alt": "Deep and Salt editor palettes against the Orkit swell.",
-              "sha256": "3ae58684612e1ea8e59d39f6b34299ab9b1985bd2ec282dd235891080a5da7ea",
+              "sha256": "9cc5eb2bc4182ff3e97c7d4d1ec0530b88f4ab780f755ecafb8a2b05cbbf2049",
               "width": 1600,
               "height": 1000
             },
             "screenshots": [
               {
                 "path": "plugins/tide/images/workspace-deep.png",
-                "alt": "Orca in Deep, with a diff of a small cafe project, a terminal with passing tests below it and the file list on the right.",
-                "sha256": "c5da4baa9570efe96dd44e6eb7a25263c0903ec13c881fff18a3d9cf606e2e9c",
+                "alt": "Orca in Deep. Below a diff, a terminal shows passing tests in front of a copper moon and its light on dark water.",
+                "sha256": "a2b169d92a87018be6f51a99370d3747c032e4387203eb193c70604a4b3bd2d5",
                 "width": 1600,
                 "height": 1000
               },
               {
                 "path": "plugins/tide/images/workspace-salt.png",
-                "alt": "The same Orca workspace in Salt, with the diff, the terminal and the file list on light backgrounds.",
-                "sha256": "452602704d6049148f5ae15f05340a3252d150bad2981035829601ee32726f17",
+                "alt": "The same workspace in Salt. A pale sun rests on mint water behind the terminal, below the diff and beside the file list.",
+                "sha256": "e32623300aa6285503227a475c94e2300bf44a463d37f924d09d1c3edb92df70",
                 "width": 1600,
                 "height": 1000
               }
             ]
           },
+          "themePreview": [
+            {
+              "label": "Orkit Tide · Deep",
+              "base": "dark",
+              "background": "#0C1116",
+              "foreground": "#EDF2F3",
+              "accent": "#FF6939",
+              "surface": "#041E33"
+            },
+            {
+              "label": "Orkit Tide · Salt",
+              "base": "light",
+              "background": "#FFFDF8",
+              "foreground": "#1A232B",
+              "accent": "#B83D13",
+              "surface": "#DAF9F2"
+            }
+          ]
+        },
+        {
+          "version": "1.0.1",
+          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
+          "contentHash": "ac631d128722eb9f1f169b2f1ba2ab1517b59e371b454116b4a14e03e7734059",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Tide",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Salt"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Salt"
+            }
+          ],
           "themePreview": [
             {
               "label": "Orkit Tide · Deep",
@@ -648,9 +692,9 @@
       ],
       "releases": [
         {
-          "version": "1.1.1",
-          "commit": "84f344ccea4a47d03ec24fdf44588294ddce3ce8",
-          "contentHash": "b79038b078e0b9d19182456cdca6216c4fe83193360c260f2896301c2cc939b6",
+          "version": "1.1.2",
+          "commit": "a9bcddafba795b9356b4d007d8dae1c63fe70693",
+          "contentHash": "c8489e97c53ad0e2cf796dafe483b80ca1720354fc5b39b6a73f33150b15e345",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -683,7 +727,7 @@
               {
                 "path": "plugins/pod/images/panel-deep.png",
                 "alt": "Two Pod panels in Deep, with three and with seven agents. Those that need attention lead the list, and their orcas wait at the surface with a question mark.",
-                "sha256": "eedc2d6f8e81827cb09dee9146a8b8d052a47908399c06ac8a84d361ddbb5cdd",
+                "sha256": "095ab363bbd84df9c4025c3d0757986afe7b5598299c4f56042bb892ca151279",
                 "width": 1600,
                 "height": 1000
               },
@@ -697,19 +741,37 @@
               {
                 "path": "plugins/pod/images/logbook.png",
                 "alt": "The logbook in Deep and Salt, with 7 and 15 of 17 orcas met. The rest are silhouettes, and the Legendary one at the bottom has a golden outline.",
-                "sha256": "d8888f85ecc0456167af86397150c8b8d576e6a4c943d926ebda9e9c324bc3cb",
+                "sha256": "ba734dde4da8870e24f847eb4f84a0d9a8034c4ec2deba951ecca09d37b6a419",
                 "width": 1600,
                 "height": 1000
               },
               {
                 "path": "plugins/pod/images/panel-salt.png",
                 "alt": "Two Pod panels in Salt. The same blue orca swims while its agent works and rests in a bubble once it is done. Its selected row shows its name and traits.",
-                "sha256": "de5ecf69c5afb5b458710884aae5949d0d1f3f07479cedba99c7ffd97e84aa5d",
+                "sha256": "4f8c6ffeefd3fbc4b6666bf99430a1f0893b918edc475b70c789581e352c3c26",
                 "width": 1600,
                 "height": 1000
               }
             ]
           }
+        },
+        {
+          "version": "1.1.1",
+          "commit": "84f344ccea4a47d03ec24fdf44588294ddce3ce8",
+          "contentHash": "b79038b078e0b9d19182456cdca6216c4fe83193360c260f2896301c2cc939b6",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "1.1.0",
