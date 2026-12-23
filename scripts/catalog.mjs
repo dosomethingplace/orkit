@@ -55,6 +55,11 @@ for (const item of catalog.plugins) {
   }
   const manifest = json(folder + '/orca-plugin.json')
   if (item.id !== catalog.owner + '.' + manifest.id) throw Error('Check publisher and id for ' + folder)
+  // The listing shows this text, and Orca itself does not compare the two.
+  if (item.description !== manifest.description) {
+    if (!write) throw Error('The description of ' + folder + ' differs from its manifest. Run node scripts/catalog.mjs --write')
+    item.description = manifest.description
+  }
   const themes = manifest.contributes?.themes ?? []
   if (themes.length) entry.themePreview = themes.slice(0, 4).map(theme => preview(folder, theme))
   const latest = item.releases[0]

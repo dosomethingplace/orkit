@@ -91,6 +91,32 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     }
   })
 
+  test(id + ' keeps code legible in a selection and on the changed words of a diff', () => {
+    for (const surface of ['editor-selection', 'diff-added-background', 'diff-added-emphasis', 'diff-removed-background', 'diff-removed-emphasis']) {
+      for (const rule of theme.tokenColors) readable(rule.settings.foreground, t['--' + surface], rule.name + ' on ' + surface)
+    }
+  })
+
+  // The same step as the open tab and the selected row have.
+  test(id + ' makes a selection stand out in the editor, in chats and in the terminal', () => {
+    for (const [what, selection, page] of [
+      ['editor', t['--editor-selection'], t['--editor-surface']],
+      ['chat', t['--chat-selection'], t['--background']],
+      ['terminal', ansi.selectionBackground, ansi.background]
+    ]) {
+      const ratio = contrast(selection, page)
+      assert.ok(ratio >= 1.2, what + ' selection ' + selection + ' on ' + page + ' = ' + ratio.toFixed(2))
+    }
+  })
+
+  // 3:1 is what WCAG 1.4.11 asks of the parts that show a state.
+  test(id + ' outlines the current workspace apart from its fill and from the sidebar', () => {
+    for (const around of ['worktree-sidebar-active', 'worktree-sidebar']) {
+      const ratio = contrast(t['--worktree-sidebar-active-border'], t['--' + around])
+      assert.ok(ratio >= 3, 'outline on ' + around + ' = ' + ratio.toFixed(2))
+    }
+  })
+
   test(id + ' makes the open tab stand out, with the left sidebar open or closed', () => {
     // Orca paints the tab strip like the sidebar while the sidebar is closed.
     for (const strip of ['tab-bar', 'sidebar', 'worktree-sidebar']) {

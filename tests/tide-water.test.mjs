@@ -1,10 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { colorsIn, hardest, mp4, png } from './water.mjs'
 
 const file = path => readFileSync(new URL('../plugins/tide/' + path, import.meta.url))
 const data = path => JSON.parse(file(path))
+// Written by scripts/render-tide.cjs together with the pictures and videos.
+const record = JSON.parse(readFileSync(new URL('./fixtures/tide-water.json', import.meta.url)))
 
 for (const [name, mode] of [['Deep', 'dark'], ['Salt', 'light']]) {
   const { tokens, background } = data('themes/' + mode + '.json')
@@ -40,7 +43,17 @@ for (const [name, mode] of [['Deep', 'dark'], ['Salt', 'light']]) {
     assert.ok(ratio >= 4.5, ink + ' on ' + on + ' = ' + ratio.toFixed(2))
   })
 
-  test('The water of ' + name + ' has the colors of the theme', () => {
+  test('The water of ' + name + ' was drawn with the colors that the theme has now', () => {
+    const { colors, picture: drawn, video } = record[mode]
+    const again = 'run node scripts/render-tide.cjs'
+    assert.ok(Object.keys(colors).length, again)
+    for (const [token, color] of Object.entries(colors)) assert.equal(color, tokens[token], token + ' has changed, ' + again)
+    const hash = path => createHash('sha256').update(file(path)).digest('hex')
+    assert.equal(hash(background.path), drawn, background.path + ' is not the picture drawn for ' + name)
+    assert.equal(hash(background.videoPath), video, background.videoPath + ' is not the video drawn for ' + name)
+  })
+
+  test('The sky of ' + name + ' in the picture has the color of the theme', () => {
     const sky = tokens[mode === 'dark' ? '--sidebar' : '--background']
     assert.equal('#' + still.pixels.toString('hex', 0, 3).toUpperCase(), sky, 'run node scripts/render-tide.cjs')
   })

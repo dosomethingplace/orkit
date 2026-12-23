@@ -226,7 +226,19 @@ async function shoot(port, child) {
     const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
     if (dark !== (mode === 'dark')) throw Error('Orca did not switch to ' + mode)
   }
+  // News about Orca can appear at any time and cover the picture.
+  const closeNews = async () => {
+    const closed = await page.evaluate(() => {
+      const news = [...document.querySelectorAll('button')].filter((one) => ['Not now', 'Got it'].includes(one.textContent.trim()))
+      news.forEach((one) => one.click())
+      return news.length
+    })
+    if (closed) await sleep(1000)
+    await page.evaluate(() => document.querySelectorAll('[data-sonner-toast] button[data-close-button]').forEach((one) => one.click()))
+    await sleep(500)
+  }
   const save = async (path, clip) => {
+    await closeNews()
     if (visible(family(child.pid))) throw Error('The second Orca shows a window')
     const target = folder ? join(folder, basename(path)) : join(root, path)
     mkdirSync(dirname(target), { recursive: true })
@@ -290,13 +302,6 @@ async function shoot(port, child) {
   await page.keyboard.type('git status --short && node --test')
   await page.keyboard.press('Enter')
   await sleep(2500)
-  // News about Orca can cover the terminal.
-  await page.evaluate(() => {
-    for (const one of document.querySelectorAll('button')) if (one.textContent.trim() === 'Not now') one.click()
-  })
-  await sleep(1000)
-  await page.evaluate(() => document.querySelectorAll('[data-sonner-toast] button[data-close-button]').forEach((one) => one.click()))
-  await sleep(500)
 
   await holdWater()
   await save('plugins/tide/images/workspace-deep.png')

@@ -1,0 +1,22 @@
+{
+  "dark": {
+    "colors": {
+      "--background": "#0C1116",
+      "--sidebar": "#041E33",
+      "--border": "#1F475C",
+      "--tab-active": "#5A2917"
+    },
+    "picture": "c9e5715ccddd9b9ca9f89a87f1d8432691e745bd75679cacc5424f258bc2ae97",
+    "video": "12d40d13a430ebb702f414dd49b5bc85510253d34a1a4f246f083f90878e8bd4"
+  },
+  "light": {
+    "colors": {
+      "--background": "#FFFDF8",
+      "--sidebar": "#DAF9F2",
+      "--border": "#A9D9CF",
+      "--tab-active": "#FFD3BD"
+    },
+    "picture": "6441e03a6260a130e990007c457503bbd0df1abbf4faaedb4db4eae2aed87438",
+    "video": "02136c5f6f12e20949ef5bb9e2edeed9f4a29cf05e3b98adc65a4b94a6c3e2e4"
+  }
+}

@@ -80,13 +80,13 @@ This replaces the pictures in the repository. Add a folder to the command to wri
 
 [Deep](plugins/tide/images/deep-water.png) · [Salt](plugins/tide/images/salt-water.png)
 
-The still pictures and the looping videos behind Tide are drawn by one script, with colors from the [themes](plugins/tide/themes/dark.json). After changing the palettes or the drawing, make them again. It needs [ffmpeg](https://ffmpeg.org) and takes a few seconds.
+The still pictures and the looping videos behind Tide are drawn by one script, with colors from the [themes](plugins/tide/themes/dark.json). After changing the palettes or the drawing, make them again. It needs [ffmpeg](https://ffmpeg.org) and takes about half a minute.
 
 ```sh
 node scripts/render-tide.cjs
 ```
 
-It reads every frame of the finished videos and stops when a terminal color falls below 4.5:1 on one, or when the loop shows. `npm run check` never makes the videos. It checks their format and the colors on the still pictures. Watch both videos in Orca before you commit them.
+It reads every frame of the finished videos and stops when a terminal color falls below 4.5:1 on one, or when the loop shows. Only when all of them pass does it replace the files and [the record](tests/fixtures/tide-water.json) of their colors and hashes. `npm run check` never makes the videos. It checks their format, the colors on the still pictures, and that the record matches the themes and the files. Commit the record with the pictures. Watch both videos in Orca before you commit them.
 
 ### Tide’s and Reef’s screenshots
 
@@ -103,9 +103,9 @@ It needs macOS and Orca in `/Applications`. For about half a minute it runs a se
 ## Update the catalog
 
 1. Give a new plugin its own `plugins/<name>/orca-plugin.json`. Add an entry in [orca-catalog.json](orca-catalog.json) with `id`, `source`, `categories`, a short `description` and an empty `releases` array. Set `source.path` to the plugin directory. Put listing images in its `images/` folder so the [catalog script](scripts/catalog.mjs) can validate them.
-2. For an existing plugin, bump its version when any file in its folder changes, including its README. Root documentation edits leave package hashes unchanged. Keep `description` the same in the manifest and the catalog.
+2. For an existing plugin, bump its version when any file in its folder changes, including its README. Root documentation edits leave package hashes unchanged. Change its `description` only in the manifest, because the writer below copies it to the catalog.
 3. Commit everything except `orca-catalog.json` first. The catalog gets its own commit after it, because Orca's `release-entry` reads committed files from `HEAD`.
-4. Run the following commands. The writer adds the release commit, content hash and theme colors. It preserves previous pins and keeps listing images on the latest release.
+4. Run the following commands. The writer adds the release commit, content hash and theme colors, and `--check` fails when a description differs from its manifest. It preserves previous pins and keeps listing images on the latest release.
 
 ```sh
 node scripts/catalog.mjs --write

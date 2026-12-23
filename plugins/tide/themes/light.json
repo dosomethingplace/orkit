@@ -31,7 +31,7 @@
     "--sidebar-ring": "#B33910",
     "--worktree-sidebar-ring": "#B33910",
     "--split-divider-hover": "#B33910",
-    "--worktree-sidebar-active-border": "#E8531F",
+    "--worktree-sidebar-active-border": "#DD480E",
     "--chart-1": "#B33910",
     "--secondary": "#ECE9E0",
     "--chat-inline-code": "#ECE9E0",
@@ -77,7 +77,7 @@
     "--diff-removed": "#AC263B",
     "--git-decoration-deleted": "#AC263B",
     "--diff-removed-background": "#FCE7E6",
-    "--diff-removed-emphasis": "#FCCDCB",
+    "--diff-removed-emphasis": "#FFD1CF",
     "--diff-removed-gutter": "#FFDCD9"
   },
   "tokenColors": [
@@ -121,7 +121,7 @@
         "variable.language"
       ],
       "settings": {
-        "foreground": "#BD3A0C"
+        "foreground": "#B43000"
       }
     },
     {
@@ -224,7 +224,7 @@
         "entity.name.section"
       ],
       "settings": {
-        "foreground": "#BD3A0C"
+        "foreground": "#B43000"
       }
     },
     {

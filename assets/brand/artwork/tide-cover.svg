@@ -62,7 +62,7 @@
       <text x="80" y="801">5</text>
     </g>
     <g font-size="37" fill="#1A232B">
-      <text x="145" y="581"><tspan fill="#BD3A0C">export const</tspan> tide <tspan fill="#51616B">=</tspan> <tspan fill="#51616B">{</tspan></text>
+      <text x="145" y="581"><tspan fill="#B43000">export const</tspan> tide <tspan fill="#51616B">=</tspan> <tspan fill="#51616B">{</tspan></text>
       <text x="189.548" y="636"><tspan fill="#3E5F6B">name</tspan><tspan fill="#51616B">:</tspan> <tspan fill="#176C44">'Orkit'</tspan><tspan fill="#51616B">,</tspan></text>
       <text x="189.548" y="691"><tspan fill="#3E5F6B">height</tspan><tspan fill="#51616B">:</tspan> <tspan fill="#5A2A90">2.4</tspan><tspan fill="#51616B">,</tspan></text>
       <text x="189.548" y="746"><tspan fill="#3E5F6B">active</tspan><tspan fill="#51616B">:</tspan> <tspan fill="#5A2A90">true</tspan></text>

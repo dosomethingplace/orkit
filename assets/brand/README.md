@@ -27,7 +27,7 @@ An orca with a suitcase handle is the Orkit symbol. The sun, the wave and the sh
 | Seafoam | `#75DED0` | `#169F98` | Reef |
 | Sky | `#82B8FF` | `#3472BD` | Pod |
 
-Shades are for the hills and orcas in the background. Themes and icons may shift a color for contrast: keywords are `#FF7847` in Deep and `#BD3A0C` in Salt.
+Shades are for the hills and orcas in the background. Themes and icons may shift a color for contrast: keywords are `#FF7847` in Deep and `#B43000` in Salt.
 
 ### Shared roles
 

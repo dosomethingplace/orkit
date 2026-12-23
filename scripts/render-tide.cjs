@@ -1,11 +1,14 @@
 // Draw the water behind Tide: node scripts/render-tide.cjs [folder]
-// Writes a still picture and a looping video for Deep and Salt, in well under a minute. Without a
-// folder they replace the ones in the repository. Needs ffmpeg. `npm run check` never runs this.
+// Writes a still picture and a looping video for Deep and Salt, in about half a minute, once all four
+// pass the checks. Without a folder they replace the ones in the repository, and a record of them goes
+// to tests/fixtures/tide-water.json. Needs ffmpeg. `npm run check` never runs this.
 //
 // The colors come from the themes, so change those first. Everything about the drawing is in paint().
 const { execFileSync, spawn } = require('node:child_process')
-const { mkdirSync, readFileSync, statSync, writeFileSync } = require('node:fs')
-const { join } = require('node:path')
+const { createHash } = require('node:crypto')
+const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } = require('node:fs')
+const { tmpdir } = require('node:os')
+const { basename, join } = require('node:path')
 const { chromium } = require('playwright')
 
 const root = join(__dirname, '..')
@@ -20,11 +23,15 @@ const blend = (top, share, under) => {
   const [a, b] = [top, under].map((hex) => hex.match(/[0-9a-f]{2}/gi).map((byte) => parseInt(byte, 16)))
   return '#' + a.map((value, i) => Math.round(value * share + b[i] * (1 - share)).toString(16).padStart(2, '0')).join('')
 }
+// The colors of the theme that the water is made of.
+function inks(mode) {
+  const { tokens } = JSON.parse(readFileSync(join(root, 'plugins/tide/themes', mode + '.json')))
+  return Object.fromEntries(['--background', '--sidebar', '--border', '--tab-active'].map((name) => [name, tokens[name]]))
+}
 // Terminal text lies on this at a Background opacity near 0. The checks at the end hold every color
 // to 4.5:1, so Deep cannot get much lighter and Salt cannot get much darker.
 function colors(mode) {
-  const { tokens: t } = JSON.parse(readFileSync(join(root, 'plugins/tide/themes', mode + '.json')))
-  const [page, water, line, here] = ['background', 'sidebar', 'border', 'tab-active'].map((name) => t['--' + name])
+  const { '--background': page, '--sidebar': water, '--border': line, '--tab-active': here } = inks(mode)
   return mode === 'dark'
     ? { sky: water, moon: here, light: here,
         waves: [0.28, 0.42, 0.28, 0.12].map((share) => blend(line, share, water)).concat([0.15, 0.45].map((share) => blend(page, share, water))) }
@@ -171,7 +178,7 @@ async function check(mode, name) {
   const usual = Math.max(...small.slice(1).map((frame, i) => jump(small[i], frame)))
   const loop = jump(small.at(-1), small[0])
   const { ratio, ink, on } = hardest(seen, terminal)
-  console.log(name + '.mp4', (statSync(name + '.mp4').size / 1e6).toFixed(2) + ' MB,', 'hardest to read:', ink, 'on', on, ratio.toFixed(2) + ':1,',
+  console.log(basename(name) + '.mp4', (statSync(name + '.mp4').size / 1e6).toFixed(2) + ' MB,', 'hardest to read:', ink, 'on', on, ratio.toFixed(2) + ':1,',
     'largest change of a spot between frames:', usual + ', at the loop:', loop, 'of 255')
   if (ratio < 4.5) throw Error(ink + ' is hard to read on the ' + mode + ' water')
   if (small.length !== seconds * video.fps) throw Error('Expected ' + seconds * video.fps + ' frames, found ' + small.length)
@@ -180,15 +187,27 @@ async function check(mode, name) {
 
 async function run() {
   execFileSync('ffmpeg', ['-version'])
-  mkdirSync(folder, { recursive: true })
+  const temp = mkdtempSync(join(tmpdir(), 'orkit-water-'))
+  const waters = [['dark', 'deep-water'], ['light', 'salt-water']]
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
   try {
-    await Promise.all([['dark', 'deep-water'], ['light', 'salt-water']].map(async ([mode, name]) => {
-      await draw(browser, mode, join(folder, name))
-      await check(mode, join(folder, name))
+    await Promise.all(waters.map(async ([mode, name]) => {
+      await draw(browser, mode, join(temp, name))
+      await check(mode, join(temp, name))
     }))
+    // All four are good, so they may replace the old ones.
+    mkdirSync(folder, { recursive: true })
+    const record = {}
+    for (const [mode, name] of waters) {
+      const hash = (kind) => createHash('sha256').update(readFileSync(join(temp, name + kind))).digest('hex')
+      for (const kind of ['.png', '.mp4']) copyFileSync(join(temp, name + kind), join(folder, name + kind))
+      record[mode] = { colors: inks(mode), picture: hash('.png'), video: hash('.mp4') }
+    }
+    // Lets the tests notice a palette that changed without its water, and files that changed places.
+    if (!process.argv[2]) writeFileSync(join(root, 'tests/fixtures/tide-water.json'), JSON.stringify(record, null, 2) + '\n')
   } finally {
     await browser.close()
+    rmSync(temp, { recursive: true, force: true })
   }
 }
 run().catch((error) => {

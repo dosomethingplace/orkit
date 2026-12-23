@@ -29,7 +29,9 @@ Si instalas Tide desde Orca, los dos temas y sus paletas de terminal se activan 
 2. En **Temas de terminal**, elige las paletas del mismo nombre.
 3. En los ajustes de la terminal, baja **Opacidad del fondo** de 1 a **0.5**. Con 1, la terminal tapa el agua por completo.
 
-El agua se mueve en Orca 1.4.254 y posteriores mientras su ventana está delante. Las versiones anteriores muestran una imagen fija, igual que Orca cuando el sistema reduce el movimiento.
+El agua se mueve en Orca 1.4.254 y posteriores mientras su ventana está delante. Las versiones anteriores muestran una imagen fija. En los chats, el agua se ve mucho más tenue que en las terminales.
+
+Para detener solo el movimiento, activa la reducción de movimiento en los ajustes del sistema. Para quitar el agua, vuelve a poner **Opacidad del fondo** en 1. Si activas **Reducir efectos visuales** en Orca o la reducción de transparencia del sistema, también desaparece la imagen.
 
 Tide solo incluye temas, paletas y las imágenes de fondo. Ni siquiera el fondo en movimiento contiene código ni necesita permisos.
 

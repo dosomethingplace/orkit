@@ -29,7 +29,9 @@ Installing Tide in Orca turns on both themes and both terminal palettes. If you 
 2. Under **Terminal themes**, choose the palettes with the same names.
 3. In the terminal settings, lower **Background opacity** from 1 to **0.5**. At 1 the terminal covers the water completely.
 
-The water moves in Orca 1.4.254 and later while its window is in front. Earlier versions show a still picture, and so does Orca when your system reduces motion.
+The water moves in Orca 1.4.254 and later while its window is in front. Earlier versions show a still picture. Chats show the water much more faintly than terminals.
+
+To stop only the movement, turn on reduced motion in your system settings. To remove the water, set **Background opacity** back to 1. **Reduce visual effects** in Orca, or reduced transparency in your system, removes the picture too.
 
 Tide includes only themes, palettes and the pictures behind them. Even the moving background contains no code and needs no permissions.
 
