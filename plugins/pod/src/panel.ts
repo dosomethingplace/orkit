@@ -1,10 +1,13 @@
 import type { HostCallError, HostResult } from 'orca/host'
 import { activityFeed, attention, placeOf, type Activity, type Board } from './activity'
 import { roles } from './colors'
+import { logbook } from './logbook'
+import { openLogbookView, styles } from './logbook-view'
 import { recall, remember } from './memory'
 import { ocean } from './ocean'
 import { strings } from './strings'
-import { traits, nicknames } from './traits'
+import { finsIcon, tints } from './tiers'
+import { traits, nicknames, type Pet, type Tier } from './traits'
 
 const text = strings(orca.locale)
 const paints = (colors: Record<string, string>) =>
@@ -30,8 +33,11 @@ svg{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;s
 /* The sea takes every pixel the list leaves free. A long list scrolls below it. */
 #sea{position:relative;isolation:isolate;flex:1 0 clamp(180px,46vh,520px);min-height:0;overflow:hidden}
 canvas{display:block;height:100%;width:100%}
-#detail{position:absolute;left:12px;right:12px;max-width:340px;border-radius:12px;padding:12px 14px;color:white;background:#10161cf5;border:1px solid #c9ffff38;pointer-events:none;overflow-wrap:anywhere;line-height:1.45}
-#identity{color:#fbf8ef;font-weight:600;font-size:14px}
+#detail{position:absolute;z-index:1;left:12px;right:12px;max-width:340px;border-radius:12px;padding:12px 14px;color:white;background:#10161cf5;border:1px solid #c9ffff38;pointer-events:none;overflow-wrap:anywhere;line-height:1.45}
+#identity{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;color:#fbf8ef;font-weight:600;font-size:14px}
+#identity .tier{font-size:12px}
+.tier{white-space:nowrap}
+.fins{width:auto;height:8.5px;fill:currentColor;stroke:none;vertical-align:-.5px}
 #detail small{color:#a1b0bb;display:block;margin-bottom:4px}
 #detail strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #traits{font-size:12px;color:#75ded0;margin-top:4px}
@@ -68,18 +74,20 @@ time{margin-left:auto;font-variant-numeric:tabular-nums}
 #message,#empty{text-wrap:balance}
 :is(#message,#empty):lang(ko){word-break:keep-all}
 :is(#message,#empty):lang(ja){word-break:auto-phrase}
-#news{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+${styles}#news{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 </style>
 <header>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M1 15C4 15 6 13 9 12C12 11 11 5 16 3C15 8 16 10 19 11C21 12 22 13 23 14C17 13 16 17 8 16L1 15Z M1 18C10 22 15 14 23 17V19C16 17 10 24 1 20Z"/></svg>
   <div id="name">Pod</div>
+  <button id="book" aria-controls="logbook" aria-expanded="false" hidden></button>
   <button id="motion"></button>
   <button id="refresh" title="${text.refresh}" aria-label="${text.refresh}"><svg viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 20 15M20 4V10H14"/></svg></button>
 </header>
 <div id="sea">
  <canvas role="img" aria-label="Pod"></canvas>
- <div id="detail" hidden><div id="identity"></div><small></small><strong></strong><div id="traits"></div></div>
+ <div id="detail" hidden><div id="identity"><span></span><span class="tier"></span></div><small></small><strong></strong><div id="traits"></div></div>
+ <div id="logbook" role="region" aria-label="${text.logbook}" hidden></div>
 </div>
 <div id="message" role="status"></div>
 <main id="list"></main>
@@ -117,13 +125,84 @@ const sea = ocean(
   select,
   (key) => {
     hovered = key
-    // Open the card in the half of the sea its companion is not in.
-    const low = sea.low(key)
-    detail.style.top = low ? '12px' : 'auto'
-    detail.style.bottom = low ? 'auto' : '12px'
+    placeCard(sea.low(key))
     updateDetail()
-  }
+  },
+  stage
 )
+// Open the card in the half of the sea its companion is not in.
+function placeCard(low: boolean, top = 12) {
+  detail.style.top = low ? top + 'px' : 'auto'
+  detail.style.bottom = low ? 'auto' : '12px'
+}
+const met = logbook()
+let view: ReturnType<typeof openLogbookView> | undefined
+orca.on('theme', () => view?.paint())
+const book = byId('book')
+function openLogbook(value: boolean) {
+  if (value === !!view) return
+  byId('sea').classList.toggle('open', value)
+  sea.cover(value)
+  hovered = ''
+  detail.hidden = true
+  if (value)
+    view = openLogbookView(
+      byId('logbook'),
+      text,
+      met.met(),
+      calls(),
+      (cell) => {
+        detail.hidden = !cell
+        if (!cell) return
+        // Whoever needs a person floats above, so stay below the surface.
+        placeCard(cell.low, 58)
+        const { tier, pet } = cell
+        fillCard(tier, pet ? pet.name + ' · ' + pet.mood + ' Orca' : text.unmet, pet ? looks(pet) : '')
+      },
+      (key) => {
+        openLogbook(false)
+        if (picked !== key) select(key)
+        rows.get(key)?.focus()
+      }
+    )
+  else {
+    view?.close()
+    view = undefined
+    detail.hidden = true
+    book.focus()
+  }
+  labelBook()
+  // An entrance that had to wait can begin.
+  if (!value) stage()
+}
+function labelBook() {
+  const open = !!view
+  book.hidden = !met.works()
+  book.title = open ? text.close : text.logbook
+  book.setAttribute('aria-label', book.title)
+  book.setAttribute('aria-expanded', String(open))
+  book.innerHTML =
+    '<svg viewBox="0 0 24 24">' +
+    (open
+      ? '<path d="M6 6L18 18M18 6L6 18"/>'
+      : '<path d="M6 3.5H19V20.5H6A2 2 0 0 1 4 18.5V5.5A2 2 0 0 1 6 3.5M4 18.5A2 2 0 0 1 6 16.5H19"/><path fill="currentColor" stroke="none" d="M8 13.5C11 13 11 8 15.8 6.5C14.8 9.5 15.4 12 16.8 13.5Z"/>') +
+    '</svg>'
+}
+book.onclick = () => openLogbook(!view)
+labelBook()
+// Enter whoever is here into the logbook, and tell who makes an entrance now.
+function arrive() {
+  const star = met.arrive(board?.agents ?? [], !document.hidden && !view && !sea.busy())
+  if (!met.works()) {
+    openLogbook(false)
+    labelBook()
+  }
+  return star?.key
+}
+function stage() {
+  const key = arrive()
+  if (key !== undefined) sea.enter(key)
+}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let paused = recall('paused', reduced.matches)
 function motion(value: boolean) {
@@ -146,18 +225,27 @@ byId('motion').onclick = () => choose(!paused)
 
 const age = (since: number, state: string) =>
   state === 'done' ? text.ago(Date.now() - since) : text.elapsed(Date.now() - since)
-function looks(a: Activity) {
-  const { coat, pattern, accessory } = traits(a)
+function looks({ coat, pattern, accessory }: Pet) {
   return [coat.name, pattern, accessory === 'None' ? '' : accessory].filter(Boolean).join(' · ')
 }
 // The card belongs to the pointer. A selected companion shows its traits in its row instead.
+function fillCard(tier: Tier, name: string, traits: string, status = '', title = '') {
+  const [identity, sign] = byId('identity').children as HTMLCollectionOf<HTMLElement>
+  identity.textContent = name
+  sign.innerHTML = finsIcon(tier) + ' ' + text[tier]
+  sign.style.color = tints[tier]
+  byId('traits').textContent = traits
+  detail.querySelector('small')!.textContent = status
+  detail.querySelector('strong')!.textContent = title
+}
 function updateDetail() {
+  // The logbook has the card.
+  if (view) return
   const a = board?.agents.find((a) => a.key === hovered)
   detail.hidden = !a
   if (!a) return
-  byId('identity').textContent = names.get(a.key) + ' · ' + traits(a).mood + ' Orca'
-  byId('traits').textContent = looks(a)
-  detail.querySelector('small')!.textContent = [
+  const pet = traits(a)
+  const status = [
     // "12m ago" already says it, and "Completed" is a plural in some languages.
     a.state === 'done' ? '' : text[a.state],
     a.agent,
@@ -165,7 +253,7 @@ function updateDetail() {
   ]
     .filter(Boolean)
     .join(' · ')
-  detail.querySelector('strong')!.textContent = a.title
+  fillCard(pet.tier, names.get(a.key) + ' · ' + pet.mood + ' Orca', looks(pet), status, a.title)
 }
 function select(key: string) {
   picked = picked === key ? '' : key
@@ -188,7 +276,9 @@ function mark() {
   list.scrollTop = scrollTop
 }
 document.onkeydown = (event) => {
-  if (event.key === 'Escape' && picked) select('')
+  if (event.key !== 'Escape') return
+  if (view) openLogbook(false)
+  else if (picked) select('')
 }
 function tick() {
   document.querySelectorAll('time').forEach((el) => {
@@ -222,7 +312,8 @@ function rowFor(a: Activity) {
   }
   const part = (selector: string) => row.querySelector<HTMLElement>(selector)!
   row.dataset.state = a.state
-  const { coat, mood } = traits(a)
+  const pet = traits(a)
+  const { coat, mood, tier } = pet
   // Without a title, the companion's own name tells the rows apart.
   const name = names.get(a.key)!
   part('.title').textContent = a.title || name
@@ -231,7 +322,8 @@ function rowFor(a: Activity) {
   part('b').textContent = name
   part('b').hidden = !a.title
   part('.who').textContent = (attention(a) ? text[a.state] + ' · ' : '') + a.agent
-  part('.traits').textContent = mood + ' Orca · ' + looks(a)
+  // Only the color of the text is sure to read on a chosen row, so the fins share it.
+  part('.traits').innerHTML = `<span class="tier">${finsIcon(tier)} ${text[tier]}</span> · ${mood} Orca · ${looks(pet)}`
   const time = part('time')
   time.hidden = a.since <= 0
   time.dataset.since = String(a.since)
@@ -265,6 +357,12 @@ function render() {
   // Moving a row drops its focus. Restore it only once the list is complete, or the page jumps.
   if (focused instanceof HTMLElement && focused.isConnected) focused.focus({ preventScroll: true })
   tick()
+}
+
+// Whoever needs a person, also above the logbook.
+function calls() {
+  const waiting = board?.agents.filter(attention) || []
+  return waiting.map((agent) => ({ agent, name: names.get(agent.key)!, pet: traits(agent) }))
 }
 
 // Whatever is planned already stays, so a report never cuts short the wait after a refusal.
@@ -361,13 +459,14 @@ async function load(token: number) {
   if (picked && !present(picked)) select('')
   if (!present(hovered)) hovered = ''
   render()
-  sea.update(board, names)
+  sea.update(board, names, agents && arrive())
+  view?.update(met.met(), calls())
   // Tell a screen reader who has just started to need a person, but not who already did on opening.
-  const calls = board?.agents.filter(attention) || []
-  const fresh = reset || !loaded ? [] : calls.filter((a) => !earlier.has(a.key))
+  const now = board?.agents.filter(attention) || []
+  const fresh = reset || !loaded ? [] : now.filter((a) => !earlier.has(a.key))
   loaded = !failure
   // Keep the news while it holds for anyone, because every change to it is read aloud.
-  if (!fresh.length && calls.some((a) => told.includes(a.key))) return
+  if (!fresh.length && now.some((a) => told.includes(a.key))) return
   told = fresh.map((a) => a.key)
   byId('news').textContent = fresh
     .map((a) => names.get(a.key) + ', ' + text[a.state] + (a.title && ': ' + a.title))

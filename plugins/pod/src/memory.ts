@@ -6,8 +6,12 @@ export function recall<T>(key: string, fallback: T): T {
     return fallback
   }
 }
+// Whether the value was kept.
 export function remember(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
-  } catch {}
+    return true
+  } catch {
+    return false
+  }
 }

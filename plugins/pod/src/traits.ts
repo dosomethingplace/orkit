@@ -38,7 +38,8 @@ const accents = {
   Gold: '#efb953',
   Eclipse: '#dbae5f'
 }
-export function rarity(roll: number) {
+export type Tier = 'Common' | 'Uncommon' | 'Rare' | 'Epic' | 'Legendary'
+export function rarity(roll: number): Tier {
   return roll < 650
     ? 'Common'
     : roll < 880

@@ -1,0 +1,280 @@
+{
+ "about": "What traits() gave in Pod 1.0.1 (tag v1.0.1). Never refresh this: a session has to keep its orca.",
+ "companions": {
+  "0": {
+   "seed": 0,
+   "coat": {
+    "name": "Amber",
+    "salt": "#a55214",
+    "deep": "#ffb656"
+   },
+   "tier": "Common",
+   "palette": "Signal",
+   "accent": "#ff6939",
+   "name": "Soda",
+   "body": "Round",
+   "pattern": "Crest",
+   "eyes": "Wink",
+   "fin": "Round",
+   "mood": "Shy",
+   "accessory": "None",
+   "trail": "Pair",
+   "phase": 5.686403774273316,
+   "tag": "KZP"
+  },
+  "1": {
+   "seed": 1,
+   "coat": {
+    "name": "Ink",
+    "salt": "#080d11",
+    "deep": "#080d11"
+   },
+   "tier": "Common",
+   "palette": "Sky",
+   "accent": "#82b8ff",
+   "name": "Mochi",
+   "body": "Chubby",
+   "pattern": "Arc",
+   "eyes": "Cool",
+   "fin": "Curved",
+   "mood": "Social",
+   "accessory": "None",
+   "trail": "Ripple",
+   "phase": 2.5224425414909852,
+   "tag": "9DX"
+  },
+  "2": {
+   "seed": 2,
+   "coat": {
+    "name": "Amber",
+    "salt": "#a55214",
+    "deep": "#ffb656"
+   },
+   "tier": "Common",
+   "palette": "Sky",
+   "accent": "#82b8ff",
+   "name": "Milo",
+   "body": "Baby",
+   "pattern": "Drop",
+   "eyes": "Cool",
+   "fin": "Round",
+   "mood": "Lazy",
+   "accessory": "None",
+   "trail": "Pair",
+   "phase": 2.72568202711706,
+   "tag": "SPT"
+  },
+  "5": {
+   "seed": 5,
+   "coat": {
+    "name": "Berry",
+    "salt": "#9b305a",
+    "deep": "#f17eab"
+   },
+   "tier": "Rare",
+   "palette": "Seafoam",
+   "accent": "#75ded0",
+   "name": "Pebble",
+   "body": "Baby",
+   "pattern": "Sweep",
+   "eyes": "Wink",
+   "fin": "Curved",
+   "mood": "Lazy",
+   "accessory": "Headphones",
+   "trail": "Stream",
+   "phase": 0.3551936013649248,
+   "tag": "HGI"
+  },
+  "19": {
+   "seed": 19,
+   "coat": {
+    "name": "Coral",
+    "salt": "#bf4633",
+    "deep": "#ff7755"
+   },
+   "tier": "Common",
+   "palette": "Mist",
+   "accent": "#d1e0e4",
+   "name": "Biscuit",
+   "body": "Baby",
+   "pattern": "Crest",
+   "eyes": "Bright",
+   "fin": "Round",
+   "mood": "Lazy",
+   "accessory": "None",
+   "trail": "Stream",
+   "phase": 4.375031387423964,
+   "tag": "BBD"
+  },
+  "151": {
+   "seed": 151,
+   "coat": {
+    "name": "Iris",
+    "salt": "#59429f",
+    "deep": "#aa92ff"
+   },
+   "tier": "Rare",
+   "palette": "Signal",
+   "accent": "#ff6939",
+   "name": "Dot",
+   "body": "Sleek",
+   "pattern": "Drop",
+   "eyes": "Bright",
+   "fin": "Round",
+   "mood": "Lazy",
+   "accessory": "Duck",
+   "trail": "Ripple",
+   "phase": 0.8077061865590124,
+   "tag": "PFW"
+  },
+  "201": {
+   "seed": 201,
+   "coat": {
+    "name": "Frost",
+    "salt": "#e2f7f5",
+    "deep": "#e2f7f5"
+   },
+   "tier": "Epic",
+   "palette": "Inverse",
+   "accent": "#75ded0",
+   "name": "Kelp",
+   "body": "Baby",
+   "pattern": "Arc",
+   "eyes": "Cool",
+   "fin": "Tiny",
+   "mood": "Hyper",
+   "accessory": "Crown",
+   "trail": "Pair",
+   "phase": 4.516863469105181,
+   "tag": "6SQ"
+  },
+  "407": {
+   "seed": 407,
+   "coat": {
+    "name": "Coral",
+    "salt": "#bf4633",
+    "deep": "#ff7755"
+   },
+   "tier": "Common",
+   "palette": "Sky",
+   "accent": "#82b8ff",
+   "name": "Sumi",
+   "body": "Chubby",
+   "pattern": "Arc",
+   "eyes": "Bright",
+   "fin": "Tall",
+   "mood": "Shy",
+   "accessory": "None",
+   "trail": "Pair",
+   "phase": 4.510327575373259,
+   "tag": "VZL"
+  },
+  "3148": {
+   "seed": 3148,
+   "coat": {
+    "name": "Pearl",
+    "salt": "#fbf8ef",
+    "deep": "#fbf8ef"
+   },
+   "tier": "Epic",
+   "palette": "Pearl",
+   "accent": "#ff6939",
+   "name": "Pickle",
+   "body": "Sleek",
+   "pattern": "Cove",
+   "eyes": "Cool",
+   "fin": "Round",
+   "mood": "Lazy",
+   "accessory": "Headphones",
+   "trail": "Stream",
+   "phase": 1.0352084757425297,
+   "tag": "FR9"
+  },
+  "3466": {
+   "seed": 3466,
+   "coat": {
+    "name": "Lagoon",
+    "salt": "#006c6a",
+    "deep": "#3cd3b1"
+   },
+   "tier": "Uncommon",
+   "palette": "Seafoam",
+   "accent": "#75ded0",
+   "name": "Sumi",
+   "body": "Sleek",
+   "pattern": "Split",
+   "eyes": "Bright",
+   "fin": "Tall",
+   "mood": "Curious",
+   "accessory": "Sprout",
+   "trail": "Pair",
+   "phase": 3.3244631218045333,
+   "tag": "RTL"
+  },
+  "10866": {
+   "seed": 10866,
+   "coat": {
+    "name": "Pearl",
+    "salt": "#fbf8ef",
+    "deep": "#fbf8ef"
+   },
+   "tier": "Epic",
+   "palette": "Pearl",
+   "accent": "#ff6939",
+   "name": "Doodle",
+   "body": "Chubby",
+   "pattern": "Sweep",
+   "eyes": "Bright",
+   "fin": "Tall",
+   "mood": "Sleepy",
+   "accessory": "Headphones",
+   "trail": "Ripple",
+   "phase": 6.167707526460788,
+   "tag": "63C"
+  },
+  "1233492": {
+   "seed": 1233492,
+   "coat": {
+    "name": "Ink",
+    "salt": "#080d11",
+    "deep": "#080d11"
+   },
+   "tier": "Legendary",
+   "palette": "Gold",
+   "accent": "#efb953",
+   "name": "Fin",
+   "body": "Jumbo",
+   "pattern": "Split",
+   "eyes": "Bright",
+   "fin": "Tall",
+   "mood": "Lazy",
+   "accessory": "Crown",
+   "trail": "Stream",
+   "phase": 4.0416906880915535,
+   "tag": "OR7"
+  },
+  "4294967295": {
+   "seed": 4294967295,
+   "coat": {
+    "name": "Amber",
+    "salt": "#a55214",
+    "deep": "#ffb656"
+   },
+   "tier": "Uncommon",
+   "palette": "Seafoam",
+   "accent": "#75ded0",
+   "name": "Bubble",
+   "body": "Sleek",
+   "pattern": "Split",
+   "eyes": "Wink",
+   "fin": "Tiny",
+   "mood": "Lazy",
+   "accessory": "Sprout",
+   "trail": "Stream",
+   "phase": 2.957901924282172,
+   "tag": "OZ5"
+  }
+ },
+ "first": 50000,
+ "sha256": "bec83acf62fc218ecf15a15af0884156f724ec4676c207febac243993a95a54d"
+}

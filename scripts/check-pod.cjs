@@ -29,23 +29,29 @@ after(() => Promise.all(Object.values(browsers ?? {}).map((browser) => browser.c
 // Runs in the page. Answers like Orca 1.4.313, including the parts that are easy to get wrong:
 // events name a workspace by another id than readContext does and arrive from every workspace,
 // the list has the newest status first, and each subscriber first gets the current context.
-function standIn({ states, titles = [], chats, locale, outage, latency }) {
+function standIn({ states, titles = [], chats, sessions = [], stored, locale, outage, latency }) {
   const listeners = {}
+  const tell = (name, payload) => Promise.all(listeners[name].map((listener) => listener(payload)))
+  for (const [key, value] of Object.entries(stored ?? {})) localStorage.setItem(key, value)
+  if (stored === null)
+    Storage.prototype.setItem = () => {
+      throw Error('This storage is closed')
+    }
   window.calls = 0
   window.outage = outage
   window.latency = latency ?? {}
   window.workspace = { workspaceId: 'identity:orkit', displayName: 'Orkit', branch: 'main', terminals: [] }
   window.agents = states.map((state, i) => ({
     terminalId: chats ? null : 'terminal' + i,
-    sessionId: chats === 'new' ? null : 'session' + i,
+    sessionId: chats === 'new' ? null : (sessions[i]?.[1] ?? 'session' + i),
     title: chats ? null : (titles[i] ?? 'Task ' + i),
-    agent: 'claude',
+    agent: sessions[i]?.[0] ?? 'claude',
     state,
     stateStartedAt: Date.now() - 754000 - i
   }))
   window.report = (i, details) => {
     const { terminalId, sessionId, title, state, stateStartedAt } = window.agents[i]
-    listeners['agent.status.changed']({
+    tell('agent.status.changed', {
       workspaceId: 'repo::/orkit',
       workspaceListId: 'identity:orkit',
       paneKey: 'pane' + i,
@@ -64,15 +70,15 @@ function standIn({ states, titles = [], chats, locale, outage, latency }) {
     window.report(i)
   }
   // Orca also reports the workspace when a terminal opens, closes or gets another title.
-  window.renameTerminal = () => void listeners['workspace.changed']({ context: window.workspace })
+  window.renameTerminal = () => void tell('workspace.changed', { context: window.workspace })
   // Resolves once the panel has loaded the workspace.
   window.focusWorkspace = (workspace, agents = []) => {
     Object.assign(window, { workspace, agents })
-    return listeners['workspace.changed']({ context: workspace })
+    return tell('workspace.changed', { context: workspace })
   }
   window.useTheme = (mode) => {
     document.documentElement.className = mode
-    listeners.theme()
+    tell('theme')
   }
   const answers = {
     'workspace.readContext': () => window.workspace,
@@ -84,7 +90,7 @@ function standIn({ states, titles = [], chats, locale, outage, latency }) {
   window.orca = {
     locale,
     on(name, listener) {
-      listeners[name] = listener
+      ;(listeners[name] ??= []).push(listener)
       if (name === 'workspace.changed') queueMicrotask(() => listener({ context: window.workspace }))
     },
     host: {
@@ -103,7 +109,7 @@ function standIn({ states, titles = [], chats, locale, outage, latency }) {
 
 // Open a panel with one agent per state, twelve minutes old. Its clock moves only when a case says so.
 async function open(t, states, options = {}) {
-  const { width = 290, height = 700, reduced, style = '', locale = 'en', titles, chats, outage, latency } = options
+  const { width = 290, height = 700, reduced, style = '', locale = 'en', titles, chats, sessions, stored, outage, latency } = options
   let { context } = options
   if (!context) {
     context = await browsers[reduced ? 'reduced' : 'full'].newContext({ viewport: { width, height } })
@@ -125,7 +131,7 @@ async function open(t, states, options = {}) {
   const body = `<!doctype html><html class="dark" style="${style}"><body></body></html>`
   await page.route('**', (route) => route.fulfill({ contentType: 'text/html', body }))
   await page.goto('http://pod.test')
-  await page.evaluate(standIn, { states, titles, chats, locale, outage, latency })
+  await page.evaluate(standIn, { states, titles, chats, sessions, stored, locale, outage, latency })
   await page.addScriptTag({ content: code })
   await fitted(page)
   return page
@@ -175,6 +181,40 @@ const companions = (page) =>
       ])
     )
   })
+
+// Sessions whose companions are known: an Epic one, another, and a Legendary one.
+const echo = ['claude', 'sample-28']
+const pudding = ['claude', 'sample-124']
+const soda = ['gemini', 'sample-30']
+// Count what an entrance paints, because nothing else pastes pieces into the sea. Also note whether a
+// sign for whoever needs a person came before the last of them.
+const watchEntrance = (page) =>
+  page.evaluate(() => {
+    const c = document.querySelector('#sea>canvas').getContext('2d')
+    window.entrance = { pieces: 0, paints: 0, covered: 0 }
+    let asked = false
+    const { drawImage, fillText, fillRect } = c
+    c.drawImage = (...args) => {
+      window.entrance.pieces++
+      if (asked) window.entrance.covered++
+      drawImage.apply(c, args)
+    }
+    c.fillText = (...args) => ((asked ||= args[0] === '?'), fillText.apply(c, args))
+    // The sky comes first in every image.
+    c.fillRect = (...args) => (window.entrance.paints++, (asked = false), fillRect.apply(c, args))
+  })
+const entrance = (page) =>
+  page.evaluate(() => {
+    const seen = window.entrance
+    window.entrance = { pieces: 0, paints: 0, covered: 0 }
+    return seen
+  })
+const openBook = async (page) => {
+  await page.click('#book')
+  await page.waitForFunction(() => document.querySelector('#water')?.width > 0)
+}
+const cell = (page, name) => page.locator(`[data-cell="${name}"]`)
+const active = (page) => page.evaluate(() => document.activeElement.getAttribute('aria-label'))
 
 const long = 'Move the billing worker to the new queue '.repeat(3).trim()
 
@@ -1216,5 +1256,297 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.equal(await page.textContent('#news'), '')
     await become(page, 1, 'waiting')
     assert.match(await page.textContent('#news'), /^\w+, Waiting: Task 1$/)
+  })
+
+  test('the logbook opens and closes, and the sea rests behind it', async (t) => {
+    const page = await open(t, ['working', 'working'])
+    await watchEntrance(page)
+    const button = page.locator('#book')
+    assert.deepEqual([await button.getAttribute('aria-label'), await button.getAttribute('aria-expanded')], ['Logbook', 'false'])
+    await page.clock.runFor(500)
+    assert.ok((await entrance(page)).paints > 10)
+    for (const close of [() => button.click(), () => page.keyboard.press('Escape')]) {
+      await openBook(page)
+      assert.equal(await button.getAttribute('aria-expanded'), 'true')
+      assert.equal(await button.getAttribute('aria-label'), 'Close')
+      assert.equal(await page.locator('.cell').count(), 17)
+      await entrance(page)
+      await page.clock.runFor(1000)
+      assert.equal((await entrance(page)).paints, 0, 'the sea rests')
+      await close()
+      assert.equal(await page.locator('.cell').count(), 0)
+      assert.equal(await active(page), 'Logbook', 'the focus comes back')
+      await fitted(page)
+      await entrance(page)
+      await page.clock.runFor(500)
+      assert.ok((await entrance(page)).paints > 10, 'and it goes on')
+    }
+  })
+
+  test('the logbook works with the keyboard alone', async (t) => {
+    const page = await open(t, ['working'], { width: 300, stored: { logbook: JSON.stringify({ v: 1, met: { Coral: 19 }, shown: [] }) } })
+    await page.keyboard.press('Tab')
+    assert.equal(await active(page), 'Logbook')
+    await page.keyboard.press('Enter')
+    assert.match(await active(page), /^Coral, Common, /)
+    assert.equal(await page.isVisible('#detail'), true, 'the card follows the keyboard')
+    const steps = [['ArrowRight', 'Amber'], ['ArrowDown', 'Iris'], ['ArrowDown', 'Cup'], ['ArrowLeft', 'Sprout'], ['ArrowUp', 'Cobalt'], ['End', 'Legendary'], ['ArrowRight', 'Legendary'], ['ArrowDown', 'Legendary'], ['Home', 'Coral'], ['ArrowUp', 'Coral'], ['ArrowLeft', 'Coral']]
+    for (const [key, name] of steps) {
+      await page.keyboard.press(key)
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.cell), name, key)
+      const { top, bottom } = await cell(page, name).evaluate((one) => {
+        const [a, b] = [one, document.querySelector('#levels')].map((node) => node.getBoundingClientRect())
+        return { top: a.top - b.top, bottom: b.bottom - a.bottom }
+      })
+      assert.ok(top >= 0 && bottom >= 0, name + ' is in view')
+    }
+    await page.keyboard.press('Enter')
+    assert.equal(await cell(page, 'Coral').getAttribute('aria-pressed'), 'true')
+    await page.keyboard.press('Tab')
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'row', 'the cells are one stop')
+    await page.keyboard.press('Shift+Tab')
+    assert.match(await active(page), /^Coral/)
+    await page.keyboard.press('Escape')
+    assert.equal(await active(page), 'Logbook')
+    assert.equal(await page.isVisible('#detail'), false)
+  })
+
+  test('cells say whom they hold, and a Legendary one gives nothing away', async (t) => {
+    const stored = { logbook: JSON.stringify({ v: 1, met: { Cap: 60 }, shown: [] }) }
+    for (const [locale, coral, legendary] of [
+      ['en', 'Coral, Common, Not met yet', 'Legendary, Not met yet'],
+      ['ko', 'Coral, 일반, 아직 못 만남', '전설, 아직 못 만남']
+    ]) {
+      const page = await open(t, [], { locale, stored })
+      await openBook(page)
+      assert.equal(await cell(page, 'Coral').getAttribute('aria-label'), coral)
+      assert.equal(await cell(page, 'Legendary').getAttribute('aria-label'), legendary)
+      assert.match(await cell(page, 'Cap').getAttribute('aria-label'), /^Cap, \S+, [A-Z][a-z]+$/)
+      await cell(page, 'Cap').hover()
+      assert.match(await page.innerText('#detail'), / Orca[^]+ · Cap$/)
+      await cell(page, 'Legendary').hover()
+      const card = (await page.innerText('#detail')).trim().split(/\s*\n\s*/)
+      assert.deepEqual(card.sort(), legendary.split(', ').sort(), 'only its tier and that nobody met it')
+      assert.match(await page.textContent('#tally'), / 1 \/ 17$/)
+    }
+  })
+
+  test('whoever starts to need a person shows above the open logbook at once', async (t) => {
+    const page = await open(t, ['working', 'working'])
+    await openBook(page)
+    assert.equal(await page.locator('#calls button').count(), 0)
+    await become(page, 1, 'waiting')
+    const call = page.locator('#calls button')
+    assert.match(await call.getAttribute('aria-label'), /^[\w ]+, Waiting: Task 1$/)
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    assert.match(await page.textContent('#news'), /, Waiting: Task 1$/)
+    // The card of a cell never covers it.
+    for (const name of ['Coral', 'Legendary']) {
+      await cell(page, name).hover()
+      const [card, sign] = [await page.locator('#detail').boundingBox(), await call.boundingBox()]
+      assert.ok(card.y >= sign.y + sign.height, name)
+    }
+    await call.click()
+    assert.equal(await page.locator('.cell').count(), 0, 'it leads out of the logbook')
+    assert.equal(await chosen(page).locator('.title').textContent(), 'Task 1')
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.key), 'terminal:terminal1')
+
+    await openBook(page)
+    await call.focus()
+    await become(page, 1, 'working')
+    assert.equal(await call.count(), 0, 'it leaves once answered')
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'cell', 'and the focus stays')
+  })
+
+  test('a new orca enters the open logbook', async (t) => {
+    const page = await open(t, [])
+    await openBook(page)
+    assert.match(await page.textContent('#tally'), / 0 \/ 17$/)
+    await page.evaluate(() => {
+      const row = { terminalId: 'terminal0', sessionId: 'sample-30', title: 'New', agent: 'gemini' }
+      window.agents = [{ ...row, state: 'working', stateStartedAt: Date.now() }]
+    })
+    await watchEntrance(page)
+    await page.evaluate(() => window.renameTerminal())
+    await page.clock.runFor(300)
+    assert.match(await page.textContent('#tally'), / 1 \/ 17$/)
+    assert.match(await cell(page, 'Legendary').getAttribute('aria-label'), /^Legendary, Soda$/)
+    assert.equal((await entrance(page)).pieces, 0)
+    // Closing the panel now must not cost it its entrance.
+    const shown = () => page.evaluate(() => JSON.parse(localStorage.getItem('logbook')).shown.length)
+    assert.equal(await shown(), 0)
+    await page.keyboard.press('Escape')
+    assert.equal(await shown(), 1)
+    await fitted(page)
+    await page.clock.runFor(1000)
+    assert.ok((await entrance(page)).pieces > 0, 'its entrance waits for the logbook to close')
+  })
+
+  test('an Epic orca makes one entrance, also after the panel or Orca was closed', async (t) => {
+    const page = await open(t, ['working', 'working'], { sessions: [echo] })
+    await watchEntrance(page)
+    await page.clock.runFor(1500)
+    assert.ok((await entrance(page)).pieces > 30)
+    await page.clock.runFor(2000)
+    await entrance(page)
+    await report(page, 0)
+    await page.clock.runFor(1000)
+    const { pieces, paints } = await entrance(page)
+    assert.ok(pieces === 0 && paints > 10, 'three seconds at most')
+    await page.close()
+    const reopened = await open(t, ['working', 'working'], { sessions: [echo], context: page.context() })
+    await watchEntrance(reopened)
+    await reopened.clock.runFor(2000)
+    assert.equal((await entrance(reopened)).pieces, 0)
+  })
+
+  test('an entrance never comes before a question', async (t) => {
+    const page = await open(t, ['waiting', 'waiting'], { sessions: [undefined, soda] })
+    await watchEntrance(page)
+    await page.clock.runFor(1000)
+    assert.equal((await entrance(page)).pieces, 0, 'not while it asks')
+    await become(page, 1, 'working')
+    await page.clock.runFor(700)
+    const { pieces, covered } = await entrance(page)
+    assert.ok(pieces > 10, 'once it works')
+    assert.equal(covered, 0, 'behind whoever asks')
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+    await become(page, 1, 'waiting')
+    await entrance(page)
+    await page.clock.runFor(500)
+    assert.equal((await entrance(page)).pieces, 0, 'and not a moment longer than it works')
+  })
+
+  test('without motion a rare orca only wears its outline for a while', async (t) => {
+    const page = await open(t, ['working', 'waiting'], { sessions: [echo], reduced: true })
+    const marked = await picture(page)
+    await page.clock.runFor(3000)
+    assert.ok((await picture(page)) === marked, 'nothing moves')
+    await page.clock.runFor(1500)
+    const plain = await picture(page)
+    assert.ok(plain !== marked, 'the outline goes')
+    await page.clock.runFor(5000)
+    assert.ok((await picture(page)) === plain)
+    // The same in a sea that a person has paused.
+    const paused = await open(t, ['working', 'working'], { sessions: [undefined, pudding], stored: { paused: 'true' } })
+    const before = await picture(paused)
+    await paused.clock.runFor(2000)
+    assert.ok((await picture(paused)) === before)
+    await watchEntrance(paused)
+    await paused.click('#motion')
+    await paused.clock.runFor(1000)
+    assert.equal((await entrance(paused)).pieces, 0, 'and it does not start over')
+  })
+
+  test('without a storage, or with a strange one, the panel is the one people know', async (t) => {
+    const closed = await open(t, ['working', 'waiting'], { sessions: [echo], stored: null })
+    await watchEntrance(closed)
+    await closed.clock.runFor(1500)
+    assert.equal(await closed.isVisible('#book'), false)
+    assert.equal((await entrance(closed)).pieces, 0)
+    assert.deepEqual(await headings(closed), ['Needs attention1', 'Working1'])
+    for (const [logbook, visible] of [
+      ['{"v":1,"met":', true],
+      ['{"v":1,"met":{"Coral":"x","Unicorn":7},"shown":"no"}', true],
+      ['[[]]', true],
+      ['{"v":9,"met":{"Coral":19}}', false]
+    ]) {
+      const page = await open(t, ['working', 'waiting'], { sessions: [echo], stored: { logbook } })
+      await page.clock.runFor(1500)
+      assert.equal(await page.isVisible('#book'), visible, logbook)
+      assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'], logbook)
+      if (!visible) assert.equal(await page.evaluate(() => localStorage.getItem('logbook')), logbook, 'left alone')
+      else {
+        await openBook(page)
+        assert.match(await page.textContent('#tally'), / 2 \/ 17$/, logbook)
+      }
+    }
+  })
+
+  test('Pod keeps nothing but seeds of whom you met', async (t) => {
+    const page = await open(t, ['working', 'waiting'], { sessions: [echo], titles: ['Secret plan'] })
+    await page.clock.runFor(1000)
+    const kept = await page.evaluate(() => ({ ...localStorage }))
+    assert.deepEqual(Object.keys(kept), ['logbook'])
+    const { v, met, shown, ...rest } = JSON.parse(kept.logbook)
+    assert.deepEqual([v, rest], [1, {}])
+    assert.equal(Object.keys(met).length, 2)
+    for (const seed of [...Object.values(met), ...shown]) assert.ok(Number.isInteger(seed))
+    assert.deepEqual(shown, [met.Pearl])
+  })
+
+  test('the card and the chosen row tell the tier in words and fins', async (t) => {
+    // Of these, only the first has a tier with fins.
+    const page = await open(t, ['working', 'working'], { sessions: [soda, ['codex', 'sample-3']], width: 300 })
+    await page.clock.runFor(4000)
+    for (const [i, tier, fins] of [[0, 'Legendary', 4], [1, 'Common', 0]]) {
+      await row(page, i).click()
+      assert.match((await chosen(page).locator('.traits').innerText()).trim(), new RegExp('^' + tier + ' · \\w+ Orca · '))
+      assert.equal(await chosen(page).locator('.fins path').count(), fins)
+    }
+    const { x, y } = (await companions(page))['Task 0']
+    await page.mouse.move(x, y)
+    assert.equal(await page.locator('#identity .fins path').count(), 4)
+    assert.match(await page.innerText('#identity'), /^Soda · Curious Orca\s+Legendary$/)
+  })
+
+  test('the logbook fits narrow and low panels in every language and stays legible', async (t) => {
+    for (const [i, locale] of ['en', 'ko', 'ja', 'zh-CN', 'es', 'pt-BR'].entries()) {
+      const page = await open(t, Array(5).fill('waiting'), { locale, width: 300, height: 700 })
+      await page.evaluate((mode) => window.useTheme(mode), i % 2 ? 'light' : 'dark')
+      await openBook(page)
+      for (const [width, height] of [[300, 700], [300, 600], [300, 480], [600, 900], [220, 700]]) {
+        await page.setViewportSize({ width, height })
+        await page.waitForFunction(() => {
+          const [box, water] = [document.querySelector('#logbook'), document.querySelector('#water')]
+          return water.offsetWidth === box.clientWidth && water.offsetHeight === box.clientHeight
+        })
+        const where = [locale, width, height].join(' ')
+        const found = await page.evaluate(() => {
+          const rect = (selector) => document.querySelector(selector).getBoundingClientRect()
+          const deck = document.querySelector('#levels')
+          const names = [...document.querySelectorAll('.level h3')]
+          const water = document.querySelector('#water')
+          const sheet = water.getContext('2d')
+          const level = ([r, g, b]) =>
+            [r, g, b].map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+              .reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0)
+          // The part of the water behind each name that it does not read well on.
+          let unread = 0
+          for (const top of [0, deck.scrollHeight]) {
+            deck.scrollTop = top
+            for (const name of names) {
+              const ink = level(getComputedStyle(name).color.match(/\d+/g).map(Number))
+              const [a, b] = [name.getBoundingClientRect(), water.getBoundingClientRect()]
+              const ratio = water.width / b.width
+              if (a.bottom < rect('#levels').top || a.top > b.bottom) continue
+              const { data } = sheet.getImageData((a.left - b.left) * ratio, (a.top - b.top) * ratio, a.width * ratio, a.height * ratio)
+              let bad = 0
+              for (let i = 0; i < data.length; i += 4) {
+                if (!data[i + 3]) continue
+                const paper = level(data.subarray(i, i + 3))
+                if ((Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05) < 4.5) bad++
+              }
+              unread = Math.max(unread, bad / (data.length / 4))
+            }
+          }
+          deck.scrollTop = 0
+          const [tally, first] = [rect('#tally'), document.querySelector('#calls').firstElementChild.getBoundingClientRect()]
+          return {
+            unread,
+            wide: names.filter((name) => name.scrollWidth > name.clientWidth).map((name) => `${name.textContent} ${name.scrollWidth}/${name.clientWidth}`),
+            gap: first.left - tally.right,
+            across: document.body.scrollWidth <= innerWidth && deck.scrollWidth <= deck.clientWidth,
+            asks: document.querySelectorAll('#calls button').length,
+            row: rect('.row').bottom <= innerHeight
+          }
+        })
+        assert.equal(found.wide.join(), '', where)
+        assert.ok(found.unread < 0.03, where + ' unread ' + found.unread)
+        assert.ok(found.gap >= 0, where + ' title and orcas overlap by ' + -found.gap)
+        assert.ok(found.asks >= 1 && found.row, where + ' still shows who asks')
+        assert.ok(found.across, where)
+      }
+    }
   })
 })

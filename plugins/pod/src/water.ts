@@ -54,7 +54,16 @@ function fan(c: Context, x: number, y: number, scale: number, color: string) {
 }
 
 const fish = new Path2D('M-10 -4Q-6 -3 -5 -1Q2 -6 9 0Q2 6 -5 1Q-6 3 -10 4Q-8 0 -10 -4')
-export function water(c: Context, w: number, h: number, sea: number, t: number, light: boolean) {
+// `corals` puts the four corals at fixed places instead of letting them pass by.
+export function water(
+  c: Context,
+  w: number,
+  h: number,
+  sea: number,
+  t: number,
+  light: boolean,
+  corals?: number[]
+) {
   const sky = light ? '#fbf8ef' : '#111d2b'
   c.fillStyle = sky
   c.fillRect(0, 0, w, h)
@@ -138,24 +147,24 @@ export function water(c: Context, w: number, h: number, sea: number, t: number, 
   const bottom = light ? '#16636c' : '#0c1e30'
   const ridge = 26 * t * unit
   swell(c, w, h, light ? '#419d9d' : '#142c42', h - 36 * k, 20 * k, w * 1.17, ridge)
-  for (const [off, scale] of [
-    [0.7, -0.63],
-    [0.17, 0.42]
+  for (const [off, scale, i] of [
+    [0.7, -0.63, 0],
+    [0.17, 0.42, 1]
   ]) {
     fan(
       c,
-      passingX(w, 55 * k, 32 * unit, t, w * off, 110 * k),
+      corals?.[i] ?? passingX(w, 55 * k, 32 * unit, t, w * off, 110 * k),
       h - 6 * k,
       k * scale,
       light ? '#9fded1' : '#39627b'
     )
   }
   const near = 48 * t * unit
-  for (const [off, scale] of [
-    [0.2, 1],
-    [0.92, -0.74]
+  for (const [off, scale, i] of [
+    [0.2, 1, 2],
+    [0.92, -0.74, 3]
   ]) {
-    fan(c, passingX(w, 58 * k, 48 * unit, t, w * off, 65 * k), h - 4 * k, k * scale, bottom)
+    fan(c, corals?.[i] ?? passingX(w, 58 * k, 48 * unit, t, w * off, 65 * k), h - 4 * k, k * scale, bottom)
   }
   swell(c, w, h, bottom, h - 12 * k, 10 * k, w * 1.08, near)
 }
