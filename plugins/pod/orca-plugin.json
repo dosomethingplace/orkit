@@ -4,7 +4,7 @@
   "name": "Orkit Pod",
   "version": "1.0.0",
   "license": "MIT",
-  "description": "Agent status as an ocean. Each coding agent is an orca that surfaces when it needs you and naps when it is done. Read-only.",
+  "description": "Agent status as an ocean. Pod only watches and changes nothing. It never reads files or conversations, sends anything out, or controls agents. Each coding agent is an orca that surfaces when it needs you and naps when it is done.",
   "engines": {
     "orca": ">=1.4.313"
   },

@@ -6,6 +6,8 @@
 
 <h3 align="center">Automate everything. Watch it all day.</h3>
 
+**Pod only watches. It changes nothing.** It reads the names and status of your workspace and agents, including chat titles. It never reads files or conversations, sends anything out, or starts or controls agents.
+
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>
 
 [Install Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
@@ -26,6 +28,6 @@ Point at an orca to see its name, personality and current task. Click it to find
 
 The same session always brings back the same orca, even in another terminal. The list follows Orca’s theme and speaks the six languages above.
 
-Open **Orkit Pod** in the right sidebar. Pod requires Orca 1.4.313 or later. It runs in a sandboxed panel with read-only access to the workspace and agent status. It never reads session history, starts agents or resumes sessions.
+Open **Orkit Pod** in the right sidebar. Pod requires Orca 1.4.313 or later. It runs in a sandboxed panel, where Orca blocks network access, with permission to read the workspace and agent status. Chat titles come from Orca and can contain words from your chat.
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.md) · [Installation](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Permissions](orca-plugin.json)

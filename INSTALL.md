@@ -44,7 +44,7 @@ orca plugin install dosomethingplace.orkit-marks --catalog https://github.com/do
 orca plugin install dosomethingplace.orkit-pod --catalog https://github.com/dosomethingplace/orkit.git
 ```
 
-Pod asks for approval once more, because it adds a panel and reads the workspace and agent status. Review the list, then repeat the command with the `--approve` value Orca prints.
+Pod asks for approval once more, because it adds a panel and reads the workspace and agent status. It only reads and changes nothing. Review the list, then repeat the command with the `--approve` value Orca prints.
 
 Run `orca plugin list --json` to check the installed versions. Tide and Reef contain only data. An `idle` status is normal for a data-only plugin.
 

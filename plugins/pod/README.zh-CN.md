@@ -6,6 +6,8 @@
 
 <h3 align="center">全都自动化了。然后盯着看了一整天。</h3>
 
+**Pod 只看，不做任何更改。** 它读取工作区和智能体的名称、状态以及聊天标题。它不读取文件或对话内容，不向外发送任何内容，也不启动或操控智能体。
+
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep 和 Salt 主题下的 Orkit Pod。一头虎鲸浮在水面，被橙色波纹环绕，等待回复；其他虎鲸在游动，两头在气泡里睡觉。"></picture>
 
 [安装 Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
@@ -26,6 +28,6 @@ Pod 只有在面板打开时才能发现失败。
 
 同一个会话即使换了终端，回来的也是同一头虎鲸。列表跟随 Orca 的主题，并支持上方的六种语言。
 
-在右侧边栏打开 **Orkit Pod**。需要 Orca 1.4.313 或更高版本。Pod 在沙盒面板中运行，只读取工作区和智能体状态，不读取会话历史记录、不启动智能体，也不恢复会话。
+在右侧边栏打开 **Orkit Pod**。需要 Orca 1.4.313 或更高版本。Pod 在沙盒面板中运行，Orca 会阻止该面板访问网络；它只有读取工作区和智能体状态的权限。聊天标题由 Orca 提供，其中可能包含你在对话中写的内容。
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.zh-CN.md) · [安装](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [权限](orca-plugin.json)

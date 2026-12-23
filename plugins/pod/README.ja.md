@@ -6,6 +6,8 @@
 
 <h3 align="center">全部自動化した。あとは一日中眺めるだけ。</h3>
 
+**Pod は見るだけです。何も変更しません。** 読み取るのは、ワークスペースとエージェントの名前と状態、チャットのタイトルです。ファイルや会話の内容を読むこと、外部に何かを送ること、エージェントを起動したり操作したりすることはありません。
+
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep と Salt の Orkit Pod。1 頭のシャチが水面でオレンジ色の波紋に囲まれて返事を待ち、ほかのシャチは泳ぎ、2 頭は吹き出しの中で眠っています。"></picture>
 
 [Pod をインストール](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
@@ -26,6 +28,6 @@ Pod が失敗に気づけるのは、パネルを開いている間だけです�
 
 同じセッションなら、別のターミナルでも同じシャチが戻ってきます。一覧は Orca のテーマに合わせて表示され、上の 6 言語に対応しています。
 
-右サイドバーで **Orkit Pod** を開きます。Orca 1.4.313 以降が必要です。Pod は隔離されたパネルで動作し、ワークスペースとエージェントの状態だけを読み取ります。セッション履歴の参照、エージェントの起動、セッションの再開は行いません。
+右サイドバーで **Orkit Pod** を開きます。Orca 1.4.313 以降が必要です。Pod は、Orca がネットワーク接続を遮断する隔離されたパネルで動作し、ワークスペースとエージェントの状態を読み取る権限だけを使います。チャットのタイトルは Orca から受け取るもので、会話で使った言葉が含まれることがあります。
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.ja.md) · [インストール](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [権限](orca-plugin.json)

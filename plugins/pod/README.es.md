@@ -6,6 +6,8 @@
 
 <h3 align="center">Automatízalo todo. Pásate el día mirando.</h3>
 
+**Pod solo mira. No cambia nada.** Lee los nombres y el estado de tu espacio de trabajo y tus agentes, incluidos los títulos de los chats. Nunca lee archivos ni conversaciones, no envía nada al exterior y no inicia ni controla agentes.
+
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod en Deep y Salt. Una orca espera en la superficie rodeada de ondas naranjas, otras nadan y dos duermen en burbujas."></picture>
 
 [Instalar Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
@@ -26,6 +28,6 @@ Pasa el cursor sobre una orca para ver su nombre, su personalidad y la tarea act
 
 La misma sesión siempre trae de vuelta a la misma orca, incluso en otra terminal. La lista sigue el tema de Orca y está disponible en los seis idiomas de arriba.
 
-Abre **Orkit Pod** en la barra lateral derecha. Requiere Orca 1.4.313 o posterior. Pod se ejecuta en un panel aislado y solo puede leer el espacio de trabajo y el estado de los agentes. No lee el historial de sesiones, no inicia agentes ni reanuda sesiones.
+Abre **Orkit Pod** en la barra lateral derecha. Requiere Orca 1.4.313 o posterior. Pod se ejecuta en un panel aislado, donde Orca bloquea el acceso a la red, y solo tiene permiso para leer el espacio de trabajo y el estado de los agentes. Los títulos de los chats vienen de Orca y pueden contener palabras de tu conversación.
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.es.md) · [Instalación](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Permisos](orca-plugin.json)

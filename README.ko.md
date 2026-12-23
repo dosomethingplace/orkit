@@ -14,7 +14,7 @@
 | [Orkit Tide](plugins/tide/README.ko.md) | [Orkit Reef](plugins/marks/README.ko.md) | [Orkit Pod](plugins/pod/README.ko.md) |
 | --- | --- | --- |
 | [![Deep과 Salt의 코드 색상과 터미널 팔레트](plugins/tide/images/cover.png)](plugins/tide/README.ko.md) | [![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](plugins/marks/images/cover.png)](plugins/marks/README.ko.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep과 Salt의 Orkit Pod. 범고래 한 마리가 수면에서 주황색 물결에 둘러싸여 답을 기다리고, 다른 고래들은 헤엄치고, 두 마리는 말풍선에서 잡니다."></picture>](plugins/pod/README.ko.md) |
-| 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 널리 쓰는 언어마다 그림이 다른 파일·폴더 SVG 아이콘 94개 | 범고래의 움직임으로 보는 에이전트 상태 |
+| 다크 테마 Deep과 라이트 테마 Salt, 테마별 터미널 팔레트 | 널리 쓰는 언어마다 그림이 다른 파일·폴더 SVG 아이콘 94개 | 범고래의 움직임으로 보는 에이전트 상태. 보기만 하고 아무것도 바꾸지 않습니다. |
 | [Tide 설치](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Reef 설치](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Pod 설치](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 
 ## 설치하기
