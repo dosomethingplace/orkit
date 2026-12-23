@@ -166,10 +166,13 @@ function openLogbook(value: boolean) {
       }
     )
   else {
+    const held = byId('logbook').contains(document.activeElement)
     view?.close()
     view = undefined
     detail.hidden = true
-    book.focus()
+    // Without a storage the button of the logbook goes too.
+    if (met.works()) book.focus()
+    else if (held || document.activeElement === book) byId('motion').focus()
   }
   labelBook()
   // An entrance that had to wait can begin.
@@ -285,6 +288,7 @@ function tick() {
     el.textContent = age(Number(el.dataset.since), el.dataset.state!)
   })
   updateDetail()
+  view?.sharpen()
 }
 setInterval(tick, 1000)
 

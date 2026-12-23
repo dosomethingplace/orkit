@@ -64,7 +64,7 @@ export function ocean(
     const start = t - s.born < 0.1 ? t : t - headStart
     const end = start + entranceSeconds
     const beat = course(s, w, positions, paused ? t : end)?.beat ?? 0
-    entrance = { key, start, seen, still: paused, beat }
+    entrance = { key, seed: s.agent.seed, start, seen, still: paused, beat }
     if (paused) hold()
   }
   // Without motion, the outline and the fins just show for a while.
@@ -165,9 +165,9 @@ export function ocean(
     }
     if (attention(a)) badge(c, a, light)
     c.restore()
-    if (s.left < 0 && (s.size >= namedSize || active) && a.state !== 'done' && join >= 2.4)
-      label(a.key, s.x, s.y + (attention(a) ? 47 : 37) * s.scale, active)
-    if (entrance?.key === s.key) paintTier(c, entrance, s, t, w, h)
+    const named = s.left < 0 && (s.size >= namedSize || active) && a.state !== 'done' && join >= 2.4
+    const name = named ? label(a.key, s.x, s.y + (attention(a) ? 47 : 37) * s.scale, active) : undefined
+    if (entrance?.key === s.key) paintTier(c, entrance, s, t, w, h, name)
   }
   function label(key: string, x: number, top: number, active: boolean) {
     const name = names.get(key)!
@@ -184,6 +184,7 @@ export function ocean(
     }
     c.fillStyle = light !== active ? '#10161c' : '#fbf8ef'
     c.fillText(name, middle, top + 15)
+    return { left: middle - width / 2, right: middle + width / 2, top }
   }
   function ripple(kind: 'done' | 'waiting' | 'wake', x: number, y: number, age: number, reach: number) {
     const rings = echoes(kind, age)
@@ -214,8 +215,14 @@ export function ocean(
     if (t >= positions.nextLayout) arrange()
     water(c, w, h, positions.surface, t, light)
     let star = entrance && school.find((s) => s.key === entrance!.key)
-    // Whoever stops working stops the show, because what it needs now comes first.
-    if (entrance && (star?.agent.state !== 'working' || (!entrance.still && t - entrance.start >= entranceSeconds)))
+    // Whoever stops working stops the show, because what it needs now comes first. So does another
+    // session in the same terminal, which has an orca of its own.
+    if (
+      entrance &&
+      (star?.agent.state !== 'working' ||
+        star.agent.seed !== entrance.seed ||
+        (!entrance.still && t - entrance.start >= entranceSeconds))
+    )
       leave()
     if (entrance && star) paintBeam(c, entrance, star, t, w, positions.surface, light)
     else star = undefined

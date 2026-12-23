@@ -11,6 +11,8 @@ const dark = '#080d11'
 // An Epic or Legendary orca comes in as a silhouette and gets its colors back from nose to tail.
 export type Entrance = {
   key: string
+  // Whose entrance it is. The same terminal can start another session.
+  seed?: number
   // When it began, on a clock where the swim from the edge takes the first 2.4 seconds.
   start: number
   // Whether it was in view already, so the silhouette has to fade in.
@@ -75,16 +77,31 @@ export function paintEntrance(
   }
 }
 
-// The fins of its tier come up one by one below the name.
-export function paintTier(c: CanvasRenderingContext2D, e: Entrance, s: Swim, t: number, w: number, h: number) {
+// The fins of its tier come up one by one below the name, or next to it where the sea ends there.
+export function paintTier(
+  c: CanvasRenderingContext2D,
+  e: Entrance,
+  s: Swim,
+  t: number,
+  w: number,
+  h: number,
+  name?: { left: number; right: number; top: number }
+) {
   const { tier } = s.pet
   const u = t - e.start
   const up = e.still ? 1 : (u - 2) / 0.5
   const alpha = min(1, up * 4) * (e.still ? 1 : 1 - between(u, 2.8, entranceSeconds))
   if (alpha <= 0) return
   const wide = finsWidth(tier) + 14
-  const x = max(wide / 2 + 4, min(w - wide / 2 - 4, s.x))
-  const y = min(s.y + 37 * s.scale + 22, h - 20)
+  let x = max(wide / 2 + 4, min(w - wide / 2 - 4, s.x))
+  let y = s.y + 37 * s.scale + 22
+  if (y > h - 20) {
+    y = h - 20
+    if (name) {
+      y = name.top + 2
+      x = name.right + wide < w ? name.right + wide / 2 : name.left - wide / 2
+    }
+  }
   c.save()
   c.globalAlpha = alpha
   c.fillStyle = dark

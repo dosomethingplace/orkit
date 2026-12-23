@@ -9,6 +9,7 @@ import { whale } from './whale'
 
 // How high the sky and the surface stay above the cells.
 const surface = 52
+const callWidth = 50
 const heights: Record<Tier, number> = { Common: 46, Uncommon: 60, Rare: 64, Epic: 74, Legendary: 104 }
 
 export const styles = `
@@ -25,13 +26,15 @@ export const styles = `
 #logbook button:focus-visible{outline-color:var(--water-ink)}
 #calls canvas,.cell canvas{display:block}
 #more{padding:0 7px;border-radius:9px;font-size:11px;line-height:18px;font-weight:650;background:var(--water-ink);color:var(--bg)}
-#levels{position:absolute;inset:${surface}px 0 0;overflow-y:auto;scrollbar-width:none;padding:4px 10px 14px 14px}
+#levels{position:absolute;inset:${surface}px 0 0;overflow:hidden auto;scrollbar-width:none;padding:4px 10px 14px 14px}
 .level{display:grid;grid-template-columns:68px 1fr;align-items:center}
 .level h3{margin:0;font-size:11px;line-height:14px;font-weight:650;color:var(--deep)}
 :root.light .level h3{color:var(--salt)}
 .level .fins{display:block;margin-top:3px;height:8px}
 .cells{display:grid}
 .cell{display:grid;place-items:center;padding:0;min-width:0;border-radius:10px}
+#logbook::after{content:'';position:absolute;left:76px;right:0;bottom:0;height:20px;pointer-events:none;opacity:0;background:radial-gradient(50% 100% at 50% 100%,${tints.Legendary},transparent)}
+#logbook.more::after{opacity:1}
 .cell[aria-pressed=true]{background:#ffffff26;box-shadow:inset 0 0 0 1.5px var(--water-ink)}
 `
 
@@ -97,7 +100,10 @@ export function openLogbookView(
       tell()
     }
   }
-  deck.onscroll = tell
+  // A glow at the edge while the logbook goes on below.
+  const glow = () =>
+    box.classList.toggle('more', deck.scrollTop + deck.clientHeight < deck.scrollHeight - 20)
+  deck.onscroll = () => (tell(), glow())
   // One stop for Tab. The arrows go from cell to cell, up and down to the closest one.
   deck.onkeydown = (event) => {
     const at = buttons.indexOf(event.target as HTMLButtonElement)
@@ -166,7 +172,9 @@ export function openLogbookView(
     c.fillStyle = shade
     c.fillRect(0, h * 0.35, w, h)
   }
+  let painted = 0
   function paintCells() {
+    painted = deck.clientWidth
     const light = isLight()
     const room = deck.clientWidth - 24 - 68
     for (const [tier, names] of levels) {
@@ -205,63 +213,101 @@ export function openLogbookView(
     }
     tally.textContent = `${text.logbook} ${Object.keys(met).length} / ${buttons.length}`
   }
-  // Whoever needs a person stays above the water, with the same signs as in the sea.
-  function paintCalls() {
+  // Whoever needs a person stays above the water, with the same signs as in the sea. As in the list,
+  // the buttons outlive an update, so a press and the focus stay with their orca.
+  const signs = new Map<string, HTMLButtonElement>()
+  const more = Object.assign(document.createElement('span'), { id: 'more' })
+  function signFor({ agent, name, pet }: Call) {
+    let button = signs.get(agent.key)
+    if (!button) {
+      button = document.createElement('button')
+      button.dataset.key = agent.key
+      button.onclick = () => answer(agent.key)
+      button.append(document.createElement('canvas'))
+      signs.set(agent.key, button)
+    }
+    button.setAttribute('aria-label', [name, text[agent.state]].join(', ') + (agent.title && ': ' + agent.title))
+    button.title = agent.title || name
     const light = isLight()
-    const width = 50
-    const room = Math.max(1, Math.floor((box.clientWidth - tally.offsetLeft - tally.offsetWidth - 40) / width))
-    const held = calls.contains(document.activeElement)
-    const rest = waiting.length - room
-    calls.replaceChildren(
-      ...(rest > 0 ? [Object.assign(document.createElement('span'), { id: 'more', textContent: '+' + rest })] : []),
-      ...waiting.slice(0, room).map(({ agent, name, pet }) => {
-        const button = document.createElement('button')
-        button.dataset.key = agent.key
-        button.setAttribute('aria-label', [name, text[agent.state]].join(', ') + (agent.title && ': ' + agent.title))
-        button.title = agent.title || name
-        button.onclick = () => answer(agent.key)
-        const canvas = document.createElement('canvas')
-        button.append(canvas)
-        const { c } = prepare(canvas, width, surface)
-        c.translate(width / 2 + 3, 31)
-        if (agent.state !== 'failed') {
-          c.strokeStyle = ringColor(light)
-          c.lineWidth = 1.6
-          for (const [radius, alpha] of [[13, 0.85], [19, 0.4]]) {
-            c.globalAlpha = alpha
-            c.beginPath()
-            c.arc(0, 0, radius, 0, Math.PI * 2)
-            c.stroke()
-          }
-          c.globalAlpha = 1
-        }
-        c.save()
-        c.scale(0.38, 0.38)
-        c.rotate(agent.state === 'failed' ? -0.16 : -0.42)
-        whale(c, pet, 0, 0.4, false, light)
-        c.restore()
-        c.scale(0.6, 0.6)
-        c.translate(12, 4)
-        badge(c, agent, light)
-        return button
-      })
-    )
-    // Whoever the focus was on has left, or is drawn anew.
-    if (held) ((calls.querySelector('button') ?? buttons.find((one) => one.tabIndex === 0)) as HTMLElement).focus()
+    const { c } = prepare(button.firstElementChild as HTMLCanvasElement, callWidth, surface)
+    c.translate(callWidth / 2 + 3, 31)
+    if (agent.state !== 'failed') {
+      c.strokeStyle = ringColor(light)
+      c.lineWidth = 1.6
+      for (const [radius, alpha] of [[13, 0.85], [19, 0.4]]) {
+        c.globalAlpha = alpha
+        c.beginPath()
+        c.arc(0, 0, radius, 0, Math.PI * 2)
+        c.stroke()
+      }
+      c.globalAlpha = 1
+    }
+    c.save()
+    c.scale(0.38, 0.38)
+    c.rotate(agent.state === 'failed' ? -0.16 : -0.42)
+    whale(c, pet, 0, 0.4, false, light)
+    c.restore()
+    c.scale(0.6, 0.6)
+    c.translate(12, 4)
+    badge(c, agent, light)
+    return button
   }
+  function paintCalls() {
+    const room = Math.max(1, Math.floor((box.clientWidth - tally.offsetLeft - tally.offsetWidth - 40) / callWidth))
+    const before = [...calls.querySelectorAll('button')]
+    const focused = before.find((button) => button === document.activeElement)
+    const chosen = waiting.slice(0, room)
+    // The one in use keeps its place, counted from the right, however many come before it.
+    const used = waiting.find(({ agent }) => agent.key === focused?.dataset.key)
+    if (used) {
+      const others = waiting.filter((call) => call !== used).slice(0, room - 1)
+      const behind = before.length - 1 - before.indexOf(focused!)
+      others.splice(Math.max(0, others.length - behind), 0, used)
+      chosen.splice(0, chosen.length, ...others)
+    }
+    const rest = waiting.length - chosen.length
+    more.textContent = '+' + rest
+    const next: HTMLElement[] = [...(rest > 0 ? [more] : []), ...chosen.map(signFor)]
+    for (const node of [...calls.children]) if (!next.includes(node as HTMLElement)) node.remove()
+    next.forEach((node, i) => {
+      if (calls.children[i] !== node) calls.insertBefore(node, calls.children[i] ?? null)
+    })
+    for (const [key, button] of signs) if (!button.isConnected) signs.delete(key)
+    if (!focused || document.activeElement === focused) return
+    // Back to where it was. If that orca needs nobody anymore, go to the cells, because Enter on the
+    // next orca would choose an agent that the person did not mean.
+    ;(focused.isConnected ? focused : buttons.find((one) => one.tabIndex === 0)!).focus({ preventScroll: true })
+  }
+  let ratio = 0
   function paint() {
     if (!box.clientWidth || !box.clientHeight) return
+    ratio = devicePixelRatio
     paintWater()
     paintCells()
     paintCalls()
+    glow()
   }
-  const watch = new ResizeObserver(paint)
+  // Cutting out all the shapes takes a few frames. While somebody drags the edge of the panel, only the
+  // water keeps up, and the cells follow once the width holds still.
+  let settling: ReturnType<typeof setTimeout> | undefined
+  function resize() {
+    if (!painted) return paint()
+    if (!box.clientWidth || !box.clientHeight) return
+    paintWater()
+    paintCalls()
+    glow()
+    clearTimeout(settling)
+    if (painted !== deck.clientWidth) settling = setTimeout(paint, 120)
+  }
+  const watch = new ResizeObserver(resize)
   watch.observe(box)
   box.hidden = false
   paint()
   buttons[0].focus()
   return {
     paint,
+    // A move to another display changes the pixel ratio without a resize event.
+    sharpen: () => void (ratio !== devicePixelRatio && paint()),
     // Whom you have met, and who needs a person right now.
     update(record: { [cell: string]: number }, now: Call[]) {
       const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -275,6 +321,7 @@ export function openLogbookView(
     },
     close() {
       watch.disconnect()
+      clearTimeout(settling)
       box.hidden = true
       box.replaceChildren()
     }

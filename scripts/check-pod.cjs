@@ -1417,6 +1417,236 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.equal((await entrance(page)).pieces, 0, 'and not a moment longer than it works')
   })
 
+  test('the focus and a press stay with their orca above the logbook while others report', async (t) => {
+    const call = (page, i) => page.locator(`#calls [data-key="terminal:terminal${i}"]`)
+    const focused = (page) => page.evaluate(() => document.activeElement.dataset.key)
+    // With room for everybody, and with room for two.
+    for (const width of [600, 260])
+      for (const i of [0, 1]) {
+        const page = await open(t, ['waiting', 'waiting', 'working'], { width })
+        await openBook(page)
+        await call(page, i).focus()
+        await become(page, 2, 'waiting')
+        assert.equal(await focused(page), 'terminal:terminal' + i, width + ' focus')
+        assert.equal(await call(page, 2).count(), 1, 'and the new one shows')
+        await page.keyboard.press('Enter')
+        assert.equal(await chosen(page).locator('.title').textContent(), 'Task ' + i)
+
+        const pressed = await open(t, ['waiting', 'waiting', 'working'], { width })
+        await openBook(pressed)
+        await call(pressed, i).hover()
+        await pressed.mouse.down()
+        await become(pressed, 2, 'waiting')
+        await pressed.mouse.up()
+        assert.equal(await chosen(pressed).locator('.title').textContent(), 'Task ' + i, width + ' press')
+      }
+    // Once it needs nobody, the focus goes to the cells, not to another agent that Enter would choose.
+    const page = await open(t, ['waiting', 'waiting'], { width: 600 })
+    await openBook(page)
+    await call(page, 1).focus()
+    await become(page, 1, 'working')
+    assert.equal(await call(page, 0).count(), 1)
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'cell')
+  })
+
+  test('the open logbook follows the theme and the display, and leaves nothing behind', async (t) => {
+    const page = await open(t, ['waiting'], { width: 300 })
+    await page.evaluate(() => {
+      const Real = ResizeObserver
+      window.watching = 0
+      window.ResizeObserver = class extends Real {
+        observe(...args) {
+          window.watching++
+          super.observe(...args)
+        }
+        disconnect() {
+          window.watching--
+          super.disconnect()
+        }
+      }
+    })
+    await openBook(page)
+    const seen = () =>
+      page.evaluate(() => ['#water', '.cell canvas', '#calls canvas'].map((one) => document.querySelector(one).toDataURL()))
+    const deep = await seen()
+    await page.evaluate(() => window.useTheme('light'))
+    const salt = await seen()
+    for (const i of [0, 1, 2]) assert.ok(salt[i] !== deep[i], 'part ' + i)
+
+    const session = await page.context().newCDPSession(page)
+    await session.send('Emulation.setDeviceMetricsOverride', { width: 300, height: 700, deviceScaleFactor: 2, mobile: false })
+    await page.clock.runFor(1000)
+    assert.equal(await page.evaluate(() => document.querySelector('#water').width), 600)
+    assert.equal(await page.evaluate(() => devicePixelRatio), 2)
+
+    // Only the water follows every step of a drag, because the cells take longer than a frame.
+    const widths = () => page.evaluate(() => ['#water', '.cell canvas'].map((one) => document.querySelector(one).width))
+    const [water, cells] = await widths()
+    await session.send('Emulation.setDeviceMetricsOverride', { width: 260, height: 700, deviceScaleFactor: 2, mobile: false })
+    await page.waitForFunction((water) => document.querySelector('#water').width < water, water)
+    assert.equal((await widths())[1], cells)
+    await page.clock.runFor(200)
+    assert.ok((await widths())[1] < cells)
+    await page.click('#book')
+    for (let i = 0; i < 2; i++) {
+      await openBook(page)
+      await page.click('#book')
+    }
+    assert.equal(await page.evaluate(() => window.watching), 0)
+  })
+
+  test('when the storage closes, so does the logbook, and the focus finds a button that is left', async (t) => {
+    const page = await open(t, ['working'])
+    const lose = () =>
+      page.evaluate(() => {
+        Storage.prototype.setItem = () => {
+          throw Error('This storage is closed')
+        }
+        const row = { terminalId: 'terminal9', sessionId: 'sample-79', title: 'New', agent: 'claude' }
+        window.agents.push({ ...row, state: 'waiting', stateStartedAt: Date.now() })
+        window.renameTerminal()
+      })
+    await openBook(page)
+    await lose()
+    await page.clock.runFor(300)
+    assert.equal(await page.locator('.cell').count(), 0)
+    assert.equal(await page.isVisible('#book'), false)
+    assert.equal(await active(page), 'Pause animation')
+    assert.deepEqual(await headings(page), ['Needs attention1', 'Working1'])
+  })
+
+  test('in a low panel a glow tells that the logbook goes on below', async (t) => {
+    const page = await open(t, ['working'], { width: 300, height: 600 })
+    await openBook(page)
+    const glow = () => page.evaluate(() => getComputedStyle(document.querySelector('#logbook'), '::after').opacity)
+    assert.equal(await glow(), '1')
+    await page.keyboard.press('End')
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#logbook'), '::after').opacity === '0')
+    await page.keyboard.press('Home')
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#logbook'), '::after').opacity === '1')
+  })
+
+  const shown = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('logbook')).shown.length)
+  const join = (page, ...sessions) =>
+    page.evaluate((sessions) => {
+      for (const [agent, sessionId] of sessions)
+        window.agents.push({
+          terminalId: 'terminal' + window.agents.length,
+          sessionId,
+          title: sessionId,
+          agent,
+          state: 'working',
+          stateStartedAt: Date.now()
+        })
+      window.renameTerminal()
+    }, sessions)
+
+  test('an entrance waits until somebody can see it', async (t) => {
+    const page = await open(t, ['working'])
+    await watchEntrance(page)
+    await show(page, false)
+    await join(page, echo)
+    await page.clock.runFor(1500)
+    assert.equal(await rowCount(page), 2)
+    assert.deepEqual([await shown(page), (await entrance(page)).pieces], [0, 0])
+    await show(page, true)
+    await page.clock.runFor(1000)
+    assert.equal(await shown(page), 1)
+    assert.ok((await entrance(page)).pieces > 10)
+  })
+
+  test('two rare orcas enter one after the other', async (t) => {
+    const page = await open(t, ['working'])
+    await join(page, echo)
+    await page.clock.runFor(700)
+    assert.equal(await shown(page), 1)
+    await join(page, pudding)
+    await page.clock.runFor(300)
+    assert.equal(await rowCount(page), 3)
+    assert.equal(await shown(page), 1, 'the second does not cut the first one short')
+    await page.clock.runFor(2500)
+    assert.equal(await shown(page), 2)
+  })
+
+  test('an entrance ends with the session it belongs to', async (t) => {
+    const page = await open(t, ['working', 'working'], { sessions: [echo] })
+    await watchEntrance(page)
+    await page.clock.runFor(700)
+    assert.ok((await entrance(page)).pieces > 10)
+    await page.evaluate(() => (window.agents[0].sessionId = 'sample-79'))
+    await report(page, 0)
+    await entrance(page)
+    await page.clock.runFor(500)
+    assert.equal((await entrance(page)).pieces, 0, 'no outline of the one before')
+  })
+
+  test('an entrance grows with the sea, and an earlier pause does not cut it short', async (t) => {
+    const page = await open(t, ['working', 'working'], { sessions: [echo, pudding], reduced: true })
+    const size = () =>
+      page.evaluate(() => {
+        const c = document.querySelector('#sea>canvas').getContext('2d')
+        const { drawImage } = CanvasRenderingContext2D.prototype
+        c.drawImage = (piece, ...args) => ((window.piece = piece.width), drawImage.call(c, piece, ...args))
+        window.piece = 0
+      })
+    await size()
+    await page.setViewportSize({ width: 300, height: 400 })
+    await page.waitForFunction(() => window.piece > 0)
+    const before = await page.evaluate(() => window.piece)
+    await page.setViewportSize({ width: 560, height: 900 })
+    await fitted(page)
+    assert.ok((await page.evaluate(() => window.piece)) > before + 10, 'cut out again, not stretched')
+
+    // Whoever was there on opening shares one entrance, so the second one joins now.
+    await join(page, ['claude', 'sample-28x'], soda)
+    await page.clock.runFor(2700)
+    await page.click('#motion')
+    await page.clock.runFor(300)
+    await watchEntrance(page)
+    // Past the four seconds after which the first one would have ended.
+    await page.clock.runFor(1200)
+    await entrance(page)
+    await page.clock.runFor(300)
+    assert.ok((await entrance(page)).pieces > 5)
+  })
+
+  test('in a low panel the fins of an entrance never cover a name', async (t) => {
+    for (const [i, locale] of ['en', 'ko', 'ja', 'zh-CN', 'es', 'pt-BR'].entries())
+      for (const reduced of [false, true]) {
+        const states = ['working', ...Array(i % 3 && 5).fill(['', 'done', 'waiting'][i % 3])]
+        const page = await open(t, states, { locale, reduced, width: 300, height: 400, sessions: [i % 2 ? soda : echo] })
+        await page.evaluate(() => {
+          const c = document.querySelector('#sea>canvas').getContext('2d')
+          let names, pills
+          window.overlaps = []
+          const { fillText, roundRect, fillRect } = c
+          const meet = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+          c.fillRect = (...args) => ((names = []), (pills = []), fillRect.apply(c, args))
+          const check = () => {
+            for (const pill of pills ?? []) for (const name of names) if (meet(pill, name)) window.overlaps.push([pill, name].join(' '))
+          }
+          c.fillText = (text, x, y) => {
+            if (c.font.includes('12px')) {
+              const half = c.measureText(text).width / 2
+              names?.push([x - half, y - 9, x + half, y + 3])
+              check()
+            }
+            fillText.call(c, text, x, y)
+          }
+          c.roundRect = (x, y, w, h, r) => {
+            // A name in use has a taller one.
+            if (h < 20) (pills?.push([x, y, x + w, y + h]), check())
+            roundRect.call(c, x, y, w, h, r)
+          }
+        })
+        // A paused sea paints when something changes.
+        await page.setViewportSize({ width: 300, height: 402 })
+        await fitted(page)
+        await page.clock.runFor(3500)
+        assert.deepEqual(await page.evaluate(() => window.overlaps.slice(0, 2)), [], locale + (reduced ? ' paused' : ''))
+      }
+  })
+
   test('without motion a rare orca only wears its outline for a while', async (t) => {
     const page = await open(t, ['working', 'waiting'], { sessions: [echo], reduced: true })
     const marked = await picture(page)
@@ -1501,6 +1731,8 @@ describe('Pod panel', { concurrency: 4 }, () => {
           const [box, water] = [document.querySelector('#logbook'), document.querySelector('#water')]
           return water.offsetWidth === box.clientWidth && water.offsetHeight === box.clientHeight
         })
+        // The cells follow once the size holds still.
+        await page.clock.runFor(200)
         const where = [locale, width, height].join(' ')
         const found = await page.evaluate(() => {
           const rect = (selector) => document.querySelector(selector).getBoundingClientRect()
