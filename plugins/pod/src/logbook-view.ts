@@ -26,8 +26,9 @@ export const styles = `
 #logbook button:focus-visible{outline-color:var(--water-ink)}
 #calls canvas,.cell canvas{display:block}
 #more{padding:0 7px;border-radius:9px;font-size:11px;line-height:18px;font-weight:650;background:var(--water-ink);color:var(--bg)}
-#levels{position:absolute;inset:${surface}px 0 0;overflow:hidden auto;scrollbar-width:none;padding:4px 10px 14px 14px}
-.level{display:grid;grid-template-columns:68px 1fr;align-items:center}
+/* The widest name of a tier, in whatever language and font, sets the column for all of them. */
+#levels{position:absolute;inset:${surface}px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:5px;align-content:start;overflow:hidden auto;scrollbar-width:none;padding:4px 10px 14px 14px}
+.level{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
 .level h3{margin:0;font-size:11px;line-height:14px;font-weight:650;color:var(--deep)}
 :root.light .level h3{color:var(--salt)}
 .level .fins{display:block;margin-top:3px;height:8px}
@@ -176,7 +177,7 @@ export function openLogbookView(
   function paintCells() {
     painted = deck.clientWidth
     const light = isLight()
-    const room = deck.clientWidth - 24 - 68
+    const room = find('.cells').clientWidth
     for (const [tier, names] of levels) {
       const across = tier === 'Common' && room < 420 ? 4 : names.length
       const width = Math.floor(Math.min(room / across, tier === 'Legendary' ? 200 : 150))
@@ -184,7 +185,7 @@ export function openLogbookView(
       const scale = Math.min(width / 142, height / 88)
       for (const name of names) {
         const button = buttons.find((one) => one.dataset.cell === name)!
-        button.parentElement!.style.gridTemplateColumns = `repeat(${across},1fr)`
+        button.parentElement!.style.gridTemplateColumns = `repeat(${across},minmax(0,1fr))`
         const { c, ratio } = prepare(button.firstElementChild as HTMLCanvasElement, width, height)
         const known = name in met
         const pet = petOf(known ? met[name] : models[name])
@@ -216,6 +217,8 @@ export function openLogbookView(
   // Whoever needs a person stays above the water, with the same signs as in the sea. As in the list,
   // the buttons outlive an update, so a press and the focus stay with their orca.
   const signs = new Map<string, HTMLButtonElement>()
+  // Whether somebody is pressing one of them.
+  let pressed = false
   const more = Object.assign(document.createElement('span'), { id: 'more' })
   function signFor({ agent, name, pet }: Call) {
     let button = signs.get(agent.key)
@@ -252,7 +255,20 @@ export function openLogbookView(
     badge(c, agent, light)
     return button
   }
+  calls.onpointerdown = () => (pressed = true)
+  function release() {
+    if (!pressed) return
+    // The click comes right after this.
+    setTimeout(() => {
+      pressed = false
+      if (!box.hidden) paintCalls()
+    })
+  }
+  addEventListener('pointerup', release)
+  addEventListener('pointercancel', release)
   function paintCalls() {
+    // Nobody moves away from under a press. The list shows the change meanwhile.
+    if (pressed) return
     const room = Math.max(1, Math.floor((box.clientWidth - tally.offsetLeft - tally.offsetWidth - 40) / callWidth))
     const before = [...calls.querySelectorAll('button')]
     const focused = before.find((button) => button === document.activeElement)
@@ -322,6 +338,8 @@ export function openLogbookView(
     close() {
       watch.disconnect()
       clearTimeout(settling)
+      removeEventListener('pointerup', release)
+      removeEventListener('pointercancel', release)
       box.hidden = true
       box.replaceChildren()
     }

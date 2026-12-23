@@ -108,8 +108,8 @@ function standIn({ states, titles = [], chats, sessions = [], stored, locale, ou
 }
 
 // Open a panel with one agent per state, twelve minutes old. Its clock moves only when a case says so.
-async function open(t, states, options = {}) {
-  const { width = 290, height = 700, reduced, style = '', locale = 'en', titles, chats, sessions, stored, outage, latency } = options
+async function openPanel(t, states, options = {}) {
+  const { width = 290, height = 700, reduced, style = '', font, locale = 'en', titles, chats, sessions, stored, outage, latency } = options
   let { context } = options
   if (!context) {
     context = await browsers[reduced ? 'reduced' : 'full'].newContext({ viewport: { width, height } })
@@ -128,7 +128,7 @@ async function open(t, states, options = {}) {
     assert.deepEqual(page.errors, [])
   })
   // Orca gives every plugin an origin of its own, which localStorage needs.
-  const body = `<!doctype html><html class="dark" style="${style}"><body></body></html>`
+  const body = `<!doctype html><html class="dark" style="${style}${font ? `;--orca-font-sans:${font}` : ''}"><body></body></html>`
   await page.route('**', (route) => route.fulfill({ contentType: 'text/html', body }))
   await page.goto('http://pod.test')
   await page.evaluate(standIn, { states, titles, chats, sessions, stored, locale, outage, latency })
@@ -218,7 +218,10 @@ const active = (page) => page.evaluate(() => document.activeElement.getAttribute
 
 const long = 'Move the billing worker to the new queue '.repeat(3).trim()
 
-describe('Pod panel', { concurrency: 4 }, () => {
+// Letters are wider on Linux than on a Mac, so everything has to fit in a wide font too.
+const fonts = { 'the system font': undefined, 'a wide font': "Verdana,'DejaVu Sans',sans-serif" }
+for (const [name, font] of Object.entries(fonts)) describe('Pod panel in ' + name, { concurrency: 4 }, () => {
+  const open = (t, states, options) => openPanel(t, states, { font, ...options })
   const other = { workspaceId: 'identity:other', displayName: 'Other', branch: 'main', terminals: [] }
   const rowCount = (page) => page.locator('.row').count()
   const show = (page, visible) =>
@@ -1417,36 +1420,84 @@ describe('Pod panel', { concurrency: 4 }, () => {
     assert.equal((await entrance(page)).pieces, 0, 'and not a moment longer than it works')
   })
 
+  const call = (page, i) => page.locator(`#calls [data-key="terminal:terminal${i}"]`)
+  const focused = (page) => page.evaluate(() => document.activeElement.dataset.key)
   test('the focus and a press stay with their orca above the logbook while others report', async (t) => {
-    const call = (page, i) => page.locator(`#calls [data-key="terminal:terminal${i}"]`)
-    const focused = (page) => page.evaluate(() => document.activeElement.dataset.key)
-    // With room for everybody, and with room for two.
-    for (const width of [600, 260])
-      for (const i of [0, 1]) {
-        const page = await open(t, ['waiting', 'waiting', 'working'], { width })
+    for (const i of [0, 1]) {
+      const page = await open(t, ['waiting', 'waiting', 'working'], { width: 600 })
+      await openBook(page)
+      await call(page, i).focus()
+      await become(page, 2, 'waiting')
+      assert.equal(await focused(page), 'terminal:terminal' + i)
+      assert.equal(await call(page, 2).count(), 1, 'and the new one shows')
+      await page.keyboard.press('Enter')
+      assert.equal(await chosen(page).locator('.title').textContent(), 'Task ' + i)
+    }
+    // Whoever is pressed holds still, whether one comes or the one next to it leaves.
+    for (const i of [0, 1, 2])
+      for (const change of [(page) => become(page, 3, 'waiting'), (page) => become(page, (i + 1) % 3, 'working'), (page) => become(page, (i + 2) % 3, 'working')]) {
+        const page = await open(t, ['waiting', 'waiting', 'waiting', 'working'], { width: 600 })
         await openBook(page)
-        await call(page, i).focus()
-        await become(page, 2, 'waiting')
-        assert.equal(await focused(page), 'terminal:terminal' + i, width + ' focus')
-        assert.equal(await call(page, 2).count(), 1, 'and the new one shows')
-        await page.keyboard.press('Enter')
+        await call(page, i).hover()
+        await page.mouse.down()
+        await change(page)
+        await page.mouse.up()
         assert.equal(await chosen(page).locator('.title').textContent(), 'Task ' + i)
-
-        const pressed = await open(t, ['waiting', 'waiting', 'working'], { width })
-        await openBook(pressed)
-        await call(pressed, i).hover()
-        await pressed.mouse.down()
-        await become(pressed, 2, 'waiting')
-        await pressed.mouse.up()
-        assert.equal(await chosen(pressed).locator('.title').textContent(), 'Task ' + i, width + ' press')
       }
-    // Once it needs nobody, the focus goes to the cells, not to another agent that Enter would choose.
-    const page = await open(t, ['waiting', 'waiting'], { width: 600 })
+    // A press that ends elsewhere chooses nobody, and then the change shows.
+    const page = await open(t, ['waiting', 'waiting', 'working'], { width: 600 })
     await openBook(page)
+    await call(page, 0).hover()
+    await page.mouse.down()
+    await become(page, 2, 'waiting')
+    await page.mouse.move(300, 400)
+    await page.mouse.up()
+    await page.clock.runFor(1)
+    assert.equal(await call(page, 2).count(), 1)
+    assert.equal(await page.locator('.cell').count(), 17)
+    // Once it needs nobody, the focus goes to the cells, not to another agent that Enter would choose.
     await call(page, 1).focus()
     await become(page, 1, 'working')
     assert.equal(await call(page, 0).count(), 1)
     assert.equal(await page.evaluate(() => document.activeElement.className), 'cell')
+  })
+
+  // How many fit depends on the font, so this only counts on some of them being left out.
+  test('where not every waiting orca fits above the logbook, the one in use still stays', async (t) => {
+    const states = [...Array(6).fill('waiting'), 'working']
+    const start = async () => {
+      const page = await open(t, states, { width: 260 })
+      await openBook(page)
+      return page
+    }
+    const complete = async (page, total) => {
+      const [shown, more] = [await page.locator('#calls button').count(), await page.textContent('#more')]
+      assert.ok(shown >= 1)
+      assert.equal(more, '+' + (total - shown))
+    }
+    const first = await start()
+    await complete(first, 6)
+    const keys = await first.locator('#calls button').evaluateAll((all) => all.map((one) => one.dataset.key))
+    for (const key of keys) {
+      const page = await start()
+      const one = page.locator(`#calls [data-key="${key}"]`)
+      const title = 'Task ' + key.at(-1)
+      await one.focus()
+      const { x } = await one.boundingBox()
+      await become(page, 6, 'waiting')
+      assert.equal(await focused(page), key)
+      assert.equal((await one.boundingBox()).x, x)
+      await complete(page, 7)
+      await page.keyboard.press('Enter')
+      assert.equal(await chosen(page).locator('.title').textContent(), title)
+
+      const pressed = await start()
+      await pressed.locator(`#calls [data-key="${key}"]`).hover()
+      await pressed.mouse.down()
+      await become(pressed, 6, 'waiting')
+      await pressed.mouse.up()
+      assert.equal(await chosen(pressed).locator('.title').textContent(), title)
+    }
   })
 
   test('the open logbook follows the theme and the display, and leaves nothing behind', async (t) => {

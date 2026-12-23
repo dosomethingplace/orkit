@@ -161,7 +161,7 @@ function openLogbook(value: boolean) {
       },
       (key) => {
         openLogbook(false)
-        if (picked !== key) select(key)
+        if (rows.has(key) && picked !== key) select(key)
         rows.get(key)?.focus()
       }
     )
