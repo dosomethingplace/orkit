@@ -18,9 +18,10 @@ const bundle = (contents) =>
 const panelCode = bundle("import './panel'")
 const parts = bundle(`
   import { ocean } from './ocean'
-  import { nicknames, traits } from './traits'
+  import { nicknames, rarity, traits } from './traits'
+  import { water } from './water'
   import { whale } from './whale'
-  Object.assign(window, { ocean, nicknames, traits, whale })`)
+  Object.assign(window, { ocean, nicknames, rarity, traits, water, whale })`)
 
 function save(path, data) {
   const target = folder ? join(folder, basename(path)) : join(root, path)
@@ -251,6 +252,137 @@ function salt(browser) {
   )
 }
 
+// How often each kind of orca comes up, counted from the code that picks them.
+// The Legendary one stays a silhouette. Set this to false to show it.
+const veiled = true
+// One real orca of each kind, by its seed.
+const finds = [
+  { tier: 'Common', seed: 407, sign: 'Nothing on its head', color: '#d1e0e4', size: 54 },
+  { tier: 'Uncommon', seed: 3466, sign: 'Cup, cap or sprout', color: '#75ded0', size: 62 },
+  { tier: 'Rare', seed: 151, sign: 'Crown, duck or headphones', color: '#8fc4ff', size: 72 },
+  { tier: 'Epic', seed: 10866, sign: 'Pearl or frost body', color: '#c3b2ff', size: 84 },
+  { tier: 'Legendary', seed: 1233492, sign: 'Golden markings', color: '#efb953' }
+]
+async function rarities(browser) {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
+  await page.setContent(`<style>
+    body { margin: 0; height: 1000px; background: #82b8ff; color: #fbf8ef; font-family: system-ui }
+    body { display: flex; gap: 48px; align-items: center; justify-content: center }
+    body > svg { position: absolute; inset: 0; z-index: -1 }
+    section { position: relative; width: 660px; height: 880px; border-radius: 22px; overflow: hidden }
+    canvas { position: absolute; width: 660px; height: 880px }
+    h1 { position: absolute; left: 40px; top: 34px; margin: 0; font-size: 46px; line-height: 54px; font-weight: 700 }
+    article { position: absolute; left: 320px; transform: translateY(-50%) }
+    h2 { margin: 0; font-size: 22px; line-height: 26px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase }
+    b { display: block; line-height: 1.08; font-weight: 800; letter-spacing: -.03em }
+    p { margin: 0; font-size: 23px; line-height: 30px; font-weight: 500 }
+    #best { left: 0; width: 100%; top: 34px; text-align: center; transform: none }
+    #best h2 { font-size: 32px; line-height: 40px }
+    #best b { font-size: 216px; line-height: 206px }
+    #best p { position: absolute; top: 558px; width: 100%; font-size: 32px; line-height: 40px; font-weight: 600 }
+    #best p + p { top: 790px; color: #efb953 }
+  </style>
+  <svg viewBox="0 0 1600 1000"><path fill="#3472bd" d="M0 820Q300 700 760 760T1600 690V1000H0Z"/></svg>
+  <section><canvas width="660" height="880"></canvas><h1>New session,<br>new orca.</h1></section>
+  <section><canvas width="660" height="880"></canvas></section>`)
+  await page.addScriptTag({ content: parts })
+  await page.evaluate(
+    ({ finds, veiled }) => {
+      const steps = 100000
+      const count = {}
+      for (let i = 0; i < steps; i++) {
+        const tier = window.rarity((i * 1000) / steps)
+        count[tier] = (count[tier] || 0) + 1
+      }
+      const [sea, abyss] = [...document.querySelectorAll('canvas')].map((c) => c.getContext('2d'))
+      const sections = document.querySelectorAll('section')
+      const add = (parent, tag, text, style = {}) => {
+        const node = document.createElement(tag)
+        node.textContent = text
+        Object.assign(node.style, style)
+        return parent.appendChild(node)
+      }
+      const draw = (c, pet, x, y, scale, beat) => {
+        c.save()
+        c.translate(x, y)
+        c.scale(scale, scale)
+        window.whale(c, pet, 0, beat, false, false)
+        c.restore()
+      }
+      // At this second no star sits behind the title.
+      window.water(sea, 660, 880, 178, 240, false)
+      // Far below the surface.
+      abyss.translate(0, -420)
+      window.water(abyss, 660, 1300, 300, 79, false)
+      abyss.setTransform(1, 0, 0, 1, 0, 0)
+
+      finds.forEach(({ tier, seed, sign, color, size }, i) => {
+        const pet = window.traits({ seed })
+        if (pet.tier !== tier) throw Error('Seed ' + seed + ' is ' + pet.tier + ', not ' + tier)
+        const share = +((100 * count[tier]) / steps).toFixed(3) + '%'
+        if (tier !== 'Legendary') {
+          const y = 274 + i * 162
+          draw(sea, pet, 176, y, 1.75 + i * 0.13, i * 1.9)
+          const row = add(sections[0], 'article', '', { top: y + 'px' })
+          add(row, 'h2', tier, { color })
+          add(row, 'b', share, { fontSize: size + 'px' })
+          add(row, 'p', sign)
+          return
+        }
+        const shade = abyss.createLinearGradient(0, 0, 0, 880)
+        shade.addColorStop(0, '#080d11')
+        shade.addColorStop(1, '#080d1199')
+        abyss.fillStyle = shade
+        abyss.fillRect(0, 0, 660, 880)
+        const glow = abyss.createRadialGradient(330, 440, 40, 330, 440, 330)
+        glow.addColorStop(0, color + '99')
+        glow.addColorStop(1, color + '00')
+        abyss.fillStyle = glow
+        abyss.fillRect(0, 0, 660, 880)
+        const paint = (fill) => {
+          const canvas = document.createElement('canvas')
+          canvas.width = 660
+          canvas.height = 880
+          const c = canvas.getContext('2d')
+          draw(c, pet, 336, 462, 3.9, 0.4)
+          if (fill) {
+            c.globalCompositeOperation = 'source-in'
+            c.fillStyle = fill
+            c.fillRect(0, 0, 660, 880)
+          }
+          return canvas
+        }
+        const rim = paint(color)
+        for (let a = 0; a < 48; a++) {
+          abyss.drawImage(rim, Math.cos((a * Math.PI) / 24) * 5, Math.sin((a * Math.PI) / 24) * 5)
+        }
+        abyss.drawImage(paint(veiled && '#080d11'), 0, 0)
+
+        // A shoal with one golden fish for every so many others.
+        const every = Math.round(steps / count[tier])
+        const columns = 50
+        const golden = Math.round(every * 0.63)
+        for (let n = 0; n < every; n++) {
+          const x = 36 + (n % columns) * 12
+          const y = 668 + Math.floor(n / columns) * 12 + Math.sin(x / 70) * 7
+          abyss.fillStyle = n === golden ? color : '#85b5cb80'
+          abyss.beginPath()
+          abyss.arc(x, y, n === golden ? 8 : 3, 0, Math.PI * 2)
+          abyss.fill()
+        }
+        const best = add(sections[1], 'article', '')
+        best.id = 'best'
+        add(best, 'h2', tier, { color })
+        add(best, 'b', share, { color })
+        add(best, 'p', sign + (veiled ? '. No spoilers.' : ''))
+        add(best, 'p', '1 in ' + every)
+      })
+    },
+    { finds, veiled }
+  )
+  save('plugins/pod/images/rarity.png', await page.screenshot())
+}
+
 // A contact sheet of sixteen companions, eight for each theme.
 async function school(browser) {
   const page = await browser.newPage({ viewport: { width: 880, height: 680 } })
@@ -289,7 +421,7 @@ async function school(browser) {
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
   try {
-    await Promise.all([cover, clip, deep, salt, preview, school].map((shoot) => shoot(browser)))
+    await Promise.all([cover, clip, deep, rarities, salt, preview, school].map((shoot) => shoot(browser)))
   } finally {
     await browser.close()
   }

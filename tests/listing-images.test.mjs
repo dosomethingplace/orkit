@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { rarity } from '../plugins/pod/src/traits.ts'
 
 const plugins = new URL('../plugins/', import.meta.url)
 
@@ -12,11 +13,11 @@ function png(data) {
   return { size: [data.readUInt32BE(16), data.readUInt32BE(20)], chunks }
 }
 
-for (const name of ['tide', 'marks', 'pod']) {
-  test(name + ' has a cover and two screenshots that fit the listing page', () => {
+for (const [name, count] of Object.entries({ tide: 2, marks: 2, pod: 3 })) {
+  test(name + ' has a cover and ' + count + ' screenshots that fit the listing page', () => {
     const folder = new URL(name + '/', plugins)
     const { cover, screenshots = [] } = JSON.parse(readFileSync(new URL('orca-plugin.json', folder), 'utf8'))
-    assert.equal(screenshots.length, 2)
+    assert.equal(screenshots.length, count)
     for (const { path, alt } of [cover, ...screenshots]) {
       const { size, chunks } = png(readFileSync(new URL(path, folder)))
       assert.deepEqual(size, [1600, 1000], path)
@@ -27,3 +28,17 @@ for (const name of ['tide', 'marks', 'pod']) {
     for (const { path, caption } of screenshots) assert.ok(caption, path + ' needs a caption')
   })
 }
+
+test('the description of Pod’s rarity picture gives the odds that Pod uses', () => {
+  const { screenshots } = JSON.parse(readFileSync(new URL('pod/orca-plugin.json', plugins), 'utf8'))
+  const { alt } = screenshots.find(({ path }) => path === 'images/rarity.png')
+  const written = Object.fromEntries([...alt.matchAll(/(\w+) ([\d.]+)%/g)].map(([, tier, share]) => [tier, Number(share)]))
+  const steps = 100000
+  const counts = {}
+  for (let i = 0; i < steps; i++) {
+    const tier = rarity((i * 1000) / steps)
+    counts[tier] = (counts[tier] || 0) + 1
+  }
+  const actual = Object.fromEntries(Object.entries(counts).map(([tier, count]) => [tier, (count * 100) / steps]))
+  assert.deepEqual(written, actual)
+})
