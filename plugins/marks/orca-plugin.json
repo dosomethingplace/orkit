@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-marks",
   "name": "Orkit Reef",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "license": "MIT",
   "description": "Compact file and folder icons drawn on a 16-pixel grid for light and dark workspaces.",
   "engines": {
@@ -17,7 +17,7 @@
   "screenshots": [
     {
       "path": "images/files-deep.png",
-      "alt": "A file list in Orca on a dark background. The folders and the Python, TypeScript, SQL, Go and CSS files each have a Reef icon of their own.",
+      "alt": "A file list in Orca on a dark background: two folders, a sea serpent for Python, a crab for Rust, a flying fish for Swift and a finned tile for TypeScript.",
       "caption": "Find a file by its shape."
     },
     {

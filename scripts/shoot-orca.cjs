@@ -84,6 +84,12 @@ test('the rock pools open at low tide', () => {
   'tsconfig.json': '{ "compilerOptions": { "strict": true } }\n'
 }
 
+// More languages for the picture of Reef. They come after the ones of Tide.
+const recipes = {
+  'src/kitchen.rs': 'fn main() {}\n',
+  'src/Loyalty.swift': 'struct Loyalty { var stamps = 0 }\n'
+}
+
 // Orca puts sockets into its profile, and macOS limits how long their paths can be.
 const temp = realpathSync(mkdtempSync('/tmp/orkit-'))
 const [home, data, work, project] = ['home', 'data', 'work', 'tidepool-cafe'].map((name) => join(temp, name))
@@ -103,15 +109,16 @@ const env = {
   ORCA_BACKGROUND_LAUNCH: '1'
 }
 
+const write = (path, text) => {
+  mkdirSync(dirname(join(project, path)), { recursive: true })
+  writeFileSync(join(project, path), text)
+}
+const git = (...args) =>
+  execFileSync('git', ['-c', 'user.name=Marina', '-c', 'user.email=marina@example.com', ...args], { cwd: project, env })
+
 function prepare() {
   for (const path of [home, data, work]) mkdirSync(path, { mode: 0o700 })
-  const write = (path, text) => {
-    mkdirSync(dirname(join(project, path)), { recursive: true })
-    writeFileSync(join(project, path), text)
-  }
   for (const [path, text] of Object.entries(files)) write(path, text)
-  const git = (...args) =>
-    execFileSync('git', ['-c', 'user.name=Marina', '-c', 'user.email=marina@example.com', ...args], { cwd: project, env })
   git('init', '-q', '-b', 'main')
   git('add', '.')
   git('commit', '-q', '-m', 'Open the cafe')
@@ -201,9 +208,9 @@ async function shoot(port, child) {
 
   const cdp = await page.context().newCDPSession(page)
   // The pictures are always 1600×1000. A smaller window makes everything in them larger.
-  const size = async (width) => {
+  const size = async (width, part = width) => {
     const height = (width * 5) / 8
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1600 / width, mobile: false })
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1600 / part, mobile: false })
   }
   // Orca follows the system between Deep and Salt, and this page thinks the system has changed.
   const theme = async (mode) => {
@@ -212,11 +219,11 @@ async function shoot(port, child) {
     const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
     if (dark !== (mode === 'dark')) throw Error('Orca did not switch to ' + mode)
   }
-  const save = async (path) => {
+  const save = async (path, clip) => {
     if (visible(family(child.pid))) throw Error('The second Orca shows a window')
     const target = folder ? join(folder, basename(path)) : join(root, path)
     mkdirSync(dirname(target), { recursive: true })
-    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' })
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { ...clip, scale: 1 } }) })
     writeFileSync(target, Buffer.from(data, 'base64'))
     console.log(target)
   }
@@ -267,17 +274,26 @@ async function shoot(port, child) {
   await theme('light')
   await save('plugins/tide/images/workspace-salt.png')
 
-  await size(960)
+  // The listing shows the pictures of Reef about 390 pixels wide, so they contain only a few rows of
+  // the file list, as large as they get.
+  for (const [path, text] of Object.entries(recipes)) write(path, text)
+  git('add', ...Object.keys(recipes))
+  git('commit', '-q', '-m', 'Bake and reward')
+  const part = 256
+  await size(960, part)
   const edge = await explorer.boundingBox()
   await page.mouse.move(edge.x - 9, 300)
   await page.mouse.down()
   await page.mouse.move(480, 300, { steps: 5 })
   await page.mouse.up()
   await page.mouse.move(200, 590)
+  await page.getByText('Loyalty.swift', { exact: true }).waitFor()
   await sleep(800)
-  await save('plugins/marks/images/files-salt.png')
+  const top = await page.getByText('src', { exact: true }).last().boundingBox()
+  const clip = { x: 484, y: Math.round(top.y + top.height / 2 - 15), width: part, height: (part * 5) / 8 }
+  await save('plugins/marks/images/files-salt.png', clip)
   await theme('dark')
-  await save('plugins/marks/images/files-deep.png')
+  await save('plugins/marks/images/files-deep.png', clip)
   await browser.close()
 }
 
