@@ -461,9 +461,9 @@
       ],
       "releases": [
         {
-          "version": "1.0.1",
-          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
-          "contentHash": "9a73d4ad2e80e0af834c5dc1232d133014073cbe204ffaf9e0e8c0f9c521f953",
+          "version": "1.0.2",
+          "commit": "0fe14ee9b8167191a137f5fdbfc33e40da3b945e",
+          "contentHash": "00abcfbe1444310cbed1b09040986585ebba796c3b2f44853a64525a9eedf122",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Reef",
@@ -491,20 +491,34 @@
             "screenshots": [
               {
                 "path": "plugins/marks/images/files-deep.png",
-                "alt": "A file list in Orca on a dark background. The folders and the Python, TypeScript, SQL, Go and CSS files each have a Reef icon of their own.",
-                "sha256": "b669e1aeb45e90aa51d42fc3041d4b0c7c4cf2692f779c86188c63cd6a92e9fb",
+                "alt": "A file list in Orca on a dark background: two folders and seven files, with a sea serpent for Python, a crab for Rust and a flying fish for Swift.",
+                "sha256": "e80319eab17d6009496913f5ec495c29bfb53c0ff09c1a6f756c5eaa8ac1908b",
                 "width": 1600,
                 "height": 1000
               },
               {
                 "path": "plugins/marks/images/files-salt.png",
                 "alt": "The same file list in Orca on a light background, with the same Reef icons for folders and files.",
-                "sha256": "3af5f8328e19050ef4b4bfa509ab84eecd2f03db742101c4a1a9f7cd597f3409",
+                "sha256": "66c4056d16cb9eada52919b043aec22adf2f81c5d88bbc227f96c4bfea103418",
                 "width": 1600,
                 "height": 1000
               }
             ]
           }
+        },
+        {
+          "version": "1.0.1",
+          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
+          "contentHash": "9a73d4ad2e80e0af834c5dc1232d133014073cbe204ffaf9e0e8c0f9c521f953",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Reef",
+          "contributes": [
+            {
+              "kind": "iconThemes",
+              "name": "Orkit Reef"
+            }
+          ]
         },
         {
           "version": "1.0.0",
@@ -634,9 +648,9 @@
       ],
       "releases": [
         {
-          "version": "1.0.1",
-          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
-          "contentHash": "d3714fce4d1a3aae371a89cef84f7829351df1ab215cc0f06ae8dbb44bcf35b4",
+          "version": "1.1.0",
+          "commit": "0fe14ee9b8167191a137f5fdbfc33e40da3b945e",
+          "contentHash": "e341cf745ce84f8de3b8830068c64888f8dd6acdbc416259d40a8d24725e176f",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -669,7 +683,7 @@
               {
                 "path": "plugins/pod/images/panel-deep.png",
                 "alt": "Two Pod panels in Deep, with three and with seven agents. Those that need attention lead the list, and their orcas wait at the surface with a question mark.",
-                "sha256": "d587288bd4d07c887bd2dc2e56a4cd6023e3d737780a1c3908146b8ba27246ef",
+                "sha256": "eedc2d6f8e81827cb09dee9146a8b8d052a47908399c06ac8a84d361ddbb5cdd",
                 "width": 1600,
                 "height": 1000
               },
@@ -681,14 +695,39 @@
                 "height": 1000
               },
               {
+                "path": "plugins/pod/images/logbook.png",
+                "alt": "The logbook in Deep and Salt, with 7 and 15 of 17 orcas met. The rest are silhouettes, and the Legendary one at the bottom has a golden outline.",
+                "sha256": "d8888f85ecc0456167af86397150c8b8d576e6a4c943d926ebda9e9c324bc3cb",
+                "width": 1600,
+                "height": 1000
+              },
+              {
                 "path": "plugins/pod/images/panel-salt.png",
                 "alt": "Two Pod panels in Salt. The same blue orca swims while its agent works and rests in a bubble once it is done. Its selected row shows its name and traits.",
-                "sha256": "7a6baa8eddeba54a9fa4dba7ff6fea5b4bf2b336647c67c9e19d890eb50742c9",
+                "sha256": "de5ecf69c5afb5b458710884aae5949d0d1f3f07479cedba99c7ffd97e84aa5d",
                 "width": 1600,
                 "height": 1000
               }
             ]
           }
+        },
+        {
+          "version": "1.0.1",
+          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
+          "contentHash": "d3714fce4d1a3aae371a89cef84f7829351df1ab215cc0f06ae8dbb44bcf35b4",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "1.0.0",
