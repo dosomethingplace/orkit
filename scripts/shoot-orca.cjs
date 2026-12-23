@@ -234,6 +234,18 @@ async function shoot(port, child) {
     writeFileSync(target, Buffer.from(data, 'base64'))
     console.log(target)
   }
+  // Hold the water still at the moment of Tide's own picture, so every run gives the same one.
+  const holdWater = () =>
+    page.evaluate(async () => {
+      const video = document.querySelector('.theme-background-video video')
+      if (!video) throw Error('Orca does not play the water')
+      for (let i = 0; i < 50 && video.readyState < 2; i++) await new Promise((done) => setTimeout(done, 100))
+      video.pause()
+      await new Promise((done) => {
+        video.onseeked = done
+        video.currentTime = 21
+      })
+    })
   const button = (name) => page.getByRole('button', { name })
   const explorer = page.getByRole('button', { name: /^Explorer/ })
 
@@ -244,6 +256,8 @@ async function shoot(port, child) {
       pluginAppThemeLight: tide + 'salt',
       terminalThemeDark: tide + 'deep',
       terminalThemeLight: tide + 'salt',
+      // What Tide's page recommends, so that the water shows.
+      terminalBackgroundOpacity: 0.5,
       pluginIconTheme: 'plugin:local.orkit-marks/marks'
     })
   })
@@ -276,9 +290,18 @@ async function shoot(port, child) {
   await page.keyboard.type('git status --short && node --test')
   await page.keyboard.press('Enter')
   await sleep(2500)
+  // News about Orca can cover the terminal.
+  await page.evaluate(() => {
+    for (const one of document.querySelectorAll('button')) if (one.textContent.trim() === 'Not now') one.click()
+  })
+  await sleep(1000)
+  await page.evaluate(() => document.querySelectorAll('[data-sonner-toast] button[data-close-button]').forEach((one) => one.click()))
+  await sleep(500)
 
+  await holdWater()
   await save('plugins/tide/images/workspace-deep.png')
   await theme('light')
+  await holdWater()
   await save('plugins/tide/images/workspace-salt.png')
 
   // The listing shows the pictures of Reef about 390 pixels wide, so they contain only a few rows of

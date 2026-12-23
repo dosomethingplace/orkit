@@ -6,16 +6,20 @@
 
 <h3 align="center">主题换了，Bug 还是那些。</h3>
 
-![Deep 和 Salt 的语法高亮与终端配色](images/cover.png)
+![Deep 主题下的 Orca，终端后面是一轮铜色的月亮和映在深色水面上的月光](images/workspace-deep.png)
 
 [安装 Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
+在终端和聊天窗口后面，低垂的月光映在缓缓流动的水面上，Salt 中则是阳光。潮水每分钟涨落一次，除此之外什么也不会发生。**想看到它，请将 Orca 的背景不透明度调到 0.5。**
+
 代码写在水边的纸上。Deep 是墨色的纸，用珊瑚色标出关键字，用薄荷绿标出字符串，侧边栏、标签栏和终端则是深海的颜色。Salt 是暖白色的纸，使用朱红色和绿色，周围的水是浅薄荷色。切换主题时，同类语法元素仍使用相同的色系。
+
+![Deep 和 Salt 的语法高亮与终端配色](images/cover.png)
 
 | 主题 | 应用与编辑器 | 终端 | 背景图 |
 | --- | --- | --- | --- |
-| Orkit Tide · Deep | [Deep](themes/dark.json) | [ANSI](terminal/dark.json) | [Deep Swell](images/dark-swell.png) |
-| Orkit Tide · Salt | [Salt](themes/light.json) | [ANSI](terminal/light.json) | [Salt Swell](images/light-swell.png) |
+| Orkit Tide · Deep | [Deep](themes/dark.json) | [ANSI](terminal/dark.json) | [图片](images/deep-water.png) · [视频](images/deep-water.mp4) |
+| Orkit Tide · Salt | [Salt](themes/light.json) | [ANSI](terminal/light.json) | [图片](images/salt-water.png) · [视频](images/salt-water.mp4) |
 
 ## 应用 Tide
 
@@ -23,9 +27,10 @@
 
 1. 在 **设置 → 外观** 中，将 **深色主题** 设为 **Orkit Tide · Deep**，将 **浅色主题** 设为 **Orkit Tide · Salt**。
 2. 在 **终端主题** 中选择同名配色方案。
+3. 在终端设置中，将 **背景不透明度** 从 1 调到 **0.5**。为 1 时，终端会完全遮住水面。
 
-想看到终端和聊天窗口后面的波浪，请将 **背景不透明度** 调到 1 以下。
+在 Orca 1.4.254 及更高版本中，窗口位于最前面时水面会流动。更早的版本，或系统开启了减弱动态效果时，会显示静态图片。
 
-Tide 只包含主题和配色方案，不运行代码，也不请求任何权限。
+Tide 只包含主题、配色方案和背景图像。动态背景同样不含代码，也不需要任何权限。
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.zh-CN.md) · [安装](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [插件清单](orca-plugin.json)

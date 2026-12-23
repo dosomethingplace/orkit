@@ -10,8 +10,7 @@ for (const mode of ['dark', 'light']) {
   const colors = { ...app.tokens }
   for (const rule of app.tokenColors) colors['--code-' + rule.name.toLowerCase()] = rule.settings.foreground
   for (const [key, value] of Object.entries(terminal)) colors['--ansi-' + key] = value
-  colors['--swell'] = 'url("plugins/tide/' + app.background.path + '")'
-  colors['--swell-opacity'] = app.background.opacity
+  colors['--water'] = 'url("plugins/tide/' + app.background.path + '")'
   palettes[mode] = Object.fromEntries(Object.entries(colors).filter(([name]) => css.includes('var(' + name + ')') || /^--ansi-(red|yellow|green|cyan|blue|magenta)$/.test(name)))
 }
 const icons = readdirSync(location('plugins/marks/icons')).filter(x => x.endsWith('.svg')).sort()

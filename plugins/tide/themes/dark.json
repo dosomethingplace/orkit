@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "base": "dark",
   "tokens": {
-    "--background": "#10161C",
-    "--editor-surface": "#10161C",
-    "--tab-active": "#402920",
+    "--background": "#0C1116",
+    "--editor-surface": "#0C1116",
+    "--tab-active": "#5A2917",
     "--foreground": "#EDF2F3",
     "--card-foreground": "#EDF2F3",
     "--popover-foreground": "#EDF2F3",
@@ -20,9 +20,9 @@
     "--tab-inactive-foreground": "#A1B0BB",
     "--chat-muted-foreground": "#A1B0BB",
     "--git-decoration-ignored": "#A1B0BB",
-    "--card": "#1A232C",
-    "--muted": "#1A232C",
-    "--popover": "#202A34",
+    "--card": "#141D25",
+    "--muted": "#141D25",
+    "--popover": "#18242E",
     "--primary": "#FF6939",
     "--sidebar-primary": "#FF6939",
     "--primary-foreground": "#100F0F",
@@ -31,20 +31,20 @@
     "--sidebar-ring": "#FF8157",
     "--worktree-sidebar-ring": "#FF8157",
     "--split-divider-hover": "#FF8157",
-    "--worktree-sidebar-active-border": "#FF8157",
+    "--worktree-sidebar-active-border": "#FF6939",
     "--chart-1": "#FF8157",
     "--secondary": "#25313A",
     "--chat-inline-code": "#25313A",
     "--accent": "#09364C",
     "--sidebar-accent": "#09364C",
     "--worktree-sidebar-accent": "#09364C",
-    "--border": "#2A4452",
-    "--menu-separator": "#2A4452",
-    "--sidebar-border": "#2A4452",
-    "--worktree-sidebar-border": "#2A4452",
-    "--worktree-sidebar-section-divider": "#2A4452",
-    "--split-divider": "#2A4452",
-    "--chat-inline-code-border": "#2A4452",
+    "--border": "#1F475C",
+    "--menu-separator": "#1F475C",
+    "--sidebar-border": "#1F475C",
+    "--worktree-sidebar-border": "#1F475C",
+    "--worktree-sidebar-section-divider": "#1F475C",
+    "--split-divider": "#1F475C",
+    "--chat-inline-code-border": "#1F475C",
     "--input": "#436577",
     "--floating-border": "#436577",
     "--chart-2": "#74D7D4",
@@ -55,19 +55,19 @@
     "--chart-4": "#8FC4FF",
     "--git-decoration-copied": "#8FC4FF",
     "--chart-5": "#B694FD",
-    "--sidebar": "#0B1F2E",
-    "--worktree-sidebar": "#0B1F2E",
-    "--worktree-sidebar-active": "#402920",
-    "--host-badge": "#402920",
-    "--chat-user-message": "#402920",
+    "--sidebar": "#041E33",
+    "--worktree-sidebar": "#041E33",
+    "--worktree-sidebar-active": "#5A2917",
+    "--host-badge": "#5A2917",
+    "--chat-user-message": "#4A2618",
     "--host-badge-foreground": "#FFA57D",
     "--chat-inline-code-foreground": "#FFA57D",
     "--theme-accent-foreground": "#FFA57D",
-    "--tab-bar": "#0B1F2E",
+    "--tab-bar": "#041E33",
     "--chat-bold-foreground": "#FFFFFF",
-    "--chat-code-block": "#0B1117",
-    "--chat-selection": "#344E62",
-    "--editor-selection": "#344E62",
+    "--chat-code-block": "#080D11",
+    "--chat-selection": "#17566F",
+    "--editor-selection": "#17566F",
     "--diff-added": "#97DBAB",
     "--git-decoration-added": "#97DBAB",
     "--git-decoration-untracked": "#97DBAB",
@@ -121,7 +121,7 @@
         "variable.language"
       ],
       "settings": {
-        "foreground": "#FF8157"
+        "foreground": "#FF7847"
       }
     },
     {
@@ -132,7 +132,7 @@
         "punctuation.accessor"
       ],
       "settings": {
-        "foreground": "#BECBD3"
+        "foreground": "#A9B8C1"
       }
     },
     {
@@ -165,7 +165,7 @@
         "markup.raw"
       ],
       "settings": {
-        "foreground": "#97DBAB"
+        "foreground": "#8FE3C0"
       }
     },
     {
@@ -202,7 +202,7 @@
         "storage.type.primitive"
       ],
       "settings": {
-        "foreground": "#FFCF83"
+        "foreground": "#F0D9AE"
       }
     },
     {
@@ -213,7 +213,7 @@
         "support.type.property-name"
       ],
       "settings": {
-        "foreground": "#74D7D4"
+        "foreground": "#A9C8D3"
       }
     },
     {
@@ -224,7 +224,7 @@
         "entity.name.section"
       ],
       "settings": {
-        "foreground": "#FF8157"
+        "foreground": "#FF7847"
       }
     },
     {
@@ -299,8 +299,9 @@
     }
   ],
   "background": {
-    "path": "images/dark-swell.png",
-    "opacity": 0.14,
+    "path": "images/deep-water.png",
+    "videoPath": "images/deep-water.mp4",
+    "opacity": 1,
     "size": "cover",
     "position": "bottom"
   }

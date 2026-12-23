@@ -2,9 +2,9 @@
   "manifestVersion": 2,
   "id": "orkit-tide",
   "name": "Orkit Tide",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "license": "MIT",
-  "description": "Deep (dark) and Salt (light). Two matching themes for Orca, from the file tree and diffs to syntax, with terminal palettes to go with them.",
+  "description": "Deep (dark) and Salt (light). Moonlight or sunlight on slow water behind your terminals, with matching colors for all of Orca, from the file tree to syntax. Set Background opacity to 0.5 to see the water. The moving background contains no code and needs no permissions.",
   "engines": {
     "orca": ">=1.4.246"
   },
@@ -17,13 +17,13 @@
   "screenshots": [
     {
       "path": "images/workspace-deep.png",
-      "alt": "Orca in Deep, with a diff of a small cafe project, a terminal with passing tests below it and the file list on the right.",
-      "caption": "Deep, from the diff to the terminal."
+      "alt": "Orca in Deep. Below a diff, a terminal shows passing tests in front of a copper moon and its light on dark water.",
+      "caption": "Deep. To see the water, set the terminal’s Background opacity to 0.5, as here."
     },
     {
       "path": "images/workspace-salt.png",
-      "alt": "The same Orca workspace in Salt, with the diff, the terminal and the file list on light backgrounds.",
-      "caption": "Salt, the same workspace by day."
+      "alt": "The same workspace in Salt. A pale sun rests on mint water behind the terminal, below the diff and beside the file list.",
+      "caption": "Salt, the same workspace by day, also at Background opacity 0.5."
     }
   ],
   "contributes": {

@@ -19,15 +19,15 @@
 | --- | --- | --- | --- |
 | Ink | `#080D11` | | 그림 속 검정, 표지의 플러그인 이름 |
 | Pearl | `#FBF8EF` | | 그림 속 흰색, 헤더 배경 |
-| Deep | `#10161C` | | 코드와 문서가 놓이는 어두운 종이 |
-| Salt | `#FCFAF5` | | 코드와 문서가 놓이는 밝은 종이 |
-| Deep 물 | `#0B1F2E` | | 어두운 종이를 둘러싼 사이드바, 탭 줄, 터미널 |
-| Salt 물 | `#DFF6F1` | | 밝은 종이를 둘러싼 사이드바, 탭 줄, 터미널 |
+| Deep | `#0C1116` | | 코드와 문서가 놓이는 어두운 종이 |
+| Salt | `#FFFDF8` | | 코드와 문서가 놓이는 밝은 종이 |
+| Deep 물 | `#041E33` | | 어두운 종이를 둘러싼 사이드바, 탭 줄, 터미널 |
+| Salt 물 | `#DAF9F2` | | 밝은 종이를 둘러싼 사이드바, 탭 줄, 터미널 |
 | Signal | `#FF6939` | `#D3461F` | Tide |
 | Seafoam | `#75DED0` | `#169F98` | Reef |
 | Sky | `#82B8FF` | `#3472BD` | Pod |
 
-짙은 색은 뒤쪽 언덕과 범고래에 씁니다. 테마와 아이콘에서는 잘 보이도록 색을 조금 조절해도 됩니다. 예를 들어 키워드는 Deep에서 `#FF8157`, Salt에서 `#B33910`입니다.
+짙은 색은 뒤쪽 언덕과 범고래에 씁니다. 테마와 아이콘에서는 잘 보이도록 색을 조금 조절해도 됩니다. 예를 들어 키워드는 Deep에서 `#FF7847`, Salt에서 `#BD3A0C`입니다.
 
 ### 함께 쓰는 역할 색
 
@@ -35,7 +35,7 @@ Tide, Reef, Pod는 같은 뜻에 같은 색을 씁니다. 값은 Tide 테마가 
 
 | 역할 | Deep | Salt | 쓰는 곳 |
 | --- | --- | --- | --- |
-| 지금 여기 | `#402920` | `#FBD4C2` | Tide의 열린 탭과 현재 작업공간을 채우는 면 |
+| 지금 여기 | `#5A2917` | `#FFD3BD` | Tide의 열린 탭과 현재 작업공간을 채우는 면 |
 | 확인 필요 | `#FF8157` | `#B33910` | Pod의 제목, Tide의 주황 |
 | 실패 | `#FF8990` | `#AC263B` | Pod의 실패한 에이전트와 오류 문구와 ‘!’ 배지, Tide의 삭제된 파일과 줄 |
 | 작업 중 | `#8FC4FF` | `#155FA6` | Pod의 제목, Tide의 파랑 |
@@ -77,7 +77,7 @@ Reef 아이콘은 16칸 격자 위에 평평한 도형으로 그립니다. Orca 
 | Reef 표지 | [marks-cover.svg](artwork/marks-cover.svg) | [cover.png](../../plugins/marks/images/cover.png), 1600×1000 |
 | Pod 표지 | [pod-cover.svg](artwork/pod-cover.svg)와 실제 패널 | [cover.png](../../plugins/pod/images/cover.png), 1600×1000 |
 | 카탈로그 아이콘 | [Tide](artwork/tide-icon.svg) · [Reef](artwork/marks-icon.svg) · [Pod](artwork/pod-icon.svg) | 각 플러그인의 `images/icon.png`, 512×512 |
-| Tide 배경 | [Deep](artwork/dark-swell.svg) · [Salt](artwork/light-swell.svg) | [Deep](../../plugins/tide/images/dark-swell.png) · [Salt](../../plugins/tide/images/light-swell.png), 2560×1440 |
+| Tide 배경 | 테마 색으로 그리는 [render-tide.cjs](../../scripts/render-tide.cjs) | Deep [그림](../../plugins/tide/images/deep-water.png)과 [영상](../../plugins/tide/images/deep-water.mp4) · Salt [그림](../../plugins/tide/images/salt-water.png)과 [영상](../../plugins/tide/images/salt-water.mp4), 1920×1200과 1440×900 |
 | 링크 미리보기 | [social.svg](artwork/social.svg) | [social.png](social.png), 1280×640 |
 
 Menlo가 들어 있는 macOS에서 내보냅니다. `CHROME_BIN`에 Chromium 실행 파일 경로를 넣고 저장소 루트에서 아래 명령을 실행합니다. 크기와 경로는 파일에 맞게 바꿉니다.

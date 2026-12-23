@@ -6,16 +6,20 @@
 
 <h3 align="center">テーマは一新。バグはそのまま。</h3>
 
-![Deep と Salt のシンタックスハイライトとターミナルの配色](images/cover.png)
+![Deep の Orca。ターミナルの背後に銅色の月と、暗い水面に映る月明かりが見える](images/workspace-deep.png)
 
 [Tide をインストール](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
+ターミナルとチャットの背後で、低い月の光がゆるやかな水面に映ります。Salt では太陽の光です。潮は 1 分に一度ゆっくり満ち引きし、ほかには何も起こりません。**表示するには、Orca の背景の不透明度を 0.5 に下げてください。**
+
 コードは水辺に置いた紙の上にあります。Deep は墨色の紙にコーラルのキーワードとミントグリーンの文字列を配し、サイドバーとタブバー、ターミナルを深い海の色にしました。Salt は温かみのある紙の色に朱色と緑を合わせ、まわりの水は淡いミント色です。テーマを切り替えても、同じ構文要素には同系色を使います。
+
+![Deep と Salt のシンタックスハイライトとターミナルの配色](images/cover.png)
 
 | テーマ | アプリとエディター | ターミナル | 背景画像 |
 | --- | --- | --- | --- |
-| Orkit Tide · Deep | [Deep](themes/dark.json) | [ANSI](terminal/dark.json) | [Deep Swell](images/dark-swell.png) |
-| Orkit Tide · Salt | [Salt](themes/light.json) | [ANSI](terminal/light.json) | [Salt Swell](images/light-swell.png) |
+| Orkit Tide · Deep | [Deep](themes/dark.json) | [ANSI](terminal/dark.json) | [画像](images/deep-water.png) · [動画](images/deep-water.mp4) |
+| Orkit Tide · Salt | [Salt](themes/light.json) | [ANSI](terminal/light.json) | [画像](images/salt-water.png) · [動画](images/salt-water.mp4) |
 
 ## Tide の適用方法
 
@@ -23,9 +27,10 @@ Orca の画面からインストールすると、2 つのテーマとターミ�
 
 1. **設定 → 外観** で、**ダークテーマ** に **Orkit Tide · Deep**、**ライトテーマ** に **Orkit Tide · Salt** を選びます。
 2. **ターミナルテーマ** で同じ名前のパレットを選びます。
+3. ターミナルの設定で、**背景の不透明度** を 1 から **0.5** に下げます。1 のままではターミナルが水面を完全に隠します。
 
-ターミナルやチャットの背後に波を表示するには、**背景の不透明度** を 1 未満に下げてください。
+水面は Orca 1.4.254 以降で、ウィンドウが最前面にある間だけ動きます。それより前のバージョンや、システムで視差効果や動きを減らす設定にしている場合は静止画になります。
 
-Tide に含まれるのはテーマとパレットだけです。コードの実行や権限の要求はありません。
+Tide に含まれるのはテーマとパレット、背景の画像と動画だけです。動く背景にもコードは含まれず、権限も必要ありません。
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.ja.md) · [インストール](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [マニフェスト](orca-plugin.json)

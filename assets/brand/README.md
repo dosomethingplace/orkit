@@ -19,15 +19,15 @@ An orca with a suitcase handle is the Orkit symbol. The sun, the wave and the sh
 | --- | --- | --- | --- |
 | Ink | `#080D11` | | Black in artwork, names on covers |
 | Pearl | `#FBF8EF` | | White in artwork, header background |
-| Deep | `#10161C` | | Dark page, under code and documents |
-| Salt | `#FCFAF5` | | Light page, under code and documents |
-| Deep water | `#0B1F2E` | | Sidebars, tab strip and terminal around the dark page |
-| Salt water | `#DFF6F1` | | Sidebars, tab strip and terminal around the light page |
+| Deep | `#0C1116` | | Dark page, under code and documents |
+| Salt | `#FFFDF8` | | Light page, under code and documents |
+| Deep water | `#041E33` | | Sidebars, tab strip and terminal around the dark page |
+| Salt water | `#DAF9F2` | | Sidebars, tab strip and terminal around the light page |
 | Signal | `#FF6939` | `#D3461F` | Tide |
 | Seafoam | `#75DED0` | `#169F98` | Reef |
 | Sky | `#82B8FF` | `#3472BD` | Pod |
 
-Shades are for the hills and orcas in the background. Themes and icons may shift a color for contrast: keywords are `#FF8157` in Deep and `#B33910` in Salt.
+Shades are for the hills and orcas in the background. Themes and icons may shift a color for contrast: keywords are `#FF7847` in Deep and `#BD3A0C` in Salt.
 
 ### Shared roles
 
@@ -35,7 +35,7 @@ Tide, Reef and Pod use the same color for the same meaning. The Tide themes set 
 
 | Role | Deep | Salt | Where |
 | --- | --- | --- | --- |
-| You are here | `#402920` | `#FBD4C2` | Fill of the open tab and the current workspace in Tide |
+| You are here | `#5A2917` | `#FFD3BD` | Fill of the open tab and the current workspace in Tide |
 | Needs attention | `#FF8157` | `#B33910` | Heading in Pod, the orange of Tide |
 | Failed | `#FF8990` | `#AC263B` | Failed agents, error messages and the “!” badge in Pod, deleted files and removed lines in Tide |
 | Working | `#8FC4FF` | `#155FA6` | Heading in Pod, the blue of Tide |
@@ -77,7 +77,7 @@ Reef's icons use a 16-unit grid and flat shapes. Judge them at 12 px, the size i
 | Reef cover | [marks-cover.svg](artwork/marks-cover.svg) | [cover.png](../../plugins/marks/images/cover.png), 1600×1000 |
 | Pod cover | [pod-cover.svg](artwork/pod-cover.svg) and the live panel | [cover.png](../../plugins/pod/images/cover.png), 1600×1000 |
 | Catalog icons | [Tide](artwork/tide-icon.svg) · [Reef](artwork/marks-icon.svg) · [Pod](artwork/pod-icon.svg) | `images/icon.png` in each plugin, 512×512 |
-| Tide backgrounds | [Deep](artwork/dark-swell.svg) · [Salt](artwork/light-swell.svg) | [Deep](../../plugins/tide/images/dark-swell.png) · [Salt](../../plugins/tide/images/light-swell.png), 2560×1440 |
+| Tide backgrounds | [render-tide.cjs](../../scripts/render-tide.cjs), with the colors of the themes | Deep [picture](../../plugins/tide/images/deep-water.png) and [video](../../plugins/tide/images/deep-water.mp4) · Salt [picture](../../plugins/tide/images/salt-water.png) and [video](../../plugins/tide/images/salt-water.mp4), 1920×1200 and 1440×900 |
 | Link preview | [social.svg](artwork/social.svg) | [social.png](social.png), 1280×640 |
 
 Export on macOS, which has Menlo. Set `CHROME_BIN` to a Chromium executable and run this from the repository root, changing the size and paths as needed.

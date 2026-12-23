@@ -6,16 +6,20 @@
 
 <h3 align="center">New theme. Same bugs.</h3>
 
-![Syntax colors and terminal palettes for Deep and Salt](images/cover.png)
+![Orca in Deep, with a terminal in front of a copper moon and its light on dark water](images/workspace-deep.png)
 
 [Install Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
+Behind your terminals and chats, the light of a low moon lies on slow water. In Salt it is the sun. The tide comes in and goes out once a minute, and nothing else happens. **To see it, set Orca’s Background opacity to 0.5.**
+
 Your code sits on a page by the water. In Deep the page is near-black ink with coral keywords and mint strings, and the sidebars, tab strip and terminals around it are deep sea. In Salt the page is warm paper with vermilion and green, and the water around it is pale mint. Each syntax category keeps its color family across both themes.
+
+![Syntax colors and terminal palettes for Deep and Salt](images/cover.png)
 
 | Theme | App and editor | Terminal | Background |
 | --- | --- | --- | --- |
-| Orkit Tide · Deep | [Deep](themes/dark.json) | [ANSI](terminal/dark.json) | [Deep Swell](images/dark-swell.png) |
-| Orkit Tide · Salt | [Salt](themes/light.json) | [ANSI](terminal/light.json) | [Salt Swell](images/light-swell.png) |
+| Orkit Tide · Deep | [Deep](themes/dark.json) | [ANSI](terminal/dark.json) | [Picture](images/deep-water.png) · [Video](images/deep-water.mp4) |
+| Orkit Tide · Salt | [Salt](themes/light.json) | [ANSI](terminal/light.json) | [Picture](images/salt-water.png) · [Video](images/salt-water.mp4) |
 
 ## Apply Tide
 
@@ -23,9 +27,10 @@ Installing Tide in Orca turns on both themes and both terminal palettes. If you 
 
 1. In **Settings → Appearance**, set **Dark theme** to **Orkit Tide · Deep** and **Light theme** to **Orkit Tide · Salt**.
 2. Under **Terminal themes**, choose the palettes with the same names.
+3. In the terminal settings, lower **Background opacity** from 1 to **0.5**. At 1 the terminal covers the water completely.
 
-To see the waves behind terminals and chats, set **Background opacity** below 1.
+The water moves in Orca 1.4.254 and later while its window is in front. Earlier versions show a still picture, and so does Orca when your system reduces motion.
 
-Tide includes only themes and palettes. It runs no code and requests no permissions.
+Tide includes only themes, palettes and the pictures behind them. Even the moving background contains no code and needs no permissions.
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.md) · [Installation](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Manifest](orca-plugin.json)

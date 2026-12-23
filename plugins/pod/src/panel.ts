@@ -18,8 +18,8 @@ document.documentElement.lang = text.lang
 document.body.innerHTML = `
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:var(--orca-background,#10161c);--ink:var(--orca-foreground,#edf2f3);--dim:var(--orca-muted-foreground,#a1b0bb);--line:var(--orca-border,#2a4452);--soft:var(--orca-accent,#09364c);${paints(roles.deep)}}
-:root.light{color-scheme:light;--bg:var(--orca-background,#fcfaf5);--ink:var(--orca-foreground,#1a232b);--dim:var(--orca-muted-foreground,#4b5966);--line:var(--orca-border,#c2dad3);--soft:var(--orca-accent,#c4f2e8);${paints(roles.salt)}}
+:root{color-scheme:dark;--bg:var(--orca-background,#0c1116);--ink:var(--orca-foreground,#edf2f3);--dim:var(--orca-muted-foreground,#a1b0bb);--line:var(--orca-border,#1f475c);--soft:var(--orca-accent,#09364c);${paints(roles.deep)}}
+:root.light{color-scheme:light;--bg:var(--orca-background,#fffdf8);--ink:var(--orca-foreground,#1a232b);--dim:var(--orca-muted-foreground,#4b5966);--line:var(--orca-border,#a9d9cf);--soft:var(--orca-accent,#c4f2e8);${paints(roles.salt)}}
 body{margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/19px var(--orca-font-sans,system-ui,sans-serif)}
 button{font:inherit;color:inherit;border:0;border-radius:4px;background:transparent;cursor:pointer}
 button:hover,.row[aria-pressed=true]{background:var(--soft);color:var(--orca-accent-foreground,var(--ink))}
