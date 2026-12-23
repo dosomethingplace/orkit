@@ -13,7 +13,7 @@ function png(data) {
   return { size: [data.readUInt32BE(16), data.readUInt32BE(20)], chunks }
 }
 
-for (const [name, count] of Object.entries({ tide: 2, marks: 2, pod: 3 })) {
+for (const [name, count] of Object.entries({ tide: 2, marks: 2, pod: 4 })) {
   test(name + ' has a cover and ' + count + ' screenshots that fit the listing page', () => {
     const folder = new URL(name + '/', plugins)
     const { cover, screenshots = [] } = JSON.parse(readFileSync(new URL('orca-plugin.json', folder), 'utf8'))
@@ -22,6 +22,8 @@ for (const [name, count] of Object.entries({ tide: 2, marks: 2, pod: 3 })) {
       const { size, chunks } = png(readFileSync(new URL(path, folder)))
       assert.deepEqual(size, [1600, 1000], path)
       assert.ok(alt, path + ' needs a description')
+      // Orca refuses to install a plugin with a longer one.
+      assert.ok(alt.length <= 160, path + ' has a description of ' + alt.length + ' characters')
       // Text, camera data and display profiles can name the person or the computer.
       for (const chunk of ['tEXt', 'zTXt', 'iTXt', 'eXIf', 'iCCP']) assert.ok(!chunks.includes(chunk), path + ' contains ' + chunk)
     }

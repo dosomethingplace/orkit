@@ -28,6 +28,10 @@ Point at an orca to see its name, personality and current task. Click it to find
 
 The same session always brings back the same orca, even in another terminal. The list follows Orca’s theme and speaks the six languages above.
 
+The fins next to its tier show how rare an orca is: none for Common, one for Uncommon, two for Rare, three for Epic and four for Legendary. An Epic or Legendary orca makes a short entrance, once.
+
+The book in the header opens the **Logbook**, with 17 kinds of orcas to meet. Each keeps the first one you met. Pod remembers them on this computer only, and removing Pod erases them.
+
 Open **Orkit Pod** in the right sidebar. Pod requires Orca 1.4.313 or later. It runs in a sandboxed panel, where Orca blocks network access, with permission to read the workspace and agent status. Chat titles come from Orca and can contain words from your chat.
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.md) · [Installation](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Permissions](orca-plugin.json)

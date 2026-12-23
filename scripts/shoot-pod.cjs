@@ -171,9 +171,13 @@ const sample = {
   Sunny: { agent: 'codex', sessionId: 'sample-3', title: 'Update the README' }
 }
 
-// The real panel with [name, state, minutes] for each agent, some seconds after it opened.
-async function panel(browser, cast, { light = false, choose, height = 652, scale = 1, seconds }) {
-  const page = await browser.newPage({ viewport: { width: 360, height }, deviceScaleFactor: scale })
+// The real panel with [name, state, minutes] for each agent, some seconds after it opened. `met` opens
+// the logbook with these seeds, and `show` points at one of its cells.
+async function panel(browser, cast, { light = false, choose, met, show, width = 360, height = 652, scale = 1, seconds }) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale })
+  // Pod remembers only where a page has a storage, and a blank one has none.
+  await page.route('**', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body>' }))
+  await page.goto('http://pod.test')
   const now = Date.parse('2026-01-01T09:00:00Z')
   await page.clock.install({ time: now - 1000 })
   await page.clock.pauseAt(now)
@@ -183,7 +187,8 @@ async function panel(browser, cast, { light = false, choose, height = 652, scale
     stateStartedAt: now - minutes * 60000
   }))
   await page.evaluate(
-    ({ agents, light }) => {
+    ({ agents, light, met }) => {
+      if (met) localStorage.setItem('logbook', JSON.stringify({ v: 1, met, shown: [] }))
       document.documentElement.classList.toggle('light', light)
       const workspace = { workspaceId: 'sample', displayName: 'sample-app', branch: 'main', terminals: [] }
       window.orca = {
@@ -192,7 +197,7 @@ async function panel(browser, cast, { light = false, choose, height = 652, scale
         host: { call: async (method) => (method === 'agents.list' ? { agents } : workspace) }
       }
     },
-    { agents, light }
+    { agents, light, met }
   )
   await page.addScriptTag({ content: panelCode })
   if (choose) await page.locator('.row', { hasText: sample[choose].title }).dispatchEvent('click')
@@ -202,6 +207,10 @@ async function panel(browser, cast, { light = false, choose, height = 652, scale
     return canvas.height === Math.round(canvas.clientHeight * devicePixelRatio)
   })
   await page.clock.runFor(seconds * 1000)
+  if (met) await page.click('#book')
+  // Without a cell to show, leave the pointer where nothing reacts to it.
+  if (show) await page.hover(`[data-cell="${show}"]`)
+  else await page.mouse.move(width / 2, 2)
   return page.screenshot()
 }
 
@@ -214,7 +223,7 @@ async function preview(browser) {
 async function pair(browser, path, ...panels) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
   const shots = await Promise.all(
-    panels.map(([cast, options]) => panel(browser, cast, { ...options, scale: 1.35 }))
+    panels.map(([cast, options]) => panel(browser, cast, { ...options, scale: 486 / (options.width ?? 360) }))
   )
   await page.setContent(`<style>
     body { margin: 0; height: 1000px; background: #82b8ff }
@@ -249,6 +258,24 @@ function salt(browser) {
     'plugins/pod/images/panel-salt.png',
     [before, { ...options, seconds: 1.5 }],
     [after, { ...options, seconds: 4 }]
+  )
+}
+
+// Two logbooks, one just begun and one almost full. Nobody has met the Legendary one, which stays a
+// silhouette in every picture.
+function logbooks(browser) {
+  const begun = { Coral: 19, Kelp: 6, Cobalt: 34, Berry: 17, Cup: 24, Duck: 65 }
+  const full = {
+    ...begun,
+    ...{ Amber: 0, Lagoon: 13, Iris: 9, Ink: 45, Sprout: 61, Cap: 60, Headphones: 5, Crown: 436, Pearl: 3148 }
+  }
+  // Wide and tall enough for the whole logbook, in the shape of the other pictures.
+  const options = { width: 420, height: 761, seconds: 1 }
+  return pair(
+    browser,
+    'plugins/pod/images/logbook.png',
+    [[['Mango', 'waiting', 1], ['Pudding', 'working', 4]], { ...options, met: begun }],
+    [[['Pudding', 'working', 4], ['Muffin', 'working', 12]], { ...options, light: true, met: full, show: 'Pearl' }]
   )
 }
 
@@ -421,7 +448,7 @@ async function school(browser) {
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
   try {
-    await Promise.all([cover, clip, deep, rarities, salt, preview, school].map((shoot) => shoot(browser)))
+    await Promise.all([cover, clip, deep, rarities, logbooks, salt, preview, school].map((shoot) => shoot(browser)))
   } finally {
     await browser.close()
   }

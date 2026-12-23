@@ -49,6 +49,11 @@
       "caption": "New session, new orca."
     },
     {
+      "path": "images/logbook.png",
+      "alt": "The logbook in Deep and Salt, with 7 and 15 of 17 orcas met. The rest are silhouettes, and the Legendary one at the bottom has a golden outline.",
+      "caption": "Meet all 17."
+    },
+    {
       "path": "images/panel-salt.png",
       "alt": "Two Pod panels in Salt. The same blue orca swims while its agent works and rests in a bubble once it is done. Its selected row shows its name and traits.",
       "caption": "Same session, same orca."

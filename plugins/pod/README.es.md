@@ -28,6 +28,10 @@ Pasa el cursor sobre una orca para ver su nombre, su personalidad y la tarea act
 
 La misma sesión siempre trae de vuelta a la misma orca, incluso en otra terminal. La lista sigue el tema de Orca y está disponible en los seis idiomas de arriba.
 
+Las aletas junto a su rareza indican lo difícil que es ver a una orca: ninguna si es común, una si es poco común, dos si es rara, tres si es épica y cuatro si es legendaria. Las orcas épicas y legendarias hacen una breve entrada, una sola vez.
+
+El cuaderno de la cabecera abre la **Bitácora**, con 17 tipos de orcas por conocer. Cada uno guarda la primera que conociste. Pod las recuerda solo en este ordenador y, si quitas Pod, se borran.
+
 Abre **Orkit Pod** en la barra lateral derecha. Requiere Orca 1.4.313 o posterior. Pod se ejecuta en un panel aislado, donde Orca bloquea el acceso a la red, y solo tiene permiso para leer el espacio de trabajo y el estado de los agentes. Los títulos de los chats vienen de Orca y pueden contener palabras de tu conversación.
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.es.md) · [Instalación](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [Permisos](orca-plugin.json)

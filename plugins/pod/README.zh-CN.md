@@ -28,6 +28,10 @@ Pod 只有在面板打开时才能发现失败。
 
 同一个会话即使换了终端，回来的也是同一头虎鲸。列表跟随 Orca 的主题，并支持上方的六种语言。
 
+等级旁的背鳍越多，虎鲸越少见：普通没有，优秀一片，稀有两片，史诗三片，传说四片。史诗和传说虎鲸会有一次简短的登场，仅此一次。
+
+点击顶部的手册按钮，即可打开**图鉴**。这里有 17 种虎鲸等你遇见，每一种都会留下你最先遇到的那头。这些记录只保存在这台电脑上，移除 Pod 后就会清除。
+
 在右侧边栏打开 **Orkit Pod**。需要 Orca 1.4.313 或更高版本。Pod 在沙盒面板中运行，Orca 会阻止该面板访问网络；它只有读取工作区和智能体状态的权限。聊天标题由 Orca 提供，其中可能包含你在对话中写的内容。
 
 [Orkit](https://github.com/dosomethingplace/orkit/blob/main/README.zh-CN.md) · [安装](https://github.com/dosomethingplace/orkit/blob/main/INSTALL.md) · [权限](orca-plugin.json)
