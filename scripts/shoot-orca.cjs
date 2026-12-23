@@ -1,0 +1,310 @@
+// Take the screenshots of Tide and Reef in the real Orca: node scripts/shoot-orca.cjs [folder]
+// Without a folder they replace the ones in the repository. macOS only.
+//
+// This starts a second Orca that never shows a window, with a home, a profile and a project of its
+// own. The Orca you work in keeps its settings. Updates, the menu bar icon, notifications and the
+// keychain are off in the second one, and only its own process is stopped at the end.
+const { execFileSync, spawn } = require('node:child_process')
+const { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } = require('node:fs')
+const { basename, dirname, join } = require('node:path')
+const { setTimeout: sleep } = require('node:timers/promises')
+const { chromium } = require('playwright')
+
+const folder = process.argv[2]
+const root = join(__dirname, '..')
+const app = process.env.ORCA_APP || '/Applications/Orca.app'
+
+// A made-up cafe by the sea. Its tests pass, so the terminal shows a real run.
+const before = `import { nextLowTide, type Tide } from './tides.ts'
+
+export type Drink = {
+  name: string
+  price: number
+  iced?: boolean
+}
+
+const drinks: Drink[] = [
+  { name: 'Kelp latte', price: 4.5 },
+  { name: 'Sea salt mocha', price: 5 },
+  { name: 'Lagoon lemonade', price: 3.5, iced: true }
+]
+
+// Iced drinks sell out first on a warm day.
+export function menuFor(temperature: number) {
+  return drinks.filter((drink) => temperature > 20 || !drink.iced)
+}
+
+export function greeting(tides: Tide[]) {
+  const low = nextLowTide(tides)
+  return low ? 'Rock pools open soon' : 'See you tomorrow'
+}
+`
+const after = before
+  .replace('price: 5 }', 'price: 5.25 }')
+  .replace("iced: true }\n]\n", "iced: true },\n  { name: 'Coral cold brew', price: 4.75, iced: true }\n]\n\nconst WARM = 20\n")
+  .replace('temperature > 20', 'temperature > WARM')
+const files = {
+  '.github/workflows/check.yml': 'on: push\n',
+  '.gitignore': 'node_modules\n',
+  'assets/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>\n',
+  'docs/opening-hours.md': '# Opening hours\n\nFrom sunrise until high tide.\n',
+  'scripts/seed.sh': '#!/bin/sh\nsqlite3 cafe.db < src/orders.sql\n',
+  'src/components/MenuBoard.tsx': 'export const MenuBoard = () => <ul className="menu" />\n',
+  'src/forecast.py': 'def warm(celsius):\n    return celsius > 20\n',
+  'src/menu.ts': before,
+  'src/orders.sql': 'create table orders (id integer primary key, drink text);\n',
+  'src/receipt.go': 'package cafe\n',
+  'src/styles.css': '.menu { color: teal }\n',
+  'src/tides.ts': `export type Tide = { at: Date; height: number }
+
+/** The next low tide, when the rock pools are open. */
+export function nextLowTide(tides: Tide[], now = new Date()) {
+  return tides.find((tide) => tide.at > now && tide.height < 0.5)
+}
+`,
+  'tests/menu.test.ts': `import assert from 'node:assert/strict'
+import test from 'node:test'
+import { greeting, menuFor } from '../src/menu.ts'
+
+test('a cold day has no iced drinks', () => {
+  assert.ok(menuFor(12).every((drink) => !drink.iced))
+})
+test('a warm day has the whole menu', () => {
+  assert.equal(menuFor(26).length, 4)
+})
+test('the rock pools open at low tide', () => {
+  const at = new Date(Date.now() + 60_000)
+  assert.equal(greeting([{ at, height: 0.2 }]), 'Rock pools open soon')
+})
+`,
+  Dockerfile: 'FROM node:22-slim\n',
+  LICENSE: 'MIT\n',
+  'README.md': '# Tidepool Cafe\n\nCoffee between two tides.\n',
+  'package.json': '{ "name": "tidepool-cafe", "private": true, "type": "module" }\n',
+  'tsconfig.json': '{ "compilerOptions": { "strict": true } }\n'
+}
+
+// Orca puts sockets into its profile, and macOS limits how long their paths can be.
+const temp = realpathSync(mkdtempSync('/tmp/orkit-'))
+const [home, data, work, project] = ['home', 'data', 'work', 'tidepool-cafe'].map((name) => join(temp, name))
+// Nothing from this terminal reaches the second Orca, least of all a variable that points at yours.
+const env = {
+  HOME: home,
+  USER: 'demo',
+  LOGNAME: 'demo',
+  SHELL: '/bin/bash',
+  LANG: 'en_US.UTF-8',
+  TERM: 'xterm-256color',
+  TMPDIR: work,
+  PATH: '/usr/bin:/bin:/usr/sbin:/sbin',
+  ORCA_USER_DATA_PATH: data,
+  ORCA_CLI_INSTALL_PATH: join(work, 'orca'),
+  ORCA_TELEMETRY_DISABLED: '1',
+  ORCA_BACKGROUND_LAUNCH: '1'
+}
+
+function prepare() {
+  for (const path of [home, data, work]) mkdirSync(path, { mode: 0o700 })
+  const write = (path, text) => {
+    mkdirSync(dirname(join(project, path)), { recursive: true })
+    writeFileSync(join(project, path), text)
+  }
+  for (const [path, text] of Object.entries(files)) write(path, text)
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=Marina', '-c', 'user.email=marina@example.com', ...args], { cwd: project, env })
+  git('init', '-q', '-b', 'main')
+  git('add', '.')
+  git('commit', '-q', '-m', 'Open the cafe')
+  write('src/menu.ts', after)
+  for (const name of ['tide', 'marks']) cpSync(join(root, 'plugins', name), join(temp, name), { recursive: true })
+  const settings = {
+    // The proxy leads nowhere, so nothing can be downloaded even if a setting changes its name.
+    automaticUpdateMode: 'off',
+    automaticUpdates: false,
+    httpProxyUrl: 'http://127.0.0.1:9',
+    showMenuBarIcon: false,
+    notifications: { enabled: false },
+    agentStatusHooksEnabled: false,
+    uiLanguage: 'en',
+    theme: 'system'
+  }
+  const ui = {
+    notificationPermissionRequested: true,
+    onboardingSettled: true,
+    setupGuideSidebarDismissed: true,
+    contextualToursAutoEligible: false,
+    featureTipsSeenIds: ['cmd-j-palette', 'voice-dictation', 'bots-teammate'],
+    statusBarVisible: false
+  }
+  const onboarding = { flowVersion: 4, closedAt: 1, outcome: 'completed', lastCompletedStep: 5 }
+  writeFileSync(join(data, 'orca-data.json'), JSON.stringify({ schemaVersion: 1, settings, ui, onboarding }))
+}
+
+const orca = (...args) =>
+  JSON.parse(execFileSync(join(app, 'Contents/Resources/bin/orca'), [...args, '--json'], { env, encoding: 'utf8' })).result
+
+function family(pid) {
+  let children = ''
+  try {
+    children = execFileSync('pgrep', ['-P', String(pid)], { encoding: 'utf8' })
+  } catch {}
+  return [pid, ...children.split('\n').filter(Boolean).flatMap((child) => family(Number(child)))]
+}
+
+// The number of windows on screen that belong to these processes.
+function visible(pids) {
+  const script = `ObjC.import('CoreGraphics')
+    const list = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1, 0)))
+    list.filter((w) => [${pids}].includes(w.kCGWindowOwnerPID)).length`
+  return Number(execFileSync('osascript', ['-l', 'JavaScript', '-e', script], { encoding: 'utf8' }))
+}
+
+async function stop(child) {
+  // The process that keeps terminals alive leaves the family, but its command names the profile.
+  const named = () => {
+    try {
+      return execFileSync('pgrep', ['-f', temp], { encoding: 'utf8' }).split('\n').filter(Boolean).map(Number)
+    } catch {
+      return []
+    }
+  }
+  const pids = [...new Set([...family(child.pid), ...named()])]
+  const alive = (pid) => {
+    try {
+      return process.kill(pid, 0)
+    } catch {
+      return false
+    }
+  }
+  child.kill()
+  for (let i = 0; i < 40 && pids.some(alive); i++) await sleep(200)
+  for (const pid of [...pids, ...named()].filter(alive)) process.kill(pid, 'SIGKILL')
+}
+
+async function shoot(port, child) {
+  let browser
+  for (let i = 0; !browser; i++) {
+    if (visible(family(child.pid))) throw Error('The second Orca shows a window')
+    await sleep(500)
+    browser = await chromium.connectOverCDP('http://127.0.0.1:' + port).catch((error) => {
+      if (i > 40) throw error
+    })
+  }
+  const context = browser.contexts()[0]
+  const page = context.pages()[0] ?? (await context.waitForEvent('page'))
+  page.setDefaultTimeout(10000)
+  // Answer from the profile made above, not from the Orca you work in.
+  const known = orca('repo', 'list').repos
+  if (known.length) throw Error('Expected an empty profile')
+  orca('repo', 'add', '--path', project)
+  for (const name of ['tide', 'marks']) orca('plugin', 'dev', 'load', join(temp, name))
+
+  const cdp = await page.context().newCDPSession(page)
+  // The pictures are always 1600×1000. A smaller window makes everything in them larger.
+  const size = async (width) => {
+    const height = (width * 5) / 8
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1600 / width, mobile: false })
+  }
+  // Orca follows the system between Deep and Salt, and this page thinks the system has changed.
+  const theme = async (mode) => {
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: mode }] })
+    await sleep(1500)
+    const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+    if (dark !== (mode === 'dark')) throw Error('Orca did not switch to ' + mode)
+  }
+  const save = async (path) => {
+    if (visible(family(child.pid))) throw Error('The second Orca shows a window')
+    const target = folder ? join(folder, basename(path)) : join(root, path)
+    mkdirSync(dirname(target), { recursive: true })
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' })
+    writeFileSync(target, Buffer.from(data, 'base64'))
+    console.log(target)
+  }
+  const button = (name) => page.getByRole('button', { name })
+  const explorer = page.getByRole('button', { name: /^Explorer/ })
+
+  await page.evaluate(() => {
+    const tide = 'plugin:local.orkit-tide/'
+    return window.api.settings.set({
+      pluginAppThemeDark: tide + 'deep',
+      pluginAppThemeLight: tide + 'salt',
+      terminalThemeDark: tide + 'deep',
+      terminalThemeLight: tide + 'salt',
+      pluginIconTheme: 'plugin:local.orkit-marks/marks'
+    })
+  })
+  await size(1280)
+  await theme('dark')
+  for (const name of ['Opt out', 'Keep Minimal', 'Stay in terminal']) {
+    await button(name).click({ timeout: 4000 }).catch(() => {})
+    // A message in the corner can cover the next one.
+    for (const close of await page.locator('[data-sonner-toast] button').all()) {
+      await close.click({ timeout: 500 }).catch(() => {})
+    }
+  }
+  await page.getByText('main', { exact: true }).first().click()
+  await button(/^Source Control/).click()
+  await page.getByText('View all').click()
+  await explorer.click()
+  await page.getByText('src', { exact: true }).last().click()
+  await button('Show floating workspace').click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Hide Floating Workspace' }).click()
+  // Close the list of projects, and put the terminal below the changes.
+  await page.mouse.click(142, 18)
+  await page.getByText('tidepool-cafe', { exact: true }).first().click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Move Tab to Split' }).click()
+  await page.getByRole('menuitem', { name: 'Down' }).click()
+  await sleep(1500)
+  // The prompt of a new shell contains the names of the person and the computer.
+  await page.keyboard.type(`PS1='\\[\\e[36m\\]\\W\\[\\e[0m\\] \\[\\e[32m\\]$\\[\\e[0m\\] '; PATH='${dirname(process.execPath)}':$PATH; clear`)
+  await page.keyboard.press('Enter')
+  await sleep(500)
+  await page.keyboard.type('git status --short && node --test')
+  await page.keyboard.press('Enter')
+  await sleep(2500)
+
+  await save('plugins/tide/images/workspace-deep.png')
+  await theme('light')
+  await save('plugins/tide/images/workspace-salt.png')
+
+  await size(960)
+  const edge = await explorer.boundingBox()
+  await page.mouse.move(edge.x - 9, 300)
+  await page.mouse.down()
+  await page.mouse.move(480, 300, { steps: 5 })
+  await page.mouse.up()
+  await page.mouse.move(200, 590)
+  await sleep(800)
+  await save('plugins/marks/images/files-salt.png')
+  await theme('dark')
+  await save('plugins/marks/images/files-deep.png')
+  await browser.close()
+}
+
+async function run() {
+  if (process.platform !== 'darwin') throw Error('These screenshots need macOS')
+  prepare()
+  const port = 46799
+  const child = spawn(
+    join(app, 'Contents/MacOS/Orca'),
+    [
+      '--user-data-dir=' + data,
+      '--use-mock-keychain',
+      '--password-store=basic',
+      // Without this, the pictures carry the color profile of your display.
+      '--force-color-profile=srgb',
+      '--remote-debugging-port=' + port
+    ],
+    { env, stdio: 'ignore' }
+  )
+  try {
+    await shoot(port, child)
+  } finally {
+    await stop(child)
+    rmSync(temp, { recursive: true, force: true })
+  }
+}
+run().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

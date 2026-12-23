@@ -14,6 +14,18 @@
     "path": "images/cover.png",
     "alt": "Deep and Salt editor palettes against the Orkit swell."
   },
+  "screenshots": [
+    {
+      "path": "images/workspace-deep.png",
+      "alt": "Orca in Deep, with a diff of a small cafe project, a terminal with passing tests below it and the file list on the right.",
+      "caption": "Deep, from the diff to the terminal."
+    },
+    {
+      "path": "images/workspace-salt.png",
+      "alt": "The same Orca workspace in Salt, with the diff, the terminal and the file list on light backgrounds.",
+      "caption": "Salt, the same workspace by day."
+    }
+  ],
   "contributes": {
     "themes": [
       {

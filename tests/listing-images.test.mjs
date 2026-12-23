@@ -1,0 +1,29 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const plugins = new URL('../plugins/', import.meta.url)
+
+// The width, the height and the names of the chunks in a PNG.
+function png(data) {
+  assert.equal(data.toString('latin1', 1, 4), 'PNG')
+  const chunks = []
+  for (let at = 8; at < data.length; at += 12 + data.readUInt32BE(at)) chunks.push(data.toString('latin1', at + 4, at + 8))
+  return { size: [data.readUInt32BE(16), data.readUInt32BE(20)], chunks }
+}
+
+for (const name of ['tide', 'marks', 'pod']) {
+  test(name + ' has a cover and two screenshots that fit the listing page', () => {
+    const folder = new URL(name + '/', plugins)
+    const { cover, screenshots = [] } = JSON.parse(readFileSync(new URL('orca-plugin.json', folder), 'utf8'))
+    assert.equal(screenshots.length, 2)
+    for (const { path, alt } of [cover, ...screenshots]) {
+      const { size, chunks } = png(readFileSync(new URL(path, folder)))
+      assert.deepEqual(size, [1600, 1000], path)
+      assert.ok(alt, path + ' needs a description')
+      // Text, camera data and display profiles can name the person or the computer.
+      for (const chunk of ['tEXt', 'zTXt', 'iTXt', 'eXIf', 'iCCP']) assert.ok(!chunks.includes(chunk), path + ' contains ' + chunk)
+    }
+    for (const { path, caption } of screenshots) assert.ok(caption, path + ' needs a caption')
+  })
+}

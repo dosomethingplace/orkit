@@ -14,6 +14,18 @@
     "path": "images/cover.png",
     "alt": "Orkit Reef file and folder icons on dark and light backgrounds, labelled Deep and Salt."
   },
+  "screenshots": [
+    {
+      "path": "images/files-deep.png",
+      "alt": "A file list in Orca on a dark background. The folders and the Python, TypeScript, SQL, Go and CSS files each have a Reef icon of their own.",
+      "caption": "Find a file by its shape."
+    },
+    {
+      "path": "images/files-salt.png",
+      "alt": "The same file list in Orca on a light background, with the same Reef icons for folders and files.",
+      "caption": "Same icons, in the light."
+    }
+  ],
   "contributes": {
     "iconThemes": [
       {

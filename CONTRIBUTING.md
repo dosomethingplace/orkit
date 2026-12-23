@@ -76,6 +76,18 @@ node scripts/shoot-pod.cjs
 
 This replaces the pictures in the repository. Add a folder to the command to write them there instead. Run it on macOS, because the text in them uses the system font, and look at every picture before you commit it.
 
+### Tide’s and Reef’s screenshots
+
+[Tide in Deep](plugins/tide/images/workspace-deep.png) · [Tide in Salt](plugins/tide/images/workspace-salt.png) · [Reef in Deep](plugins/marks/images/files-deep.png) · [Reef in Salt](plugins/marks/images/files-salt.png)
+
+After changing the palettes or icons, take the screenshots again.
+
+```sh
+node scripts/shoot-orca.cjs
+```
+
+It needs macOS and Orca in `/Applications`. For about half a minute it runs a second Orca without a window, on a made-up project with a temporary profile, and leaves the one you work in alone. Look at every picture before you commit it.
+
 ## Update the catalog
 
 1. Give a new plugin its own `plugins/<name>/orca-plugin.json`. Add an entry in [orca-catalog.json](orca-catalog.json) with `id`, `source`, `categories`, a short `description` and an empty `releases` array. Set `source.path` to the plugin directory. Put listing images in its `images/` folder so the [catalog script](scripts/catalog.mjs) can validate them.
@@ -100,16 +112,16 @@ Both commits must be on `main` before you tag, because the Orkit catalog and Pod
 ```sh
 git switch main
 git merge --ff-only <branch>
-git tag -a v1.0.0 -m "Orkit v1.0.0"
-git push --atomic origin main v1.0.0
+git tag -a v1.0.1 -m "Orkit v1.0.1"
+git push --atomic origin main v1.0.1
 ```
 
 Build one ZIP per plugin, named after that plugin’s own version. Reef’s folder is still called `marks`. These commands write the ZIPs next to the repository, so they cannot end up in a commit.
 
 ```sh
-git archive --format=zip -o ../orkit-tide-v1.0.0.zip v1.0.0:plugins/tide
-git archive --format=zip -o ../orkit-reef-v1.0.0.zip v1.0.0:plugins/marks
-git archive --format=zip -o ../orkit-pod-v1.0.0.zip v1.0.0:plugins/pod
+git archive --format=zip -o ../orkit-tide-v1.0.1.zip v1.0.1:plugins/tide
+git archive --format=zip -o ../orkit-reef-v1.0.1.zip v1.0.1:plugins/marks
+git archive --format=zip -o ../orkit-pod-v1.0.1.zip v1.0.1:plugins/pod
 ```
 
 Check the listing page, usually within an hour, before you push another tag. A tag replaced too soon is never listed, as happened with `v0.2.1`. Then write a GitHub release that names the version of each changed plugin, and attach the three ZIPs. Installed copies update by themselves once the listing is 12 hours old.
