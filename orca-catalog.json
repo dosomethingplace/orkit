@@ -18,9 +18,9 @@
       ],
       "releases": [
         {
-          "version": "1.0.0",
-          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
-          "contentHash": "222061c0893a8de33bfd812ccdbf51efcc7029eae2774ed88f736fe6827be2dc",
+          "version": "1.0.1",
+          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
+          "contentHash": "ac631d128722eb9f1f169b2f1ba2ab1517b59e371b454116b4a14e03e7734059",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Tide",
@@ -56,8 +56,68 @@
               "sha256": "3ae58684612e1ea8e59d39f6b34299ab9b1985bd2ec282dd235891080a5da7ea",
               "width": 1600,
               "height": 1000
-            }
+            },
+            "screenshots": [
+              {
+                "path": "plugins/tide/images/workspace-deep.png",
+                "alt": "Orca in Deep, with a diff of a small cafe project, a terminal with passing tests below it and the file list on the right.",
+                "sha256": "c5da4baa9570efe96dd44e6eb7a25263c0903ec13c881fff18a3d9cf606e2e9c",
+                "width": 1600,
+                "height": 1000
+              },
+              {
+                "path": "plugins/tide/images/workspace-salt.png",
+                "alt": "The same Orca workspace in Salt, with the diff, the terminal and the file list on light backgrounds.",
+                "sha256": "452602704d6049148f5ae15f05340a3252d150bad2981035829601ee32726f17",
+                "width": 1600,
+                "height": 1000
+              }
+            ]
           },
+          "themePreview": [
+            {
+              "label": "Orkit Tide · Deep",
+              "base": "dark",
+              "background": "#10161C",
+              "foreground": "#EDF2F3",
+              "accent": "#FF6939",
+              "surface": "#0B1F2E"
+            },
+            {
+              "label": "Orkit Tide · Salt",
+              "base": "light",
+              "background": "#FCFAF5",
+              "foreground": "#1A232B",
+              "accent": "#B83D13",
+              "surface": "#DFF6F1"
+            }
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
+          "contentHash": "222061c0893a8de33bfd812ccdbf51efcc7029eae2774ed88f736fe6827be2dc",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Tide",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Salt"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Salt"
+            }
+          ],
           "themePreview": [
             {
               "label": "Orkit Tide · Deep",
@@ -401,9 +461,9 @@
       ],
       "releases": [
         {
-          "version": "1.0.0",
-          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
-          "contentHash": "8dc61c7e9a8c3dc6c8a0b7168ced75a6b0201a92fdf732b4716c228264573570",
+          "version": "1.0.1",
+          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
+          "contentHash": "9a73d4ad2e80e0af834c5dc1232d133014073cbe204ffaf9e0e8c0f9c521f953",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Reef",
@@ -427,8 +487,38 @@
               "sha256": "3cb4c36b28292af1791a283837e6ae49efec42cfc562d628d701694b3de36b50",
               "width": 1600,
               "height": 1000
-            }
+            },
+            "screenshots": [
+              {
+                "path": "plugins/marks/images/files-deep.png",
+                "alt": "A file list in Orca on a dark background. The folders and the Python, TypeScript, SQL, Go and CSS files each have a Reef icon of their own.",
+                "sha256": "b669e1aeb45e90aa51d42fc3041d4b0c7c4cf2692f779c86188c63cd6a92e9fb",
+                "width": 1600,
+                "height": 1000
+              },
+              {
+                "path": "plugins/marks/images/files-salt.png",
+                "alt": "The same file list in Orca on a light background, with the same Reef icons for folders and files.",
+                "sha256": "3af5f8328e19050ef4b4bfa509ab84eecd2f03db742101c4a1a9f7cd597f3409",
+                "width": 1600,
+                "height": 1000
+              }
+            ]
           }
+        },
+        {
+          "version": "1.0.0",
+          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
+          "contentHash": "8dc61c7e9a8c3dc6c8a0b7168ced75a6b0201a92fdf732b4716c228264573570",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Reef",
+          "contributes": [
+            {
+              "kind": "iconThemes",
+              "name": "Orkit Reef"
+            }
+          ]
         },
         {
           "version": "0.4.1",
@@ -538,15 +628,15 @@
         "ref": "main",
         "path": "plugins/pod"
       },
-      "description": "Agent status as an ocean. Each coding agent is an orca that surfaces when it needs you and naps when it is done. Read-only.",
+      "description": "Agent status as an ocean. Pod only watches and changes nothing. It never reads files or conversations, sends anything out, or controls agents. Each coding agent is an orca that surfaces when it needs you and naps when it is done.",
       "categories": [
         "panels"
       ],
       "releases": [
         {
-          "version": "1.0.0",
-          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
-          "contentHash": "7aa56462b243d71c00f658507be99713d3de6007ef855110a66838e8547ca3b7",
+          "version": "1.0.1",
+          "commit": "09dcfc479c44dda9b6241eaabedfc7482a9a1f2b",
+          "contentHash": "d3714fce4d1a3aae371a89cef84f7829351df1ab215cc0f06ae8dbb44bcf35b4",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -584,6 +674,13 @@
                 "height": 1000
               },
               {
+                "path": "plugins/pod/images/rarity.png",
+                "alt": "How often each orca comes up: Common 65%, Uncommon 23%, Rare 9%, Epic 2.8%, Legendary 0.2%. The Legendary one is only a silhouette with a golden outline.",
+                "sha256": "607ec58eaaa3b0ed125cdb9594cb473efe3066e5e923a37fb71864d1c3a8cea3",
+                "width": 1600,
+                "height": 1000
+              },
+              {
                 "path": "plugins/pod/images/panel-salt.png",
                 "alt": "Two Pod panels in Salt. The same blue orca swims while its agent works and rests in a bubble once it is done. Its selected row shows its name and traits.",
                 "sha256": "7a6baa8eddeba54a9fa4dba7ff6fea5b4bf2b336647c67c9e19d890eb50742c9",
@@ -592,6 +689,24 @@
               }
             ]
           }
+        },
+        {
+          "version": "1.0.0",
+          "commit": "21c4e5d426871fa745e6a1681cabda80635fef22",
+          "contentHash": "7aa56462b243d71c00f658507be99713d3de6007ef855110a66838e8547ca3b7",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "0.13.1",
