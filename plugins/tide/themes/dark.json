@@ -121,7 +121,7 @@
         "variable.language"
       ],
       "settings": {
-        "foreground": "#FF8458"
+        "foreground": "#FF8559"
       }
     },
     {
@@ -143,7 +143,7 @@
         "variable.other.constant"
       ],
       "settings": {
-        "foreground": "#B694FD"
+        "foreground": "#B795FE"
       }
     },
     {
@@ -153,7 +153,7 @@
         "keyword.other.unit"
       ],
       "settings": {
-        "foreground": "#B694FD"
+        "foreground": "#B795FE"
       }
     },
     {
@@ -224,7 +224,7 @@
         "entity.name.section"
       ],
       "settings": {
-        "foreground": "#FF8458"
+        "foreground": "#FF8559"
       }
     },
     {

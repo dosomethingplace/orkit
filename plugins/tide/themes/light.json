@@ -88,7 +88,7 @@
         "punctuation.definition.comment"
       ],
       "settings": {
-        "foreground": "#4D5B69",
+        "foreground": "#4D5A68",
         "fontStyle": "italic"
       }
     },
@@ -121,7 +121,7 @@
         "variable.language"
       ],
       "settings": {
-        "foreground": "#A72C00"
+        "foreground": "#A62C00"
       }
     },
     {
@@ -175,7 +175,7 @@
         "string.regexp"
       ],
       "settings": {
-        "foreground": "#A9214F"
+        "foreground": "#A8214E"
       }
     },
     {
@@ -188,7 +188,7 @@
         "entity.name.method"
       ],
       "settings": {
-        "foreground": "#0E5AA1"
+        "foreground": "#0D5AA1"
       }
     },
     {
@@ -213,7 +213,7 @@
         "support.type.property-name"
       ],
       "settings": {
-        "foreground": "#3D5E6A"
+        "foreground": "#3C5D69"
       }
     },
     {
@@ -224,7 +224,7 @@
         "entity.name.section"
       ],
       "settings": {
-        "foreground": "#A72C00"
+        "foreground": "#A62C00"
       }
     },
     {
@@ -234,7 +234,7 @@
         "entity.name.function.decorator"
       ],
       "settings": {
-        "foreground": "#A9214F"
+        "foreground": "#A8214E"
       }
     },
     {
@@ -244,7 +244,7 @@
         "string.other.link"
       ],
       "settings": {
-        "foreground": "#0E5AA1",
+        "foreground": "#0D5AA1",
         "fontStyle": "underline"
       }
     },
@@ -285,7 +285,7 @@
         "invalid"
       ],
       "settings": {
-        "foreground": "#AA2439"
+        "foreground": "#A92339"
       }
     },
     {
@@ -294,7 +294,7 @@
         "markup.changed"
       ],
       "settings": {
-        "foreground": "#804E00"
+        "foreground": "#804D00"
       }
     }
   ],
