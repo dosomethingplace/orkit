@@ -18,9 +18,9 @@
       ],
       "releases": [
         {
-          "version": "1.1.1",
-          "commit": "ff2cdd13b7d2859e2ad03f633af62929467a90ea",
-          "contentHash": "6be301fa1fac24e659c8220206a3403320cca62ba51107c145de2e5b1b6500d2",
+          "version": "1.1.2",
+          "commit": "1ceeac25c24eef43ec71abef33e95fbc4e67a21a",
+          "contentHash": "18bb46c473b42d4519537caff06a7a4d1d142592b18b351b9382879c99a96195",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Tide",
@@ -74,6 +74,50 @@
               }
             ]
           },
+          "themePreview": [
+            {
+              "label": "Orkit Tide · Deep",
+              "base": "dark",
+              "background": "#0C1116",
+              "foreground": "#EDF2F3",
+              "accent": "#FF6939",
+              "surface": "#041E33"
+            },
+            {
+              "label": "Orkit Tide · Salt",
+              "base": "light",
+              "background": "#FFFDF8",
+              "foreground": "#1A232B",
+              "accent": "#B83D13",
+              "surface": "#DAF9F2"
+            }
+          ]
+        },
+        {
+          "version": "1.1.1",
+          "commit": "ff2cdd13b7d2859e2ad03f633af62929467a90ea",
+          "contentHash": "6be301fa1fac24e659c8220206a3403320cca62ba51107c145de2e5b1b6500d2",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Tide",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Salt"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Salt"
+            }
+          ],
           "themePreview": [
             {
               "label": "Orkit Tide · Deep",
