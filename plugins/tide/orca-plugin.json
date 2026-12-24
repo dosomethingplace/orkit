@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-tide",
   "name": "Orkit Tide",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "license": "MIT",
   "description": "Moonlight on slow, moving water behind your terminals. Deep (dark) and Salt (light, with a sun) color all of Orca, from the file tree to syntax. Set Background opacity to 0.3 to see the water. No code, no permissions.",
   "engines": {

@@ -71,13 +71,13 @@
     "--diff-added": "#176C44",
     "--git-decoration-added": "#176C44",
     "--git-decoration-untracked": "#176C44",
-    "--diff-added-background": "#E1F2E6",
-    "--diff-added-emphasis": "#C0E5CD",
+    "--diff-added-background": "#B0E4D357",
+    "--diff-added-emphasis": "#2FFF4A1B",
     "--diff-added-gutter": "#D3EBDC",
     "--diff-removed": "#AC263B",
     "--git-decoration-deleted": "#AC263B",
-    "--diff-removed-background": "#FCE7E6",
-    "--diff-removed-emphasis": "#FFD1CF",
+    "--diff-removed-background": "#FFC8DE40",
+    "--diff-removed-emphasis": "#FFD0B44C",
     "--diff-removed-gutter": "#FFDCD9"
   },
   "tokenColors": [

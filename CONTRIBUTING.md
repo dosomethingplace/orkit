@@ -47,7 +47,7 @@ npm run check
 
 It has four parts, which you can also run on their own.
 
-- `npm test` checks palette contrast, also on the water behind Tide, whether Orca accepts that picture and video, theme pairing, plugin and theme IDs, icon mappings, README links and numbers, the shared colors in the brand guide, and that development names stay out of releases, and runs Pod’s unit tests.
+- `npm test` checks palette contrast, also on the water behind Tide and where a selection and diff colors overlap, whether Orca accepts that picture and video, theme pairing, plugin and theme IDs, icon mappings, README links and numbers, the shared colors in the brand guide, and that development names stay out of releases, and runs Pod’s unit tests.
 - `npm run test:icons` opens every Reef icon in Chromium and finds files that are broken or empty.
 - `npm run test:panel` opens the real Pod panel in Chromium with a stand-in for Orca and uses it like a person would, once in the system font and once in a wide one.
 - `node scripts/preview.mjs --check` tells you when the preview data is out of date.
@@ -117,23 +117,23 @@ Review the diff and commit the catalog on its own. The catalog pins the first co
 
 ## Publish
 
-The [community directory](https://orca.dev/plugins/dosomethingplace/orkit) lists whatever the newest `vX.Y.Z` tag contains. One tag covers all three plugins, so its number must be higher than every earlier tag, even when the plugin that changed has a lower version. After `v1.2.1`, an update to Tide alone ships as `v1.2.2` or later. Never move a pushed tag. The directory keeps the first commit it saw for each version.
+The [community directory](https://orca.dev/plugins/dosomethingplace/orkit) lists whatever the newest `vX.Y.Z` tag contains. One tag covers all three plugins, so its number must be higher than every earlier tag, even when the plugin that changed has a lower version. After `v1.2.2`, an update to Tide alone ships as `v1.2.3` or later. Never move a pushed tag. The directory keeps the first commit it saw for each version.
 
 Both commits must be on `main` before you tag, because the Orkit catalog and Pod’s README picture are read from there. Tag only a commit whose check on Linux is green, because its fonts and browser differ from those on your computer. Open a draft pull request with both commits and wait for the check. Then make sure that `git status` is clean, bring them over without the merge button, which would change the commits, tag the catalog commit and push both together.
 
 ```sh
 git switch main
 git merge --ff-only <branch>
-git tag -a v1.2.1 -m "Orkit v1.2.1"
-git push --atomic origin main v1.2.1
+git tag -a v1.2.2 -m "Orkit v1.2.2"
+git push --atomic origin main v1.2.2
 ```
 
 Build one ZIP per plugin, named after that plugin’s own version. Reef’s folder is still called `marks`. These commands write the ZIPs next to the repository, so they cannot end up in a commit.
 
 ```sh
-git archive --format=zip -o ../orkit-tide-v1.1.1.zip v1.2.1:plugins/tide
-git archive --format=zip -o ../orkit-reef-v1.0.3.zip v1.2.1:plugins/marks
-git archive --format=zip -o ../orkit-pod-v1.1.3.zip v1.2.1:plugins/pod
+git archive --format=zip -o ../orkit-tide-v1.1.2.zip v1.2.2:plugins/tide
+git archive --format=zip -o ../orkit-reef-v1.0.3.zip v1.2.2:plugins/marks
+git archive --format=zip -o ../orkit-pod-v1.1.3.zip v1.2.2:plugins/pod
 ```
 
 Check the listing page, usually within an hour, before you push another tag. A tag replaced too soon is never listed, as happened with `v0.2.1`. Then write a GitHub release that names the version of each changed plugin, and attach the three ZIPs. Installed copies update by themselves once the listing is 12 hours old.

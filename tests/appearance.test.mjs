@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { blend, colorBlind, contrast, distance, luminance } from './color.mjs'
+import { blend, colorBlind, contrast, distance, lay, luminance } from './color.mjs'
 
 const read = path => readFileSync(new URL('../plugins/' + path, import.meta.url), 'utf8')
 const data = path => JSON.parse(read(path))
@@ -49,6 +49,16 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
   const t = theme.tokens
   const ansi = palette.terminal
 
+  // Orca's editor paints the page, then the selection or the current line, then the changed line, then
+  // the changed words. A line that changed as a whole gets both diff colors in the opposite order.
+  // Chats paint changed lines on a code block.
+  const diff = (state, under) => {
+    const [background, emphasis] = ['background', 'emphasis'].map(part => t['--diff-' + state + '-' + part])
+    const line = lay(background, under)
+    return { line, words: lay(emphasis, line), whole: lay(background, lay(emphasis, under)) }
+  }
+  const [page, selection] = [t['--editor-surface'], t['--editor-selection']]
+
   test(id + ' pairs the right app, editor and terminal', () => {
     assert.equal(theme.base, mode)
     assert.equal(palette.mode, mode)
@@ -74,8 +84,12 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
       readable(t['--muted-foreground'], t['--' + surface], 'quiet text on ' + surface)
     }
     for (const state of ['added', 'removed']) {
-      for (const part of ['background', 'emphasis', 'gutter']) {
-        readable(t['--diff-' + state], t['--diff-' + state + '-' + part], state + ' ' + part)
+      for (const surface of ['editor-surface', 'chat-code-block']) {
+        const papers = diff(state, t['--' + surface])
+        const gutter = lay(t['--diff-' + state + '-gutter'], t['--' + surface])
+        for (const [part, paper] of Object.entries({ ...papers, gutter })) {
+          readable(t['--diff-' + state], paper, state + ' ' + part + ' on ' + surface)
+        }
       }
     }
     for (const state of ['added', 'modified', 'deleted', 'renamed', 'untracked', 'copied', 'ignored']) {
@@ -91,9 +105,48 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     }
   })
 
-  test(id + ' keeps code legible in a selection and on the changed words of a diff', () => {
-    for (const surface of ['editor-selection', 'diff-added-background', 'diff-added-emphasis', 'diff-removed-background', 'diff-removed-emphasis']) {
-      for (const rule of theme.tokenColors) readable(rule.settings.foreground, t['--' + surface], rule.name + ' on ' + surface)
+  test(id + ' keeps code legible in a selection, on changed lines and words, and where they overlap', () => {
+    const papers = { selection }
+    for (const state of ['added', 'removed']) {
+      const surfaces = { plain: page, selected: selection, current: t['--accent'], chat: t['--chat-code-block'] }
+      for (const [where, under] of Object.entries(surfaces)) {
+        for (const [part, paper] of Object.entries(diff(state, under))) papers[[where, state, part].join(' ')] = paper
+      }
+    }
+    for (const [name, paper] of Object.entries(papers)) {
+      for (const rule of theme.tokenColors) readable(rule.settings.foreground, paper, rule.name + ' on ' + name)
+    }
+  })
+
+  // An opaque diff color hides the selection below it. 5 is the gap that also keeps added apart from removed.
+  // Color-blind people need to see at least the 2 that people notice between swatches.
+  test(id + ' shows what you select on added and removed lines', () => {
+    for (const state of ['added', 'removed']) {
+      const [plain, selected] = [page, selection].map(under => diff(state, under))
+      for (const [part, on, off] of [
+        ['line', selected.line, plain.line],
+        ['words', selected.words, plain.words],
+        ['whole line', selected.whole, plain.whole],
+        // The selection may not look like changed words either.
+        ['line next to changed words', selected.line, plain.words]
+      ]) {
+        for (const [vision, least] of [[undefined, 5], ...Object.keys(colorBlind).map(name => [name, 2])]) {
+          const gap = distance(on, off, vision)
+          assert.ok(gap >= least, ['selected', state, part, on, 'and', off, vision ?? '', '=', gap.toFixed(1)].join(' '))
+        }
+      }
+    }
+  })
+
+  test(id + ' shows changed lines on the page and changed words on the line, selected or not', () => {
+    for (const state of ['added', 'removed']) {
+      for (const under of [page, selection]) {
+        const { line, words, whole } = diff(state, under)
+        for (const [name, one, two] of [['line', line, under], ['words', words, line], ['whole line', whole, under]]) {
+          const gap = distance(one, two)
+          assert.ok(gap >= 2, [state, name, one, 'on', two, '=', gap.toFixed(1)].join(' '))
+        }
+      }
     }
   })
 
@@ -162,9 +215,11 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     apart(paint(theme, 'markup.inserted'), paint(theme, 'markup.deleted'), 5, 'markup')
     apart(ansi.green, ansi.red, 5, 'terminal')
     apart(ansi.brightGreen, ansi.brightRed, 5, 'bright terminal')
-    for (const part of ['background', 'emphasis', 'gutter']) {
-      apart(t['--diff-added-' + part], t['--diff-removed-' + part], 2, 'diff ' + part)
+    for (const under of [page, selection]) {
+      const [added, removed] = ['added', 'removed'].map(state => diff(state, under))
+      for (const part of ['line', 'words', 'whole']) apart(added[part], removed[part], 2, 'diff ' + part + ' on ' + under)
     }
+    apart(t['--diff-added-gutter'], t['--diff-removed-gutter'], 2, 'diff gutter')
   })
 
   test(id + ' supplies complete ANSI colors and legible text, cursor and selection', () => {

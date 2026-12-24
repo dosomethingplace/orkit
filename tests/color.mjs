@@ -26,6 +26,12 @@ export function blend(top, share, under) {
   return '#' + a.map((value, i) => Math.round(value * share + b[i] * (1 - share)).toString(16).padStart(2, '0')).join('')
 }
 
+// What the browser paints for a #rrggbbaa color that lies on an opaque one. Without the last byte it hides what is below.
+export function lay(top, under) {
+  assert.match(top, /^#[0-9a-f]{6}([0-9a-f]{2})?$/i)
+  return blend(top.slice(0, 7), parseInt(top.slice(7) || 'ff', 16) / 255, under)
+}
+
 // Machado, Oliveira and Fernandes (2009), full severity, for linear RGB.
 export const colorBlind = {
   protanopia: [[.152286, 1.052583, -.204868], [.114503, .786281, .099216], [-.003882, -.048116, 1.051998]],
