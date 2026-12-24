@@ -19,8 +19,8 @@
       "releases": [
         {
           "version": "1.1.2",
-          "commit": "1ceeac25c24eef43ec71abef33e95fbc4e67a21a",
-          "contentHash": "18bb46c473b42d4519537caff06a7a4d1d142592b18b351b9382879c99a96195",
+          "commit": "4984a2a58e248d86978c6b4f1fa08262eca51f07",
+          "contentHash": "d1a5a8556a05e15a08bad7e9f4771f9e6f89b30367517458c5374f193e75dad8",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Tide",
@@ -61,14 +61,14 @@
               {
                 "path": "plugins/tide/images/workspace-deep.png",
                 "alt": "Orca in Deep. Below a diff, a terminal shows passing tests in front of a copper moon and its light on dark water.",
-                "sha256": "1fd160a2d70f01d95c6ad25a1035583a45a71e55690482f0d3f61074090fa78d",
+                "sha256": "cf0191da2060313f110e63525306cebdb9cd43399d9e133d599204f36111eb83",
                 "width": 1600,
                 "height": 1000
               },
               {
                 "path": "plugins/tide/images/workspace-salt.png",
                 "alt": "The same workspace in Salt. A pale sun rests on mint water behind the terminal, below the diff and beside the file list.",
-                "sha256": "15edd4a97574121d19f917e01458d35a573140d55a7c4d2c822a6cb652ac904e",
+                "sha256": "fb6fcfd983b365c5074e691b2c48f25d22aae5cfa60c5bf5b46978975a8f704d",
                 "width": 1600,
                 "height": 1000
               }
