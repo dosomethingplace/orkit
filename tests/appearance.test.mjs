@@ -138,13 +138,19 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     }
   })
 
+  // Most of the time nothing is selected, so changed words need the same clear gap as a selection there.
+  // Inside a selection it is enough that people can still notice them.
   test(id + ' shows changed lines on the page and changed words on the line, selected or not', () => {
     for (const state of ['added', 'removed']) {
-      for (const under of [page, selection]) {
+      for (const [under, clear, faint] of [[page, 5, 4.5], [selection, 2, 2]]) {
         const { line, words, whole } = diff(state, under)
-        for (const [name, one, two] of [['line', line, under], ['words', words, line], ['whole line', whole, under]]) {
+        for (const [name, one, two, least] of [
+          ['line', line, under, faint],
+          ['words', words, line, clear],
+          ['whole line', whole, under, faint]
+        ]) {
           const gap = distance(one, two)
-          assert.ok(gap >= 2, [state, name, one, 'on', two, '=', gap.toFixed(1)].join(' '))
+          assert.ok(gap >= least, [state, name, one, 'on', two, '=', gap.toFixed(1)].join(' '))
         }
       }
     }

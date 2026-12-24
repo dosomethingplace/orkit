@@ -67,17 +67,17 @@
     "--chat-bold-foreground": "#0B131A",
     "--chat-code-block": "#F3F0E9",
     "--chat-selection": "#CFE2F3",
-    "--editor-selection": "#CFE2F3",
+    "--editor-selection": "#C8E3FE",
     "--diff-added": "#176C44",
     "--git-decoration-added": "#176C44",
     "--git-decoration-untracked": "#176C44",
-    "--diff-added-background": "#B0E4D357",
-    "--diff-added-emphasis": "#2FFF4A1B",
+    "--diff-added-background": "#C2E1D56B",
+    "--diff-added-emphasis": "#06C03021",
     "--diff-added-gutter": "#D3EBDC",
     "--diff-removed": "#AC263B",
     "--git-decoration-deleted": "#AC263B",
-    "--diff-removed-background": "#FFC8DE40",
-    "--diff-removed-emphasis": "#FFD0B44C",
+    "--diff-removed-background": "#FFD0D46F",
+    "--diff-removed-emphasis": "#FF5F5726",
     "--diff-removed-gutter": "#FFDCD9"
   },
   "tokenColors": [
@@ -88,7 +88,7 @@
         "punctuation.definition.comment"
       ],
       "settings": {
-        "foreground": "#546270",
+        "foreground": "#4D5B69",
         "fontStyle": "italic"
       }
     },
@@ -121,7 +121,7 @@
         "variable.language"
       ],
       "settings": {
-        "foreground": "#B43000"
+        "foreground": "#A72C00"
       }
     },
     {
@@ -132,7 +132,7 @@
         "punctuation.accessor"
       ],
       "settings": {
-        "foreground": "#51616B"
+        "foreground": "#4C5B65"
       }
     },
     {
@@ -165,7 +165,7 @@
         "markup.raw"
       ],
       "settings": {
-        "foreground": "#176C44"
+        "foreground": "#0D663F"
       }
     },
     {
@@ -175,7 +175,7 @@
         "string.regexp"
       ],
       "settings": {
-        "foreground": "#AA2350"
+        "foreground": "#A9214F"
       }
     },
     {
@@ -188,7 +188,7 @@
         "entity.name.method"
       ],
       "settings": {
-        "foreground": "#155FA6"
+        "foreground": "#0E5AA1"
       }
     },
     {
@@ -202,7 +202,7 @@
         "storage.type.primitive"
       ],
       "settings": {
-        "foreground": "#75551F"
+        "foreground": "#73531D"
       }
     },
     {
@@ -213,7 +213,7 @@
         "support.type.property-name"
       ],
       "settings": {
-        "foreground": "#3E5F6B"
+        "foreground": "#3D5E6A"
       }
     },
     {
@@ -224,7 +224,7 @@
         "entity.name.section"
       ],
       "settings": {
-        "foreground": "#B43000"
+        "foreground": "#A72C00"
       }
     },
     {
@@ -234,7 +234,7 @@
         "entity.name.function.decorator"
       ],
       "settings": {
-        "foreground": "#AA2350"
+        "foreground": "#A9214F"
       }
     },
     {
@@ -244,7 +244,7 @@
         "string.other.link"
       ],
       "settings": {
-        "foreground": "#155FA6",
+        "foreground": "#0E5AA1",
         "fontStyle": "underline"
       }
     },
@@ -275,7 +275,7 @@
         "markup.changed.inserted"
       ],
       "settings": {
-        "foreground": "#176C44"
+        "foreground": "#0D663F"
       }
     },
     {
@@ -285,7 +285,7 @@
         "invalid"
       ],
       "settings": {
-        "foreground": "#AC263B"
+        "foreground": "#AA2439"
       }
     },
     {
@@ -294,7 +294,7 @@
         "markup.changed"
       ],
       "settings": {
-        "foreground": "#885300"
+        "foreground": "#804E00"
       }
     }
   ],
