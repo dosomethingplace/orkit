@@ -10,7 +10,7 @@
 
 [Instalar Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
-Luz de luna sobre agua que se mueve despacio, detrás de tus terminales y chats. En Salt es la luz del sol. La marea sube y baja una vez por minuto, y no ocurre nada más. **Para verla, baja la opacidad del fondo de Orca a 0.3.**
+Cada minuto pasa una noche detrás de tus terminales y chats. La luna sale del mar, cruza el cielo y vuelve a hundirse, y su luz sobre el agua se inclina tras ella. En Salt es el sol. **Para verla, baja la opacidad del fondo de Orca a 0.3.**
 
 Tu código está en una página junto al agua. En Deep, las palabras clave en coral y las cadenas en verde menta destacan sobre una página casi negra, y las barras laterales, la barra de pestañas y las terminales tienen el color del mar profundo. Salt combina bermellón y verde sobre un papel cálido, rodeado de agua de un menta pálido. Cada elemento de sintaxis conserva su gama de colores al cambiar de tema.
 

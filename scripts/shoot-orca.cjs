@@ -192,7 +192,12 @@ async function stop(child) {
   }
   child.kill()
   for (let i = 0; i < 40 && pids.some(alive); i++) await sleep(200)
-  for (const pid of [...pids, ...named()].filter(alive)) process.kill(pid, 'SIGKILL')
+  for (const pid of [...pids, ...named()]) {
+    // It may end by itself just before this.
+    try {
+      process.kill(pid, 'SIGKILL')
+    } catch {}
+  }
 }
 
 async function shoot(port, child) {
@@ -246,7 +251,7 @@ async function shoot(port, child) {
     writeFileSync(target, Buffer.from(data, 'base64'))
     console.log(target)
   }
-  // Hold the water still at the moment of Tide's own picture, so every run gives the same one.
+  // Hold the video at its first frame, the moment of Tide's own picture, so every run gives the same one.
   const holdWater = () =>
     page.evaluate(async () => {
       const video = document.querySelector('.theme-background-video video')
@@ -255,7 +260,7 @@ async function shoot(port, child) {
       video.pause()
       await new Promise((done) => {
         video.onseeked = done
-        video.currentTime = 21
+        video.currentTime = 0
       })
     })
   const button = (name) => page.getByRole('button', { name })
@@ -291,7 +296,7 @@ async function shoot(port, child) {
   await button('Show floating workspace').click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Hide Floating Workspace' }).click()
   // Close the list of projects, and put the terminal below the changes.
-  await page.mouse.click(142, 18)
+  await page.getByRole('button', { name: 'Toggle sidebar', exact: true }).click()
   await page.getByText('tidepool-cafe', { exact: true }).first().click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Move Tab to Split' }).click()
   await page.getByRole('menuitem', { name: 'Down' }).click()

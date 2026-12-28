@@ -4,19 +4,77 @@
       "--background": "#0C1116",
       "--sidebar": "#041E33",
       "--border": "#1F475C",
-      "--tab-active": "#5A2917"
+      "--tab-active": "#5A2917",
+      "--muted-foreground": "#A1B0BB",
+      "--chart-3": "#FFCF83"
     },
-    "picture": "c9e5715ccddd9b9ca9f89a87f1d8432691e745bd75679cacc5424f258bc2ae97",
-    "video": "12d40d13a430ebb702f414dd49b5bc85510253d34a1a4f246f083f90878e8bd4"
+    "picture": "9005123fefb1e42a8adeb6d7902c7f50c86cb2b6aaddd6d8500f4c62cabde012",
+    "video": "3bd083eb610a94b1a3f31d199e74656bb3b643b0a344c52b05b9a86b90ddf1c6",
+    "measured": {
+      "frames": 900,
+      "hardest": {
+        "ratio": 4.617790927297604,
+        "ink": "magenta",
+        "on": "#52332e"
+      },
+      "hardestInTerminal": {
+        "ratio": 5.342515795122553,
+        "ink": "magenta",
+        "on": "#2a323b"
+      },
+      "usualStep": {
+        "most": 28,
+        "average": 0.1059
+      },
+      "middleStep": 0.0262,
+      "besideLoop": 0.0537,
+      "loopStep": {
+        "most": 22,
+        "average": 0.0493
+      },
+      "pictureToVideo": {
+        "most": 4,
+        "average": 0.4455
+      }
+    }
   },
   "light": {
     "colors": {
       "--background": "#FFFDF8",
       "--sidebar": "#DAF9F2",
       "--border": "#A9D9CF",
-      "--tab-active": "#FFD3BD"
+      "--tab-active": "#FFD3BD",
+      "--muted-foreground": "#4B5966",
+      "--chart-3": "#885300"
     },
-    "picture": "6441e03a6260a130e990007c457503bbd0df1abbf4faaedb4db4eae2aed87438",
-    "video": "02136c5f6f12e20949ef5bb9e2edeed9f4a29cf05e3b98adc65a4b94a6c3e2e4"
+    "picture": "ce28f044879f404fd9eeba7d4e7926f731b85b98dbb04f2a750580fe58f19483",
+    "video": "0c0b004dfa0927b256c6b36d4816a85fb2f7795993676bba4157e1d1b8354b5d",
+    "measured": {
+      "frames": 900,
+      "hardest": {
+        "ratio": 4.5985985592222445,
+        "ink": "brightGreen",
+        "on": "#c8e4dc"
+      },
+      "hardestInTerminal": {
+        "ratio": 4.86043214407029,
+        "ink": "brightGreen",
+        "on": "#cdeae3"
+      },
+      "usualStep": {
+        "most": 14,
+        "average": 0.0591
+      },
+      "middleStep": 0.0159,
+      "besideLoop": 0.0435,
+      "loopStep": {
+        "most": 12,
+        "average": 0.0386
+      },
+      "pictureToVideo": {
+        "most": 4,
+        "average": 0.6364
+      }
+    }
   }
 }

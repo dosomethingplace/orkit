@@ -1,6 +1,6 @@
 // Reads the pictures and videos behind Tide, for the tests and for scripts/render-tide.cjs.
 import { inflateSync } from 'node:zlib'
-import { luminance } from './color.mjs'
+import { blend, luminance } from './color.mjs'
 
 // The pixels of a PNG with 8 bits per channel and no interlacing, as Chromium writes them.
 export function png(file) {
@@ -70,14 +70,24 @@ export function mp4(file) {
 
 const hex = value => '#' + value.toString(16).padStart(6, '0')
 
-// Every color in some RGB pixels, as numbers.
+// Every color in some RGB pixels, as numbers. Give it the same `seen` again to add those of another frame.
 export function colorsIn(pixels, seen = new Set()) {
-  let last
+  const known = flags.get(seen) ?? flags.set(seen, new Uint8Array(1 << 24)).get(seen)
   for (let i = 0; i < pixels.length; i += 3) {
-    const color = pixels.readUIntBE(i, 3)
-    if (color !== last) seen.add(last = color)
+    const color = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]
+    if (!known[color]) {
+      known[color] = 1
+      seen.add(color)
+    }
   }
   return seen
+}
+// Asking a set about every pixel of a video takes minutes.
+const flags = new WeakMap()
+
+// The same colors through a terminal with this background and Background opacity.
+export function behind(seen, background, opacity) {
+  return new Set([...seen].map(color => parseInt(blend(background, opacity, hex(color)).slice(1), 16)))
 }
 
 // The terminal color that is hardest to read on any of these colors.
