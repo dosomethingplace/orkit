@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-pod",
   "name": "Orkit Pod",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "license": "MIT",
   "description": "See which agent needs you. Every agent in your workspace is an orca that surfaces when it waits for you and naps when it is done. Each new session draws one, from Common to Legendary (0.2%). Pod only watches: it never reads files or conversations, sends anything out, or controls agents.",
   "engines": {

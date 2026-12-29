@@ -229,7 +229,7 @@ function needsYou(browser) {
   ]
   // The sea and the first row of the list, which ends just above the edge.
   const cut = (row, seen) => row.y + row.height + 6 - seen
-  return pair(browser, 'plugins/pod/images/needs-you.png', 'See who needs you.', [few, { height: 626, seconds: 5.2, cut }], [many, { seconds: 4.5, cut }])
+  return pair(browser, 'plugins/pod/images/needs-you.png', 'See who needs you.', [few, { height: 626, seconds: 5.2, cut }], [many, { height: 908, seconds: 4.5, cut }])
 }
 
 // Two logbooks, one just begun and one almost full. Nobody has met the Legendary one, which stays a

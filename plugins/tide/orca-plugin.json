@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-tide",
   "name": "Orkit Tide",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "license": "MIT",
   "description": "Every minute, the moon rises from the sea behind your terminals and sinks back into it. Deep (dark) and Salt (light, with a sun) color all of Orca, from the file tree to syntax. Set Background opacity to 0.3 to see it. No code, no permissions.",
   "engines": {

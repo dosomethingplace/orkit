@@ -17,7 +17,7 @@ const en = {
   Epic: 'Epic',
   Legendary: 'Legendary',
   loading: 'Looking for the pod…',
-  empty: 'No agents here yet.',
+  empty: 'Start an agent, and its orca swims in.',
   closed: 'Open a workspace to see its agents.',
   error: "Couldn't load agents. Press Refresh to try again."
 }
@@ -42,7 +42,7 @@ const languages: Record<string, typeof en> = {
     Epic: '영웅',
     Legendary: '전설',
     loading: '범고래 무리를 찾는 중…',
-    empty: '아직 에이전트가 없습니다.',
+    empty: '에이전트를 시작하면 범고래가 헤엄쳐 옵니다.',
     closed: '워크스페이스를 열면 에이전트가 표시됩니다.',
     error: '에이전트를 불러오지 못했습니다. 새로고침하여 다시 시도하세요.'
   },
@@ -65,7 +65,7 @@ const languages: Record<string, typeof en> = {
     Epic: 'エピック',
     Legendary: 'レジェンド',
     loading: 'シャチの群れを探しています…',
-    empty: 'エージェントはまだいません。',
+    empty: 'エージェントを起動すると、シャチが泳いできます。',
     closed: 'ワークスペースを開くとエージェントが表示されます。',
     error: 'エージェントを読み込めませんでした。更新して再試行してください。'
   },
@@ -88,7 +88,7 @@ const languages: Record<string, typeof en> = {
     Epic: '史诗',
     Legendary: '传说',
     loading: '正在寻找鲸群…',
-    empty: '这里还没有智能体。',
+    empty: '启动一个智能体，它的虎鲸就会游进来。',
     closed: '打开工作区即可查看其中的智能体。',
     error: '无法加载智能体。请刷新后重试。'
   },
@@ -111,7 +111,7 @@ const languages: Record<string, typeof en> = {
     Epic: 'Épica',
     Legendary: 'Legendaria',
     loading: 'Buscando al grupo de orcas…',
-    empty: 'Aún no hay agentes aquí.',
+    empty: 'Inicia un agente y su orca llegará nadando.',
     closed: 'Abre un espacio de trabajo para ver sus agentes.',
     error: 'No se pudieron cargar los agentes. Usa Actualizar para reintentarlo.'
   },
@@ -134,7 +134,7 @@ const languages: Record<string, typeof en> = {
     Epic: 'Épica',
     Legendary: 'Lendária',
     loading: 'Procurando o grupo de orcas…',
-    empty: 'Ainda não há agentes aqui.',
+    empty: 'Inicie um agente e a orca dele chega nadando.',
     closed: 'Abra um espaço de trabalho para ver os agentes.',
     error: 'Não foi possível carregar os agentes. Use Atualizar para tentar novamente.'
   }

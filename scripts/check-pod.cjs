@@ -403,11 +403,58 @@ for (const [name, font] of Object.entries(fonts)) describe('Pod panel in ' + nam
       const page = await open(t, Array(16).fill('working'), { height })
       const sea = () => page.locator('#sea').boundingBox()
       const start = await sea()
-      assert.ok(start.height >= height * 0.45)
+      assert.ok(start.height >= Math.max(180, height * 0.32) - 1)
       await row(page, 15).click()
       assert.ok((await page.locator('main').evaluate((list) => list.scrollTop)) > 0)
       assert.deepEqual(await sea(), start)
     }
+  })
+
+  test('six agents lower the sea to show more of the list, and it glides only when that changes', async (t) => {
+    const sea = (page) => page.locator('#sea').evaluate((sea) => sea.getBoundingClientRect().height)
+    const whole = (page) =>
+      page.locator('.row').evaluateAll((rows) => {
+        const { top, bottom } = rows[0].parentElement.getBoundingClientRect()
+        return rows.filter((row) => row.getBoundingClientRect().top >= top && row.getBoundingClientRect().bottom <= bottom).length
+      })
+    const size = { width: 360, height: 652 }
+    const few = await open(t, Array(5).fill('working'), size)
+    const many = await open(t, Array(12).fill('working'), size)
+    assert.ok((await sea(few)) >= 652 * 0.46 - 1, 'five keep the high sea')
+    assert.ok(Math.abs((await sea(many)) - 652 * 0.32) < 1)
+    assert.ok((await whole(many)) >= 5, 'five rows show')
+    // The first list does not move the sea.
+    assert.equal(await many.locator('#sea.glide').count(), 0)
+
+    // One agent comes and goes. The sea glides down once and up once, not every time.
+    const steps = []
+    for (const count of [6, 5, 6, 4, 5]) {
+      const [glides, low] = await few.evaluate((count) => {
+        window.agents = Array.from({ length: count }, (_, i) => ({ ...window.agents[0], terminalId: 'terminal' + i, sessionId: 'session' + i }))
+        window.report(0)
+        const box = document.querySelector('#sea')
+        window.glides = 0
+        box.ontransitionrun = () => window.glides++
+      }, count).then(() => few.clock.runFor(300)).then(() =>
+        few.evaluate(async () => {
+          const box = document.querySelector('#sea')
+          box.getBoundingClientRect()
+          if (box.getAnimations().length) await new Promise((done) => box.addEventListener('transitionend', done, { once: true }))
+          return [window.glides, box.classList.contains('low')]
+        })
+      )
+      steps.push([count, glides, low])
+      assert.equal(await few.locator('#sea.glide').count(), 0, 'it stops gliding')
+    }
+    assert.deepEqual(steps, [[6, 1, true], [5, 0, true], [6, 0, true], [4, 1, false], [5, 0, false]])
+
+    const still = await open(t, Array(5).fill('working'), { ...size, reduced: true })
+    await still.evaluate(() => {
+      window.agents.push({ ...window.agents[0], terminalId: 'terminal5', sessionId: 'session5' })
+      window.report(0)
+    })
+    await still.clock.runFor(300)
+    assert.equal(await still.locator('#sea.low:not(.glide)').count(), 1, 'reduced motion skips the glide')
   })
 
   test('the list keeps its scroll position, focus and selection when an agent reports', async (t) => {
@@ -949,7 +996,7 @@ for (const [name, font] of Object.entries(fonts)) describe('Pod panel in ' + nam
     assert.equal(await calls(page), 2, 'one read')
     await closeFirst(page)
     await page.clock.runFor(31000)
-    assert.equal(await page.textContent('main'), 'No agents here yet.')
+    assert.equal(await page.textContent('main'), 'Start an agent, and its orca swims in.')
     const last = await calls(page)
     await page.clock.runFor(120000)
     assert.equal(await calls(page), last, 'nobody is left to look after')
@@ -1069,7 +1116,7 @@ for (const [name, font] of Object.entries(fonts)) describe('Pod panel in ' + nam
     await row(page, 0).click()
     await page.evaluate((other) => window.focusWorkspace(other), other)
     assert.equal(await page.textContent('#name'), 'Other')
-    assert.equal(await page.textContent('main'), 'No agents here yet.')
+    assert.equal(await page.textContent('main'), 'Start an agent, and its orca swims in.')
     await page.evaluate((other) => {
       window.outage = { code: 'unavailable', retryable: false, method: 'agents.list' }
       return window.focusWorkspace({ ...other, workspaceId: 'identity:third', displayName: 'Third' })

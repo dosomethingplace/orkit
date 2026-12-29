@@ -105,6 +105,14 @@ for (const [id, mode] of [['deep', 'dark'], ['salt', 'light']]) {
     }
   })
 
+  test(id + ' outlines input fields on the page', () => {
+    // On a card in Deep the line reaches only 2.7:1.
+    for (const surface of mode === 'light' ? ['background', 'card'] : ['background']) {
+      const ratio = contrast(t['--input'], t['--' + surface])
+      assert.ok(ratio >= 3, t['--input'] + ' on ' + surface + ' = ' + ratio.toFixed(2))
+    }
+  })
+
   test(id + ' keeps code legible in a selection, on changed lines and words, and where they overlap', () => {
     const papers = { selection }
     for (const state of ['added', 'removed']) {
@@ -293,6 +301,17 @@ for (const [language, file] of ['README.md', 'README.ko.md'].entries()) {
 }
 
 const icons = data('marks/' + marks.contributes.iconThemes[0].path)
+test('Reef draws no two files alike except for their color', () => {
+  const shapes = {}
+  // Folders share one shape on purpose.
+  for (const file of readdirSync(new URL('../plugins/marks/icons', import.meta.url)).filter(name => name.endsWith('.svg'))) {
+    const shape = read('marks/icons/' + file).replace(/#[0-9a-f]{3,8}/gi, '')
+    ;(shapes[shape] ??= []).push(file)
+  }
+  const alike = Object.values(shapes).filter(files => files.length > 1 && !files.includes('folder.svg'))
+  assert.deepEqual(alike, [])
+})
+
 test('Reef distinguishes manifests, source and tests', () => {
   for (const file of ['orca-plugin.json', 'orca-catalog.json']) {
     assert.equal(icons.fileNames[file], 'icons/orkit.svg')

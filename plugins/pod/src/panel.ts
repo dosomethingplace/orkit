@@ -30,8 +30,10 @@ header button{padding:5px;color:var(--dim)}
 #name{font-weight:650;flex:1}
 #name,.title,.who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 svg{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* The sea takes every pixel the list leaves free. A long list scrolls below it. */
+/* The sea takes every pixel the list leaves free. A long list scrolls below it, and a crowd gets a lower sea. */
 #sea{position:relative;isolation:isolate;flex:1 0 clamp(180px,46vh,520px);min-height:0;overflow:hidden}
+#sea.low{flex-basis:clamp(180px,32vh,520px)}
+#sea.glide{transition:flex-basis .4s ease}
 canvas{display:block;height:100%;width:100%}
 #detail{position:absolute;z-index:1;left:12px;right:12px;max-width:340px;border-radius:12px;padding:12px 14px;color:white;background:#10161cf5;border:1px solid #c9ffff38;pointer-events:none;overflow-wrap:anywhere;line-height:1.45}
 #identity{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;color:#fbf8ef;font-weight:600;font-size:14px}
@@ -334,9 +336,23 @@ function rowFor(a: Activity) {
   time.dataset.state = a.state
   return row
 }
+// Six agents lower the sea and four raise it again, so it does not go up and down as one comes and goes.
+function makeRoom(agents: number) {
+  const box = byId('sea')
+  const low = agents > (box.classList.contains('low') ? 4 : 5)
+  if (low === box.classList.contains('low')) return
+  // The first list finds its sea in place, and the logbook has a height of its own.
+  box.classList.toggle('glide', rows.size > 0 && !view && !reduced.matches)
+  box.classList.toggle('low', low)
+}
+byId('sea').addEventListener('transitionend', ({ target }) => {
+  const box = byId('sea')
+  if (target === box) box.classList.remove('glide')
+})
 function render() {
   byId('name').textContent = board?.name || 'Pod'
   const agents = board?.agents || []
+  makeRoom(agents.length)
   const next: Element[] = []
   const summary: string[] = []
   for (const heading of headings) {

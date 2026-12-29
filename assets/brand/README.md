@@ -54,16 +54,16 @@ Plugin names and the Deep and Salt labels are [Figtree](https://fonts.google.com
 ## Covers and icons
 
 - Plugin names are **Orkit** plus one short word. Add a variant with a middle dot, as in **Orkit Tide · Deep**.
-- Every cover has the sun and one motif: its path of light on the water for Tide, coral for Reef, a pod of three orcas for Pod. The logo, name and samples share a left edge at x = 82.
-- The lower half shows Deep and Salt side by side, with the plugin's real colors, icons or panel. Tide's water is its own picture at a Background opacity of 0.3, so the cover is never brighter than Orca.
-- Look at every cover 64 px wide, the size in most lists in Orca, and 295 px wide, the size on orca.dev. Draw few things, and large.
+- Every cover is one scene made of the plugin’s name, standing in a dark sea. The moon is the dot of the i in Tide, creatures from Reef’s icons sit on its letters, and the stem of the d in Pod is an orca’s fin. No other text, no screenshots.
+- Every listing picture says one thing in its title. The title keeps its place at the top left, above a card 1440 px wide that runs off the bottom. Do not cut a row or a line of text at the edge.
+- Look at every cover 64 px wide, the size in most lists in Orca, and 295 px wide, the size on orca.dev. A picture’s title has to read at 240 px. Draw few things, and large.
 - Catalog icons show the suitcase orca on the plugin's color.
 
 ### Reef icons
 
 Reef's icons use a 16-unit grid and flat shapes. Judge them at 12 px, the size in Orca's file tree, on both water colors.
 
-- Draw a picture when the name or the job of a file brings a sea creature or one clear object to mind, like the crab for Rust, the scallop for shell scripts and the crown for Nim.
+- Draw a picture when the name or the job of a file brings a sea creature or one clear object to mind, like the crab for Rust, the scallop for shell scripts, the sea snail for PowerShell and the crown for Nim.
 - Otherwise use a label, a tile with a dorsal fin and one to three letters, like TS, GO and ELM. Take the color from the language when you can, and keep labels with similar letters apart by color.
 - Do not follow an official logo. Put the two side by side, large and at 12 px. If the logo comes to mind first, draw something else.
 - Give each widely used language its own icon. What a file is for comes first, so tests, settings and lockfiles look the same in every language.
