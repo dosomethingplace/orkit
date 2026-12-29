@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-marks",
   "name": "Orkit Reef",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "license": "MIT",
   "description": "A sea serpent for Python, a crab for Rust, a flying fish for Swift. 94 file and folder icons cover 325 file extensions, drawn on a 16-pixel grid for light and dark workspaces.",
   "engines": {
@@ -12,18 +12,23 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Orkit Reef on Deep and Salt. Large icons, with a sea serpent for Python, a crab for Rust and a flying fish for Swift in both."
+    "alt": "The word Reef stands in a dark sea. A crab and a sea serpent sit on its letters, and a flying fish leaps over them."
   },
   "screenshots": [
     {
-      "path": "images/files-deep.png",
-      "alt": "A file list in Orca on a dark background: two folders and seven files, with a sea serpent for Python, a crab for Rust and a flying fish for Swift.",
-      "caption": "Find a file by its shape."
+      "path": "images/shapes.png",
+      "alt": "Find files by shape. The same file list in Orca on a dark and a light background, each file with its own Reef icon.",
+      "caption": "Same icons, in the dark and in the light."
     },
     {
-      "path": "images/files-salt.png",
-      "alt": "The same file list in Orca on a light background, with the same Reef icons for folders and files.",
-      "caption": "Same icons, in the light."
+      "path": "images/creatures.png",
+      "alt": "Python is a sea serpent. Large icons for Python, Rust, Swift, Lua, PHP, Gleam, Dart, Svelte, Perl and Scala.",
+      "caption": "Ten of the languages that became sea creatures."
+    },
+    {
+      "path": "images/icons.png",
+      "alt": "94 icons, 325 extensions. Every icon of Reef in rows, for languages, documents, tools and folders.",
+      "caption": "Every icon in Reef."
     }
   ],
   "contributes": {

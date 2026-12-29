@@ -13,7 +13,7 @@
 
 | [Orkit Tide](plugins/tide/README.ko.md) | [Orkit Reef](plugins/marks/README.ko.md) | [Orkit Pod](plugins/pod/README.ko.md) |
 | --- | --- | --- |
-| [![Deep의 달과 Salt의 해가 터미널 글자 뒤 잔잔한 물 위에 떠 있는 모습](plugins/tide/images/cover.png)](plugins/tide/README.ko.md) | [![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](plugins/marks/images/cover.png)](plugins/marks/README.ko.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep과 Salt의 Orkit Pod. 범고래 한 마리가 수면에서 주황색 물결에 둘러싸여 답을 기다리고, 다른 고래들은 헤엄치고, 두 마리는 말풍선에서 잡니다."></picture>](plugins/pod/README.ko.md) |
+| [![어두운 바다에 선 Tide 글자. 보름달이 i의 점이다](plugins/tide/images/cover.png)](plugins/tide/README.ko.md) | [![어두운 바다에 선 Reef 글자. 글자 위에 꽃게와 바다뱀이 앉아 있고 날치가 뛰어오른다](plugins/marks/images/cover.png)](plugins/marks/README.ko.md) | [![어두운 바다에 선 Pod 글자. d의 기둥이 범고래의 등지느러미다](plugins/pod/images/cover.png)](plugins/pod/README.ko.md) |
 | 1분마다 터미널 뒤 바다에서 달이 떴다가 집니다. 다크 테마 Deep과 라이트 테마 Salt. | Python은 바다뱀, Rust는 꽃게, Swift는 날치. 파일·폴더 SVG 아이콘 94개. | 어느 에이전트가 나를 기다리는지 보입니다. 에이전트는 모두 범고래이고, 내 차례가 되면 수면으로 올라옵니다. 보기만 하고 아무것도 바꾸지 않습니다. |
 | [Tide 설치](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Reef 설치](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Pod 설치](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 

@@ -6,7 +6,7 @@
 
 <h3 align="center">Every mess deserves good icons.</h3>
 
-![File and folder icons on dark and light backgrounds](images/cover.png)
+![The word Reef in a dark sea, with a crab and a sea serpent on its letters and a flying fish above](images/cover.png)
 
 [Install Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 

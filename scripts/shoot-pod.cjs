@@ -2,8 +2,9 @@
 // Without a folder they replace the ones in the repository.
 const { chromium } = require('playwright')
 const { buildSync } = require('esbuild')
-const { mkdirSync, readFileSync, writeFileSync } = require('node:fs')
-const { basename, dirname, join } = require('node:path')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+const listing = require('./shoot-listing.cjs')
 
 const folder = process.argv[2]
 const root = join(__dirname, '..')
@@ -23,26 +24,21 @@ const parts = bundle(`
   import { whale } from './whale'
   Object.assign(window, { ocean, nicknames, rarity, traits, water, whale })`)
 
-function save(path, data) {
-  const target = folder ? join(folder, basename(path)) : join(root, path)
-  mkdirSync(dirname(target), { recursive: true })
-  writeFileSync(target, data)
-  console.log(target, Math.round(data.length / 1024) + ' KB')
-}
+const save = (path, data) => listing.save(path, data, folder)
 
-// The live ocean on the cover. Each half starts at a second when nothing crosses a name or a label.
+// The live ocean of the clip. Each half starts at a second when nothing crosses a name or a label.
 // These seeds suit a loop: every companion is back in almost the same pose 5.8 seconds later.
 const halves = [
-  // Wider than its half of the cover, so the moon stays clear of the waiting orca.
+  // Wider than its half of the clip, so the moon stays clear of the waiting orca.
   { width: 440, start: 63, cast: [[11017, 'waiting'], [8930, 'working'], [2861, 'working']] },
   { width: 400, start: 79, cast: [[5615, 'working'], [10976, 'done'], [5824, 'done']] }
 ]
 const loop = 5.8
 
 // Deep and Salt under a frame with the header and the labels. window.show moves both to a second.
-async function stage(browser, deviceScaleFactor) {
-  const page = await browser.newPage({ viewport: { width: 800, height: 500 }, deviceScaleFactor })
-  const frame = readFileSync(join(root, 'assets/brand/artwork/pod-cover.svg'), 'base64')
+async function stage(browser) {
+  const page = await browser.newPage({ viewport: { width: 800, height: 500 } })
+  const frame = readFileSync(join(root, 'assets/brand/artwork/pod-clip.svg'), 'base64')
   await page.setContent(`<style>
     body { margin: 0; overflow: hidden }
     canvas { position: absolute; top: 188px; height: 312px }
@@ -86,16 +82,10 @@ async function stage(browser, deviceScaleFactor) {
   return page
 }
 
-async function cover(browser) {
-  const page = await stage(browser, 2)
-  await page.evaluate(() => window.show(0))
-  save('plugins/pod/images/cover.png', await page.screenshot())
-}
-
-// The cover in motion: 100 images of 60 ms. The last ones fade into the moments before the first,
+// Pod in motion, for the READMEs of earlier releases: 100 images of 60 ms. The last ones fade into the moments before the first,
 // so the loop has no cut.
 async function clip(browser) {
-  const page = await stage(browser, 1)
+  const page = await stage(browser)
   const images = await page.evaluate((loop) => {
     const count = 100
     const fade = 14
@@ -172,8 +162,8 @@ const sample = {
 }
 
 // The real panel with [name, state, minutes] for each agent, some seconds after it opened. `met` opens
-// the logbook with these seeds, and `show` points at one of its cells.
-async function panel(browser, cast, { light = false, choose, met, show, width = 360, height = 652, scale = 1, seconds }) {
+// the logbook with these seeds. `cut` keeps only so much of the height, from the pixel it returns.
+async function panel(browser, cast, { light = false, met, cut, width = 360, height = 652, scale = 1, seconds }) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale })
   // Pod remembers only where a page has a storage, and a blank one has none.
   await page.route('**', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body>' }))
@@ -200,7 +190,6 @@ async function panel(browser, cast, { light = false, choose, met, show, width = 
     { agents, light, met }
   )
   await page.addScriptTag({ content: panelCode })
-  if (choose) await page.locator('.row', { hasText: sample[choose].title }).dispatchEvent('click')
   // Pod redraws the sea a moment after its size changes.
   await page.waitForFunction(() => {
     const canvas = document.querySelector('canvas')
@@ -208,10 +197,12 @@ async function panel(browser, cast, { light = false, choose, met, show, width = 
   })
   await page.clock.runFor(seconds * 1000)
   if (met) await page.click('#book')
-  // Without a cell to show, leave the pointer where nothing reacts to it.
-  if (show) await page.hover(`[data-cell="${show}"]`)
-  else await page.mouse.move(width / 2, 2)
-  return page.screenshot()
+  // Leave the pointer where nothing reacts to it.
+  await page.mouse.move(width / 2, 2)
+  if (!cut) return page.screenshot()
+  const seen = 770 / scale
+  const row = await page.locator('.row').first().boundingBox()
+  return page.screenshot({ clip: { x: 0, y: cut(row, seen), width, height: seen } })
 }
 
 async function preview(browser) {
@@ -219,24 +210,15 @@ async function preview(browser) {
   save('assets/pod-preview.png', await panel(browser, cast, { height: 900, seconds: 5.2 }))
 }
 
-// Two panels side by side on Pod's brand color.
-async function pair(browser, path, ...panels) {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
+// Two panels that share the card of a picture.
+async function pair(browser, path, title, ...panels) {
   const shots = await Promise.all(
-    panels.map(([cast, options]) => panel(browser, cast, { ...options, scale: 486 / (options.width ?? 360) }))
+    panels.map(([cast, options]) => panel(browser, cast, { ...options, scale: 712 / (options.width ?? 360) }))
   )
-  await page.setContent(`<style>
-    body { margin: 0; height: 1000px; background: #82b8ff }
-    body { display: flex; gap: 64px; align-items: center; justify-content: center }
-    svg { position: absolute; inset: 0; z-index: -1 }
-    img { width: 486px; border-radius: 22px }
-  </style>
-  <svg viewBox="0 0 1600 1000"><path fill="#3472bd" d="M0 820Q300 700 760 760T1600 690V1000H0Z"/></svg>
-  ${shots.map((shot) => `<img src="data:image/png;base64,${shot.toString('base64')}">`).join('')}`)
-  save(path, await page.screenshot())
+  save(path, await listing.picture(browser, 'pod', title, ...shots.map((shot) => listing.image(shot, 'width="712"'))))
 }
 
-function deep(browser) {
+function needsYou(browser) {
   const few = [['Mango', 'waiting', 1], ['Pudding', 'working', 4], ['Muffin', 'working', 12]]
   const many = [
     ...few,
@@ -245,20 +227,9 @@ function deep(browser) {
     ['Kelp', 'done', 26],
     ['Sunny', 'done', 40]
   ]
-  return pair(browser, 'plugins/pod/images/panel-deep.png', [few, { seconds: 5.2 }], [many, { seconds: 4.5 }])
-}
-
-// The same workspace fourteen minutes apart.
-function salt(browser) {
-  const before = [['Pudding', 'working', 4], ['Muffin', 'working', 12], ['Kelp', 'done', 26]]
-  const after = [['Muffin', 'waiting', 1], ['Pudding', 'done', 2], ['Kelp', 'done', 40]]
-  const options = { light: true, choose: 'Pudding' }
-  return pair(
-    browser,
-    'plugins/pod/images/panel-salt.png',
-    [before, { ...options, seconds: 1.5 }],
-    [after, { ...options, seconds: 4 }]
-  )
+  // The sea and the first row of the list, which ends just above the edge.
+  const cut = (row, seen) => row.y + row.height + 6 - seen
+  return pair(browser, 'plugins/pod/images/needs-you.png', 'See who needs you.', [few, { height: 626, seconds: 5.2, cut }], [many, { seconds: 4.5, cut }])
 }
 
 // Two logbooks, one just begun and one almost full. Nobody has met the Legendary one, which stays a
@@ -269,13 +240,14 @@ function logbooks(browser) {
     ...begun,
     ...{ Amber: 0, Lagoon: 13, Iris: 9, Ink: 45, Sprout: 61, Cap: 60, Headphones: 5, Crown: 436, Pearl: 3148 }
   }
-  // Wide and tall enough for the whole logbook, in the shape of the other pictures.
-  const options = { width: 420, height: 761, seconds: 1 }
+  // Wide and tall enough for all 17, which start below the surface.
+  const options = { width: 420, height: 761, seconds: 1, cut: () => 100 }
   return pair(
     browser,
     'plugins/pod/images/logbook.png',
+    'Meet all 17.',
     [[['Mango', 'waiting', 1], ['Pudding', 'working', 4]], { ...options, met: begun }],
-    [[['Pudding', 'working', 4], ['Muffin', 'working', 12]], { ...options, light: true, met: full, show: 'Pearl' }]
+    [[['Pudding', 'working', 4], ['Muffin', 'working', 12]], { ...options, light: true, met: full }]
   )
 }
 
@@ -291,27 +263,22 @@ const finds = [
   { tier: 'Legendary', seed: 1233492, sign: 'Golden markings', color: '#efb953' }
 ]
 async function rarities(browser) {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
+  // Two halves, 660 by 712 each and drawn at the size they have on the card.
+  const page = await browser.newPage({ viewport: { width: 1320, height: 712 }, deviceScaleFactor: 712 / 660 })
   await page.setContent(`<style>
-    body { margin: 0; height: 1000px; background: #82b8ff; color: #fbf8ef; font-family: system-ui }
-    body { display: flex; gap: 48px; align-items: center; justify-content: center }
-    body > svg { position: absolute; inset: 0; z-index: -1 }
-    section { position: relative; width: 660px; height: 880px; border-radius: 22px; overflow: hidden }
-    canvas { position: absolute; width: 660px; height: 880px }
-    h1 { position: absolute; left: 40px; top: 34px; margin: 0; font-size: 46px; line-height: 54px; font-weight: 700 }
+    body { margin: 0; display: flex; color: #fbf8ef; font-family: system-ui }
+    section { position: relative; width: 660px; height: 712px; overflow: hidden }
+    canvas { position: absolute; width: 660px; height: 712px }
     article { position: absolute; left: 320px; transform: translateY(-50%) }
     h2 { margin: 0; font-size: 22px; line-height: 26px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase }
     b { display: block; line-height: 1.08; font-weight: 800; letter-spacing: -.03em }
     p { margin: 0; font-size: 23px; line-height: 30px; font-weight: 500 }
-    #best { left: 0; width: 100%; top: 34px; text-align: center; transform: none }
+    #best { left: 0; width: 100%; top: 56px; text-align: center; transform: none }
     #best h2 { font-size: 32px; line-height: 40px }
     #best b { font-size: 216px; line-height: 206px }
     #best p { position: absolute; top: 558px; width: 100%; font-size: 32px; line-height: 40px; font-weight: 600 }
-    #best p + p { top: 790px; color: #efb953 }
   </style>
-  <svg viewBox="0 0 1600 1000"><path fill="#3472bd" d="M0 820Q300 700 760 760T1600 690V1000H0Z"/></svg>
-  <section><canvas width="660" height="880"></canvas><h1>New session,<br>new orca.</h1></section>
-  <section><canvas width="660" height="880"></canvas></section>`)
+  <section><canvas></canvas></section><section><canvas></canvas></section>`)
   await page.addScriptTag({ content: parts })
   await page.evaluate(
     ({ finds, veiled }) => {
@@ -321,7 +288,14 @@ async function rarities(browser) {
         const tier = window.rarity((i * 1000) / steps)
         count[tier] = (count[tier] || 0) + 1
       }
-      const [sea, abyss] = [...document.querySelectorAll('canvas')].map((c) => c.getContext('2d'))
+      const sharp = (canvas) => {
+        canvas.width = 660 * devicePixelRatio
+        canvas.height = 712 * devicePixelRatio
+        const c = canvas.getContext('2d')
+        c.scale(devicePixelRatio, devicePixelRatio)
+        return c
+      }
+      const [sea, abyss] = [...document.querySelectorAll('canvas')].map(sharp)
       const sections = document.querySelectorAll('section')
       const add = (parent, tag, text, style = {}) => {
         const node = document.createElement(tag)
@@ -336,19 +310,20 @@ async function rarities(browser) {
         window.whale(c, pet, 0, beat, false, false)
         c.restore()
       }
-      // At this second no star sits behind the title.
-      window.water(sea, 660, 880, 178, 240, false)
-      // Far below the surface.
-      abyss.translate(0, -420)
-      window.water(abyss, 660, 1300, 300, 79, false)
-      abyss.setTransform(1, 0, 0, 1, 0, 0)
+      // Below the surface, and far below it.
+      for (const [c, up, height, surface, second] of [[sea, 260, 1132, 178, 243], [abyss, 420, 1132, 300, 79]]) {
+        c.save()
+        c.translate(0, -up)
+        window.water(c, 660, height, surface, second, false)
+        c.restore()
+      }
 
       finds.forEach(({ tier, seed, sign, color, size }, i) => {
         const pet = window.traits({ seed })
         if (pet.tier !== tier) throw Error('Seed ' + seed + ' is ' + pet.tier + ', not ' + tier)
         const share = +((100 * count[tier]) / steps).toFixed(3) + '%'
         if (tier !== 'Legendary') {
-          const y = 274 + i * 162
+          const y = 104 + i * 164
           draw(sea, pet, 176, y, 1.75 + i * 0.13, i * 1.9)
           const row = add(sections[0], 'article', '', { top: y + 'px' })
           add(row, 'h2', tier, { color })
@@ -356,58 +331,43 @@ async function rarities(browser) {
           add(row, 'p', sign)
           return
         }
-        const shade = abyss.createLinearGradient(0, 0, 0, 880)
+        const shade = abyss.createLinearGradient(0, 0, 0, 712)
         shade.addColorStop(0, '#080d11')
         shade.addColorStop(1, '#080d1199')
         abyss.fillStyle = shade
-        abyss.fillRect(0, 0, 660, 880)
-        const glow = abyss.createRadialGradient(330, 440, 40, 330, 440, 330)
+        abyss.fillRect(0, 0, 660, 712)
+        const glow = abyss.createRadialGradient(330, 462, 40, 330, 462, 330)
         glow.addColorStop(0, color + '99')
         glow.addColorStop(1, color + '00')
         abyss.fillStyle = glow
-        abyss.fillRect(0, 0, 660, 880)
+        abyss.fillRect(0, 0, 660, 712)
         const paint = (fill) => {
           const canvas = document.createElement('canvas')
-          canvas.width = 660
-          canvas.height = 880
-          const c = canvas.getContext('2d')
-          draw(c, pet, 336, 462, 3.9, 0.4)
+          const c = sharp(canvas)
+          draw(c, pet, 336, 484, 3.9, 0.4)
           if (fill) {
             c.globalCompositeOperation = 'source-in'
             c.fillStyle = fill
-            c.fillRect(0, 0, 660, 880)
+            c.fillRect(0, 0, 660, 712)
           }
           return canvas
         }
         const rim = paint(color)
         for (let a = 0; a < 48; a++) {
-          abyss.drawImage(rim, Math.cos((a * Math.PI) / 24) * 5, Math.sin((a * Math.PI) / 24) * 5)
+          abyss.drawImage(rim, Math.cos((a * Math.PI) / 24) * 5, Math.sin((a * Math.PI) / 24) * 5, 660, 712)
         }
-        abyss.drawImage(paint(veiled && '#080d11'), 0, 0)
-
-        // A shoal with one golden fish for every so many others.
-        const every = Math.round(steps / count[tier])
-        const columns = 50
-        const golden = Math.round(every * 0.63)
-        for (let n = 0; n < every; n++) {
-          const x = 36 + (n % columns) * 12
-          const y = 668 + Math.floor(n / columns) * 12 + Math.sin(x / 70) * 7
-          abyss.fillStyle = n === golden ? color : '#85b5cb80'
-          abyss.beginPath()
-          abyss.arc(x, y, n === golden ? 8 : 3, 0, Math.PI * 2)
-          abyss.fill()
-        }
+        abyss.drawImage(paint(veiled && '#080d11'), 0, 0, 660, 712)
         const best = add(sections[1], 'article', '')
         best.id = 'best'
         add(best, 'h2', tier, { color })
         add(best, 'b', share, { color })
         add(best, 'p', sign + (veiled ? '. No spoilers.' : ''))
-        add(best, 'p', '1 in ' + every)
       })
     },
     { finds, veiled }
   )
-  save('plugins/pod/images/rarity.png', await page.screenshot())
+  const halves = await Promise.all([0, 660].map((x) => page.screenshot({ clip: { x, y: 0, width: 660, height: 712 } })))
+  save('plugins/pod/images/rarity.png', await listing.picture(browser, 'pod', 'New session, new orca.', ...halves.map((half) => listing.image(half, 'width="712"'))))
 }
 
 // A contact sheet of sixteen companions, eight for each theme.
@@ -448,7 +408,7 @@ async function school(browser) {
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
   try {
-    await Promise.all([cover, clip, deep, rarities, logbooks, salt, preview, school].map((shoot) => shoot(browser)))
+    await Promise.all([clip, needsYou, rarities, logbooks, preview, school].map((shoot) => shoot(browser)))
   } finally {
     await browser.close()
   }

@@ -6,7 +6,7 @@
 
 <h3 align="center">再乱的目录，也配得上好看的图标。</h3>
 
-![深色和浅色背景下的文件与文件夹图标](images/cover.png)
+![立在深色海面上的 Reef 字样，螃蟹和海蛇坐在字母上，飞鱼从上方跃过](images/cover.png)
 
 [安装 Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 

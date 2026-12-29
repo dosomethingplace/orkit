@@ -10,7 +10,7 @@ See which agent needs you. Every agent is an orca that surfaces when it waits fo
 
 **Pod only watches. It changes nothing.** It reads the names and status of your workspace and agents, including chat titles. It never reads files or conversations, sends anything out, or starts or controls agents.
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>
+![Two Pod panels. The orcas of waiting agents are at the surface with a question mark, and those agents lead the list](images/needs-you.png)
 
 [Install Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 

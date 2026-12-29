@@ -6,7 +6,7 @@
 
 <h3 align="center">새 테마. 그대로인 버그.</h3>
 
-![Deep 테마의 Orca. 터미널 뒤로 구릿빛 달과 어두운 물에 비친 달빛이 보인다](images/workspace-deep.png)
+![Deep 테마의 Orca. 터미널 뒤로 구릿빛 달과 어두운 물에 비친 달빛이 보인다](images/moonlight.png)
 
 [Tide 설치](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
@@ -14,7 +14,7 @@
 
 코드는 물가에 놓인 종이 위에 있습니다. Deep은 먹빛 종이에 산호색 키워드와 민트색 문자열을 쓰고, 사이드바와 탭 줄, 터미널은 깊은 바다색입니다. Salt는 따뜻한 종이색 바탕에 짙은 주홍색과 초록색을 쓰고, 둘레의 물은 옅은 민트색입니다. 두 테마에서 같은 문법은 같은 색 계열로 표시됩니다.
 
-![Deep의 달과 Salt의 해가 터미널 글자 뒤 잔잔한 물 위에 떠 있는 모습](images/cover.png)
+![Salt 테마의 같은 터미널. 뒤로 옅은 해와 민트빛 물이 보인다](images/day.png)
 
 | 테마 | 앱과 편집기 | 터미널 | 배경 이미지 |
 | --- | --- | --- | --- |

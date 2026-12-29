@@ -6,7 +6,7 @@
 
 <h3 align="center">Toda bagunça merece bons ícones.</h3>
 
-![Ícones de arquivos e pastas em fundos claros e escuros](images/cover.png)
+![A palavra Reef em um mar escuro, com um caranguejo e uma serpente marinha sobre as letras e um peixe-voador acima](images/cover.png)
 
 [Instalar o Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 

@@ -6,9 +6,10 @@
 // keychain are off in the second one, and only its own process is stopped at the end.
 const { execFileSync, spawn } = require('node:child_process')
 const { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } = require('node:fs')
-const { basename, dirname, join } = require('node:path')
+const { dirname, join } = require('node:path')
 const { setTimeout: sleep } = require('node:timers/promises')
 const { chromium } = require('playwright')
+const listing = require('./shoot-listing.cjs')
 
 const folder = process.argv[2]
 const root = join(__dirname, '..')
@@ -219,10 +220,11 @@ async function shoot(port, child) {
   for (const name of ['tide', 'marks']) orca('plugin', 'dev', 'load', join(temp, name))
 
   const cdp = await page.context().newCDPSession(page)
-  // The pictures are always 1600×1000. A smaller window makes everything in them larger.
-  const size = async (width, part = width) => {
+  // Orca draws at the size of the card, so nothing in a picture is enlarged: `part` of the window fills
+  // `pixels` of the card.
+  const size = async (width, part, pixels) => {
     const height = (width * 5) / 8
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1600 / part, mobile: false })
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: pixels / part, mobile: false })
   }
   // Orca follows the system between Deep and Salt, and this page thinks the system has changed.
   const theme = async (mode) => {
@@ -242,14 +244,11 @@ async function shoot(port, child) {
     await page.evaluate(() => document.querySelectorAll('[data-sonner-toast] button[data-close-button]').forEach((one) => one.click()))
     await sleep(500)
   }
-  const save = async (path, clip) => {
+  const capture = async (clip) => {
     await closeNews()
     if (visible(family(child.pid))) throw Error('The second Orca shows a window')
-    const target = folder ? join(folder, basename(path)) : join(root, path)
-    mkdirSync(dirname(target), { recursive: true })
-    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { ...clip, scale: 1 } }) })
-    writeFileSync(target, Buffer.from(data, 'base64'))
-    console.log(target)
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 } })
+    return Buffer.from(data, 'base64')
   }
   // Hold the video at its first frame, the moment of Tide's own picture, so every run gives the same one.
   const holdWater = () =>
@@ -278,7 +277,9 @@ async function shoot(port, child) {
       pluginIconTheme: 'plugin:local.orkit-marks/marks'
     })
   })
-  await size(1280)
+  // The terminal alone, below the changes and beside the file list.
+  const below = { x: 3, y: 398, width: 752, height: 402 }
+  await size(1280, below.width, 1440)
   await theme('dark')
   for (const name of ['Opt out', 'Keep Minimal', 'Stay in terminal']) {
     await button(name).click({ timeout: 4000 }).catch(() => {})
@@ -310,21 +311,20 @@ async function shoot(port, child) {
   await sleep(2500)
 
   await holdWater()
-  await save('plugins/tide/images/workspace-deep.png')
+  const moonlight = await capture(below)
   await theme('light')
   await holdWater()
-  await save('plugins/tide/images/workspace-salt.png')
+  const day = await capture(below)
 
-  // The listing shows the pictures of Reef about 390 pixels wide, so they contain only a few rows of
+  // The listing shows the picture of Reef about 390 pixels wide, so it contains only a few rows of
   // the file list, as large as they get.
   git('rm', '-q', ...leaves)
   for (const [path, text] of Object.entries(joins)) write(path, text)
   git('add', ...Object.keys(joins))
   git('commit', '-q', '-m', 'Sort the kitchen')
   write('src/kitchen-orders.rs', 'fn main() { println!("One kelp latte") }\n')
-  // Nine rows. The list is just as wide, so the state of a file at its right edge shows too.
   const part = 376
-  await size(960, part)
+  await size(960, 190, 712)
   const edge = await explorer.boundingBox()
   await page.mouse.move(edge.x - 9, 300)
   await page.mouse.down()
@@ -335,11 +335,24 @@ async function shoot(port, child) {
   await page.getByText('receipt.go', { exact: true }).waitFor({ state: 'detached' })
   await sleep(2500)
   const top = await page.getByText('src', { exact: true }).last().boundingBox()
-  const clip = { x: 960 - part, y: Math.round(top.y + top.height / 2 - 14), width: part, height: (part * 5) / 8 }
-  await save('plugins/marks/images/files-salt.png', clip)
+  // The left half of the list: the eight rows below `src`, none of them cut.
+  const clip = { x: 960 - part, y: Math.round(top.y + top.height / 2 + 14), width: 190, height: 205 }
+  const light = await capture(clip)
   await theme('dark')
-  await save('plugins/marks/images/files-deep.png', clip)
+  const dark = await capture(clip)
   await browser.close()
+
+  const own = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined })
+  try {
+    const wide = 'width="1440"'
+    const half = 'width="712"'
+    const { image, picture, save } = listing
+    save('plugins/tide/images/moonlight.png', await picture(own, 'tide', 'Code by moonlight.', image(moonlight, wide)), folder)
+    save('plugins/tide/images/day.png', await picture(own, 'tide', 'Or by day.', image(day, wide)), folder)
+    save('plugins/marks/images/shapes.png', await picture(own, 'marks', 'Find files by shape.', image(dark, half), image(light, half)), folder)
+  } finally {
+    await own.close()
+  }
 }
 
 async function run() {

@@ -13,7 +13,7 @@
 
 | [Orkit Tide](plugins/tide/README.ja.md) | [Orkit Reef](plugins/marks/README.ja.md) | [Orkit Pod](plugins/pod/README.ja.md) |
 | --- | --- | --- |
-| [![ターミナルの文字の背後で、水面に浮かぶ Deep の月と Salt の太陽](plugins/tide/images/cover.png)](plugins/tide/README.ja.md) | [![暗い背景と明るい背景に表示したファイルとフォルダーのアイコン](plugins/marks/images/cover.png)](plugins/marks/README.ja.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Deep と Salt の Orkit Pod。1 頭のシャチが水面でオレンジ色の波紋に囲まれて返事を待ち、ほかのシャチは泳ぎ、2 頭は吹き出しの中で眠っています。"></picture>](plugins/pod/README.ja.md) |
+| [![暗い海に立つ Tide の文字。満月が i の点になっている](plugins/tide/images/cover.png)](plugins/tide/README.ja.md) | [![暗い海に立つ Reef の文字。カニとウミヘビが文字に乗り、トビウオが跳ねている](plugins/marks/images/cover.png)](plugins/marks/README.ja.md) | [![暗い海に立つ Pod の文字。d の縦線がシャチの背びれになっている](plugins/pod/images/cover.png)](plugins/pod/README.ja.md) |
 | 1 分ごとに、ターミナルの背後の海から月が昇り、また沈みます。ダークテーマ Deep とライトテーマ Salt。 | Python はウミヘビ、Rust はカニ、Swift はトビウオ。ファイルとフォルダー用の SVG アイコン 94 種類。 | どのエージェントがあなたを待っているかがわかります。エージェントはみなシャチで、あなたの番になると水面に上がります。Pod は見るだけで、何も変更しません。 |
 | [Tide をインストール](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Reef をインストール](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Pod をインストール](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 

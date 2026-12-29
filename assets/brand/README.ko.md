@@ -76,17 +76,17 @@ Reef 아이콘은 16칸 격자 위에 평평한 도형으로 그립니다. Orca 
 | --- | --- | --- |
 | Tide 표지 | [tide-cover.svg](artwork/tide-cover.svg) | [cover.png](../../plugins/tide/images/cover.png), 1600×1000 |
 | Reef 표지 | [marks-cover.svg](artwork/marks-cover.svg) | [cover.png](../../plugins/marks/images/cover.png), 1600×1000 |
-| Pod 표지 | [pod-cover.svg](artwork/pod-cover.svg)와 실제 패널 | [cover.png](../../plugins/pod/images/cover.png), 1600×1000 |
+| Pod 표지 | [pod-cover.svg](artwork/pod-cover.svg) | [cover.png](../../plugins/pod/images/cover.png), 1600×1000 |
 | 카탈로그 아이콘 | [Tide](artwork/tide-icon.svg) · [Reef](artwork/marks-icon.svg) · [Pod](artwork/pod-icon.svg) | 각 플러그인의 `images/icon.png`, 512×512 |
 | Tide 배경 | 테마 색으로 그리는 [render-tide.cjs](../../scripts/render-tide.cjs) | Deep [그림](../../plugins/tide/images/deep-water.png)과 [영상](../../plugins/tide/images/deep-water.mp4) · Salt [그림](../../plugins/tide/images/salt-water.png)과 [영상](../../plugins/tide/images/salt-water.mp4), 1920×1200과 1440×900 |
 | 링크 미리보기 | [social.svg](artwork/social.svg) | [social.png](social.png), 1280×640 |
 
-Menlo가 들어 있는 macOS에서 내보냅니다. `CHROME_BIN`에 Chromium 실행 파일 경로를 넣고 저장소 루트에서 아래 명령을 실행합니다. 크기와 경로는 파일에 맞게 바꿉니다.
+표지 세 장은 [shoot-listing.cjs](../../scripts/shoot-listing.cjs)가 내보냅니다. 아이콘과 링크 미리보기는 Menlo가 들어 있는 macOS에서 내보냅니다. `CHROME_BIN`에 Chromium 실행 파일 경로를 넣고 저장소 루트에서 아래 명령을 실행합니다. 크기와 경로는 파일에 맞게 바꿉니다.
 
 ```sh
-"$CHROME_BIN" --headless --hide-scrollbars --window-size=1600,1000 \
-  --screenshot="$PWD/plugins/tide/images/cover.png" \
-  "file://$PWD/assets/brand/artwork/tide-cover.svg"
+"$CHROME_BIN" --headless --hide-scrollbars --window-size=1280,640 \
+  --screenshot="$PWD/assets/brand/social.png" \
+  "file://$PWD/assets/brand/artwork/social.svg"
 ```
 
-Pod 표지는 [shoot-pod.cjs](../../scripts/shoot-pod.cjs)가 실행 중인 패널 위에 `pod-cover.svg`를 겹쳐서 찍습니다. 내보낸 이미지는 배포하기 전에 꼭 눈으로 확인하고, 해당 플러그인의 버전을 올립니다. 링크 미리보기 이미지는 GitHub 저장소 설정에서 직접 올려야 합니다.
+내보낸 이미지는 배포하기 전에 꼭 눈으로 확인하고, 해당 플러그인의 버전을 올립니다. 링크 미리보기 이미지는 GitHub 저장소 설정에서 직접 올려야 합니다.

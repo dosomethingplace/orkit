@@ -6,7 +6,7 @@
 
 <h3 align="center">New theme. Same bugs.</h3>
 
-![Orca in Deep, with a terminal in front of a copper moon and its light on dark water](images/workspace-deep.png)
+![Orca in Deep, with a terminal in front of a copper moon and its light on dark water](images/moonlight.png)
 
 [Install Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
@@ -14,7 +14,7 @@ Every minute, a night passes behind your terminals and chats. The moon rises fro
 
 Your code sits on a page by the water. In Deep the page is near-black ink with coral keywords and mint strings, and the sidebars, tab strip and terminals around it are deep sea. In Salt the page is warm paper with vermilion and green, and the water around it is pale mint. Each syntax category keeps its color family across both themes.
 
-![A moon in Deep and a sun in Salt over slow water, behind the text of a terminal](images/cover.png)
+![The same terminal in Salt, in front of a pale sun over mint water](images/day.png)
 
 | Theme | App and editor | Terminal | Background |
 | --- | --- | --- | --- |

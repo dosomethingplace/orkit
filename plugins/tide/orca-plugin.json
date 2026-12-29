@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orkit-tide",
   "name": "Orkit Tide",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "MIT",
   "description": "Every minute, the moon rises from the sea behind your terminals and sinks back into it. Deep (dark) and Salt (light, with a sun) color all of Orca, from the file tree to syntax. Set Background opacity to 0.3 to see it. No code, no permissions.",
   "engines": {
@@ -12,18 +12,23 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Orkit Tide in Deep and Salt. Beside terminal text, a copper moon and a pale sun have just risen from the sea."
+    "alt": "The word Tide stands in a dark sea. A full moon is the dot of the i, and its light lies on the water."
   },
   "screenshots": [
     {
-      "path": "images/workspace-deep.png",
-      "alt": "Orca in Deep. Below a diff, a terminal shows passing tests in front of a copper moon and its light on dark water.",
+      "path": "images/moonlight.png",
+      "alt": "Code by moonlight. A terminal in Deep shows passing tests in front of a copper moon and its light on dark water.",
       "caption": "Deep. To see the water, set the terminal’s Background opacity to 0.3, as here."
     },
     {
-      "path": "images/workspace-salt.png",
-      "alt": "The same workspace in Salt. A pale sun has just risen from mint water behind the terminal, below the diff.",
-      "caption": "Salt, the same workspace by day, also at Background opacity 0.3."
+      "path": "images/night.png",
+      "alt": "A whole night, every minute. Five moments side by side: the moon rises from the sea, climbs, and sinks back into it.",
+      "caption": "The moon crosses the sky once a minute, behind your terminals."
+    },
+    {
+      "path": "images/day.png",
+      "alt": "Or by day. The same terminal in Salt, in front of a pale sun over mint water.",
+      "caption": "Salt, the light theme, also at Background opacity 0.3."
     }
   ],
   "contributes": {

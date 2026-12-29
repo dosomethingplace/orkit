@@ -6,7 +6,7 @@
 
 <h3 align="center">난장판에도 좋은 아이콘은 필요하다.</h3>
 
-![밝은 배경과 어두운 배경에서 본 파일과 폴더 아이콘](images/cover.png)
+![어두운 바다에 선 Reef 글자. 글자 위에 꽃게와 바다뱀이 앉아 있고 날치가 뛰어오른다](images/cover.png)
 
 [Reef 설치](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 

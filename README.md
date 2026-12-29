@@ -13,7 +13,7 @@
 
 | [Orkit Tide](plugins/tide/README.md) | [Orkit Reef](plugins/marks/README.md) | [Orkit Pod](plugins/pod/README.md) |
 | --- | --- | --- |
-| [![A moon in Deep and a sun in Salt over slow water, behind the text of a terminal](plugins/tide/images/cover.png)](plugins/tide/README.md) | [![File and folder icons on dark and light backgrounds](plugins/marks/images/cover.png)](plugins/marks/README.md) | [<picture><source media="(prefers-reduced-motion: reduce)" srcset="plugins/pod/images/cover.png"><img src="assets/pod.webp" width="1600" alt="Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles."></picture>](plugins/pod/README.md) |
+| [![The word Tide in a dark sea, with a full moon as the dot of the i](plugins/tide/images/cover.png)](plugins/tide/README.md) | [![The word Reef in a dark sea, with a crab and a sea serpent on its letters and a flying fish above](plugins/marks/images/cover.png)](plugins/marks/README.md) | [![The word Pod in a dark sea, with an orca’s fin as the stem of the d](plugins/pod/images/cover.png)](plugins/pod/README.md) |
 | Every minute, the moon rises from the sea behind your terminals and sinks back into it. Deep for dark mode, Salt for light mode. | A sea serpent for Python, a crab for Rust, a flying fish for Swift. 94 SVG icons for files and folders. | See which agent needs you. Every agent is an orca that surfaces when it waits for you. Pod only watches and changes nothing. |
 | [Install Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community) | [Install Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community) | [Install Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community) |
 

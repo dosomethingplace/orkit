@@ -13,7 +13,7 @@ function png(data) {
   return { size: [data.readUInt32BE(16), data.readUInt32BE(20)], chunks }
 }
 
-for (const [name, count] of Object.entries({ tide: 2, marks: 2, pod: 4 })) {
+for (const [name, count] of Object.entries({ tide: 3, marks: 3, pod: 4 })) {
   test(name + ' has a cover and ' + count + ' screenshots that fit the listing page', () => {
     const folder = new URL(name + '/', plugins)
     const { cover, screenshots = [] } = JSON.parse(readFileSync(new URL('orca-plugin.json', folder), 'utf8'))

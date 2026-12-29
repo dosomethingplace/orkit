@@ -6,7 +6,7 @@
 
 <h3 align="center">Hasta el caos se merece buenos iconos.</h3>
 
-![Iconos de archivos y carpetas sobre fondos claros y oscuros](images/cover.png)
+![La palabra Reef en un mar oscuro, con un cangrejo y una serpiente marina sobre las letras y un pez volador encima](images/cover.png)
 
 [Instalar Reef](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 

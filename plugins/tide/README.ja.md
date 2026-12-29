@@ -6,7 +6,7 @@
 
 <h3 align="center">テーマは一新。バグはそのまま。</h3>
 
-![Deep の Orca。ターミナルの背後に銅色の月と、暗い水面に映る月明かりが見える](images/workspace-deep.png)
+![Deep の Orca。ターミナルの背後に銅色の月と、暗い水面に映る月明かりが見える](images/moonlight.png)
 
 [Tide をインストール](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
@@ -14,7 +14,7 @@
 
 コードは水辺に置いた紙の上にあります。Deep は墨色の紙にコーラルのキーワードとミントグリーンの文字列を配し、サイドバーとタブバー、ターミナルを深い海の色にしました。Salt は温かみのある紙の色に朱色と緑を合わせ、まわりの水は淡いミント色です。テーマを切り替えても、同じ構文要素には同系色を使います。
 
-![ターミナルの文字の背後で、水面に浮かぶ Deep の月と Salt の太陽](images/cover.png)
+![Salt の同じターミナル。背後に淡い太陽とミント色の水面が見える](images/day.png)
 
 | テーマ | アプリとエディター | ターミナル | 背景画像 |
 | --- | --- | --- | --- |

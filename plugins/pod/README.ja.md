@@ -10,7 +10,7 @@
 
 **Pod は見るだけです。何も変更しません。** 読み取るのは、ワークスペースとエージェントの名前と状態、チャットのタイトルです。ファイルや会話の内容を読むこと、外部に何かを送ること、エージェントを起動したり操作したりすることはありません。
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep と Salt の Orkit Pod。1 頭のシャチが水面でオレンジ色の波紋に囲まれて返事を待ち、ほかのシャチは泳ぎ、2 頭は吹き出しの中で眠っています。"></picture>
+![2 つの Pod パネル。返事を待つエージェントのシャチは「?」を付けて水面に浮かび、一覧でも先頭に並ぶ](images/needs-you.png)
 
 [Pod をインストール](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 

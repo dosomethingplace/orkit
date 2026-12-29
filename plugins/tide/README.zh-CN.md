@@ -6,7 +6,7 @@
 
 <h3 align="center">主题换了，Bug 还是那些。</h3>
 
-![Deep 主题下的 Orca，终端后面是一轮铜色的月亮和映在深色水面上的月光](images/workspace-deep.png)
+![Deep 主题下的 Orca，终端后面是一轮铜色的月亮和映在深色水面上的月光](images/moonlight.png)
 
 [安装 Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
@@ -14,7 +14,7 @@
 
 代码写在水边的纸上。Deep 是墨色的纸，用珊瑚色标出关键字，用薄荷绿标出字符串，侧边栏、标签栏和终端则是深海的颜色。Salt 是暖白色的纸，使用朱红色和绿色，周围的水是浅薄荷色。切换主题时，同类语法元素仍使用相同的色系。
 
-![Deep 的月亮和 Salt 的太阳，低悬在终端文字后面的水面上](images/cover.png)
+![Salt 主题下的同一个终端，后面是淡色的太阳和薄荷色的水面](images/day.png)
 
 | 主题 | 应用与编辑器 | 终端 | 背景图 |
 | --- | --- | --- | --- |

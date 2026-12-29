@@ -6,7 +6,7 @@
 
 <h3 align="center">Tema nuevo. Los mismos bugs.</h3>
 
-![Orca en Deep, con una terminal delante de una luna cobriza y su luz sobre el agua oscura](images/workspace-deep.png)
+![Orca en Deep, con una terminal delante de una luna cobriza y su luz sobre el agua oscura](images/moonlight.png)
 
 [Instalar Tide](https://orca.dev/plugins/dosomethingplace.orkit-tide?catalog=community)
 
@@ -14,7 +14,7 @@ Cada minuto pasa una noche detrás de tus terminales y chats. La luna sale del m
 
 Tu código está en una página junto al agua. En Deep, las palabras clave en coral y las cadenas en verde menta destacan sobre una página casi negra, y las barras laterales, la barra de pestañas y las terminales tienen el color del mar profundo. Salt combina bermellón y verde sobre un papel cálido, rodeado de agua de un menta pálido. Cada elemento de sintaxis conserva su gama de colores al cambiar de tema.
 
-![Una luna en Deep y un sol en Salt sobre el agua, detrás del texto de una terminal](images/cover.png)
+![La misma terminal en Salt, delante de un sol pálido sobre agua color menta](images/day.png)
 
 | Tema | Aplicación y editor | Terminal | Fondo |
 | --- | --- | --- | --- |

@@ -10,7 +10,7 @@
 
 **Pod 只看，不做任何更改。** 它读取工作区和智能体的名称、状态以及聊天标题。它不读取文件或对话内容，不向外发送任何内容，也不启动或操控智能体。
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Deep 和 Salt 主题下的 Orkit Pod。一头虎鲸浮在水面，被橙色波纹环绕，等待回复；其他虎鲸在游动，两头在气泡里睡觉。"></picture>
+![两个 Pod 面板。等待你的智能体对应的虎鲸带着问号浮在水面，并排在列表最前](images/needs-you.png)
 
 [安装 Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 

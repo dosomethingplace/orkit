@@ -76,17 +76,17 @@ Reef's icons use a 16-unit grid and flat shapes. Judge them at 12 px, the size i
 | --- | --- | --- |
 | Tide cover | [tide-cover.svg](artwork/tide-cover.svg) | [cover.png](../../plugins/tide/images/cover.png), 1600×1000 |
 | Reef cover | [marks-cover.svg](artwork/marks-cover.svg) | [cover.png](../../plugins/marks/images/cover.png), 1600×1000 |
-| Pod cover | [pod-cover.svg](artwork/pod-cover.svg) and the live panel | [cover.png](../../plugins/pod/images/cover.png), 1600×1000 |
+| Pod cover | [pod-cover.svg](artwork/pod-cover.svg) | [cover.png](../../plugins/pod/images/cover.png), 1600×1000 |
 | Catalog icons | [Tide](artwork/tide-icon.svg) · [Reef](artwork/marks-icon.svg) · [Pod](artwork/pod-icon.svg) | `images/icon.png` in each plugin, 512×512 |
 | Tide backgrounds | [render-tide.cjs](../../scripts/render-tide.cjs), with the colors of the themes | Deep [picture](../../plugins/tide/images/deep-water.png) and [video](../../plugins/tide/images/deep-water.mp4) · Salt [picture](../../plugins/tide/images/salt-water.png) and [video](../../plugins/tide/images/salt-water.mp4), 1920×1200 and 1440×900 |
 | Link preview | [social.svg](artwork/social.svg) | [social.png](social.png), 1280×640 |
 
-Export on macOS, which has Menlo. Set `CHROME_BIN` to a Chromium executable and run this from the repository root, changing the size and paths as needed.
+[shoot-listing.cjs](../../scripts/shoot-listing.cjs) exports the three covers. For the icons and the link preview, set `CHROME_BIN` to a Chromium executable on macOS, which has Menlo, and run this from the repository root, changing the size and paths as needed.
 
 ```sh
-"$CHROME_BIN" --headless --hide-scrollbars --window-size=1600,1000 \
-  --screenshot="$PWD/plugins/tide/images/cover.png" \
-  "file://$PWD/assets/brand/artwork/tide-cover.svg"
+"$CHROME_BIN" --headless --hide-scrollbars --window-size=1280,640 \
+  --screenshot="$PWD/assets/brand/social.png" \
+  "file://$PWD/assets/brand/artwork/social.svg"
 ```
 
-Pod's cover is captured by [shoot-pod.cjs](../../scripts/shoot-pod.cjs), which lays `pod-cover.svg` over the running panel. Look at every export before you ship it, then raise the plugin's version. The link preview is uploaded by hand in the GitHub repository settings.
+Look at every export before you ship it, then raise the plugin's version. The link preview is uploaded by hand in the GitHub repository settings.

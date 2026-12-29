@@ -10,7 +10,7 @@ Mira qué agente te necesita. Cada agente es una orca que sale a la superficie c
 
 **Pod solo mira. No cambia nada.** Lee los nombres y el estado de tu espacio de trabajo y tus agentes, incluidos los títulos de los chats. Nunca lee archivos ni conversaciones, no envía nada al exterior y no inicia ni controla agentes.
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cover.png"><img src="https://raw.githubusercontent.com/dosomethingplace/orkit/main/assets/pod.webp" width="1600" alt="Orkit Pod en Deep y Salt. Una orca espera en la superficie rodeada de ondas naranjas, otras nadan y dos duermen en burbujas."></picture>
+![Dos paneles de Pod. Las orcas de los agentes que esperan están en la superficie con un signo de interrogación, y esos agentes encabezan la lista](images/needs-you.png)
 
 [Instalar Pod](https://orca.dev/plugins/dosomethingplace.orkit-pod?catalog=community)
 

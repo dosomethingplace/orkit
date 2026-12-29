@@ -6,7 +6,7 @@
 
 <h3 align="center">散らかったフォルダーにだって、いいアイコンを。</h3>
 
-![暗い背景と明るい背景に表示したファイルとフォルダーのアイコン](images/cover.png)
+![暗い海に立つ Reef の文字。カニとウミヘビが文字に乗り、トビウオが跳ねている](images/cover.png)
 
 [Reef をインストール](https://orca.dev/plugins/dosomethingplace.orkit-marks?catalog=community)
 
