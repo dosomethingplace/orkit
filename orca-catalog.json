@@ -18,9 +18,9 @@
       ],
       "releases": [
         {
-          "version": "1.2.0",
-          "commit": "44f875696e74c62795de57aa43e40a5705c1d154",
-          "contentHash": "d9d058ee2dccfcca2a30e685d58284d61a079ccd4acb5dfeaa33b62761ca9ed3",
+          "version": "1.2.1",
+          "commit": "ae6360bb8ae007e5c98b1b3c269cc9c264ad02c2",
+          "contentHash": "c6c8528f65c4a3f06b8ce336701a4a74d61ad9e08247cd1d2c1bc19b1c756cff",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Tide",
@@ -52,28 +52,79 @@
             },
             "cover": {
               "path": "plugins/tide/images/cover.png",
-              "alt": "Orkit Tide in Deep and Salt. Beside terminal text, a copper moon and a pale sun have just risen from the sea.",
-              "sha256": "6e7f73dd33e9fa6b54cc2667e9c12db305c0bb62ee7de32945aa9384079bd38c",
+              "alt": "The word Tide stands in a dark sea. A full moon is the dot of the i, and its light lies on the water.",
+              "sha256": "c442ef069fdab3c5c094fc50c663bdfa2d52ebeba4f4243f1daf8b09713ea36c",
               "width": 1600,
               "height": 1000
             },
             "screenshots": [
               {
-                "path": "plugins/tide/images/workspace-deep.png",
-                "alt": "Orca in Deep. Below a diff, a terminal shows passing tests in front of a copper moon and its light on dark water.",
-                "sha256": "91a1e03f6d6717ea30cb958d6ffb18b355eddf8ed5ae4bfa51cda314d3a58fed",
+                "path": "plugins/tide/images/moonlight.png",
+                "alt": "Code by moonlight. A terminal in Deep shows passing tests in front of a copper moon and its light on dark water.",
+                "sha256": "7f8636180be5da8d354ac12864143b9e4c7d7780abf8db488c3642d826a5d781",
                 "width": 1600,
                 "height": 1000
               },
               {
-                "path": "plugins/tide/images/workspace-salt.png",
-                "alt": "The same workspace in Salt. A pale sun has just risen from mint water behind the terminal, below the diff.",
-                "sha256": "53d39116c574e8c2d9768804c77045feff1e8d665d9b222f4fb77ebd618c5c51",
+                "path": "plugins/tide/images/night.png",
+                "alt": "A whole night, every minute. Five moments side by side: the moon rises from the sea, climbs, and sinks back into it.",
+                "sha256": "aa48bbd4ec46e0c41b4347454ed3d424188b2161a2b835ee0f1eb655f86ecf6a",
+                "width": 1600,
+                "height": 1000
+              },
+              {
+                "path": "plugins/tide/images/day.png",
+                "alt": "Or by day. The same terminal in Salt, in front of a pale sun over mint water.",
+                "sha256": "c94435c79175d33985c5f8b3aa809a459411c9ed517593ca8267b9bbfde567ac",
                 "width": 1600,
                 "height": 1000
               }
             ]
           },
+          "themePreview": [
+            {
+              "label": "Orkit Tide · Deep",
+              "base": "dark",
+              "background": "#0C1116",
+              "foreground": "#EDF2F3",
+              "accent": "#FF6939",
+              "surface": "#041E33"
+            },
+            {
+              "label": "Orkit Tide · Salt",
+              "base": "light",
+              "background": "#FFFDF8",
+              "foreground": "#1A232B",
+              "accent": "#B83D13",
+              "surface": "#DAF9F2"
+            }
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "commit": "44f875696e74c62795de57aa43e40a5705c1d154",
+          "contentHash": "d9d058ee2dccfcca2a30e685d58284d61a079ccd4acb5dfeaa33b62761ca9ed3",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Tide",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "themes",
+              "name": "Orkit Tide · Salt"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Deep"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Orkit Tide · Salt"
+            }
+          ],
           "themePreview": [
             {
               "label": "Orkit Tide · Deep",
@@ -637,9 +688,9 @@
       ],
       "releases": [
         {
-          "version": "1.0.3",
-          "commit": "ff2cdd13b7d2859e2ad03f633af62929467a90ea",
-          "contentHash": "b045ae13af6850fb8d17ecd3f09cabd93cbaadbaa26eef75580e9013716da04d",
+          "version": "1.0.4",
+          "commit": "ae6360bb8ae007e5c98b1b3c269cc9c264ad02c2",
+          "contentHash": "ca00c674c76c2033aca496842618ce24f2a163baeaae1e15e590b52d38debadf",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "Orkit Reef",
@@ -659,28 +710,49 @@
             },
             "cover": {
               "path": "plugins/marks/images/cover.png",
-              "alt": "Orkit Reef on Deep and Salt. Large icons, with a sea serpent for Python, a crab for Rust and a flying fish for Swift in both.",
-              "sha256": "cfd4ebbc99a5c130a818e14f98cd97f1598c4899626bd4d9527bdbeab7313f40",
+              "alt": "The word Reef stands in a dark sea. A crab and a sea serpent sit on its letters, and a flying fish leaps over them.",
+              "sha256": "2f9e535579502e4e32bbd4421d5bd4782571531900cab15b0c2cef5f663c4257",
               "width": 1600,
               "height": 1000
             },
             "screenshots": [
               {
-                "path": "plugins/marks/images/files-deep.png",
-                "alt": "A file list in Orca on a dark background: two folders and seven files, with a sea serpent for Python, a crab for Rust and a flying fish for Swift.",
-                "sha256": "f7e15c2c68cd4ca471f07091da020be301c4a1e3b81e391e574521dc24f371aa",
+                "path": "plugins/marks/images/shapes.png",
+                "alt": "Find files by shape. The same file list in Orca on a dark and a light background, each file with its own Reef icon.",
+                "sha256": "cd7b8b75822723cc9fd57fd774aa6fd7ad392b0a4db865eb7a4cc1c8d0cc3c18",
                 "width": 1600,
                 "height": 1000
               },
               {
-                "path": "plugins/marks/images/files-salt.png",
-                "alt": "The same file list in Orca on a light background, with the same Reef icons for folders and files.",
-                "sha256": "49029adb78c6f27fb4e311500bb9e042679a4b0d642d075b311bd109bb2f0819",
+                "path": "plugins/marks/images/creatures.png",
+                "alt": "Python is a sea serpent. Large icons for Python, Rust, Swift, Lua, PHP, Gleam, Dart, Svelte, Perl and Scala.",
+                "sha256": "788e03ce57c703554e074159cd5cecbd0589f1cd01fa74dc70c6767d1ae7d6ed",
+                "width": 1600,
+                "height": 1000
+              },
+              {
+                "path": "plugins/marks/images/icons.png",
+                "alt": "94 icons, 325 extensions. Every icon of Reef in rows, for languages, documents, tools and folders.",
+                "sha256": "2aab17746fc968ab20c0ef157a2d64a9f33bfa8d84b8c17dbd21f839f9a535a0",
                 "width": 1600,
                 "height": 1000
               }
             ]
           }
+        },
+        {
+          "version": "1.0.3",
+          "commit": "ff2cdd13b7d2859e2ad03f633af62929467a90ea",
+          "contentHash": "b045ae13af6850fb8d17ecd3f09cabd93cbaadbaa26eef75580e9013716da04d",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Orkit Reef",
+          "contributes": [
+            {
+              "kind": "iconThemes",
+              "name": "Orkit Reef"
+            }
+          ]
         },
         {
           "version": "1.0.2",
@@ -838,9 +910,9 @@
       ],
       "releases": [
         {
-          "version": "1.1.3",
-          "commit": "ff2cdd13b7d2859e2ad03f633af62929467a90ea",
-          "contentHash": "3ef590d2fc26eaea9e84c3fdf8e1f799759caa34f624d599003bd584231d99ec",
+          "version": "1.1.4",
+          "commit": "ae6360bb8ae007e5c98b1b3c269cc9c264ad02c2",
+          "contentHash": "cfc06372a37a96c4b031b7f3ba77f0556615a72d8a475947ca71fdd40b45f4ce",
           "execution": "sandboxed-ui",
           "minimumOrca": "1.4.313",
           "name": "Orkit Pod",
@@ -864,42 +936,60 @@
             },
             "cover": {
               "path": "plugins/pod/images/cover.png",
-              "alt": "Orkit Pod in Deep and Salt. One orca waits at the surface inside orange rings, others swim, and two sleep in bubbles.",
-              "sha256": "4e02d570eb2a030c6e65f18c772eaec95701a4f54833b7c1119d52886386a5a7",
+              "alt": "The word Pod stands in a dark sea in front of a full moon. The stem of the d is the tall fin of an orca.",
+              "sha256": "0762e1e2df67e35213b85b175f23055e4a396cd1a8fba5edc0dede1a0f5a8df9",
               "width": 1600,
               "height": 1000
             },
             "screenshots": [
               {
-                "path": "plugins/pod/images/panel-deep.png",
-                "alt": "Two Pod panels in Deep, with three and with seven agents. Those that need attention lead the list, and their orcas wait at the surface with a question mark.",
-                "sha256": "095ab363bbd84df9c4025c3d0757986afe7b5598299c4f56042bb892ca151279",
+                "path": "plugins/pod/images/needs-you.png",
+                "alt": "See who needs you. Two Pod panels, where the orcas of waiting agents are at the surface with a question mark and lead the list.",
+                "sha256": "97a12df5d464f109b0eabdfe87e26830ae42f0bef6e05e1f6d7b0a75d0d9ff72",
                 "width": 1600,
                 "height": 1000
               },
               {
                 "path": "plugins/pod/images/rarity.png",
-                "alt": "How often each orca comes up: Common 65%, Uncommon 23%, Rare 9%, Epic 2.8%, Legendary 0.2%. The Legendary one is only a silhouette with a golden outline.",
-                "sha256": "607ec58eaaa3b0ed125cdb9594cb473efe3066e5e923a37fb71864d1c3a8cea3",
+                "alt": "New session, new orca. Common 65%, Uncommon 23%, Rare 9%, Epic 2.8%, Legendary 0.2%. The Legendary one is a silhouette.",
+                "sha256": "329e64b004d952d08c137e2592214ad00ac583593c0d9af5de9aa1123f76f99b",
                 "width": 1600,
                 "height": 1000
               },
               {
                 "path": "plugins/pod/images/logbook.png",
-                "alt": "The logbook in Deep and Salt, with 7 and 15 of 17 orcas met. The rest are silhouettes, and the Legendary one at the bottom has a golden outline.",
-                "sha256": "ba734dde4da8870e24f847eb4f84a0d9a8034c4ec2deba951ecca09d37b6a419",
+                "alt": "Meet all 17. The logbook in Deep and Salt, with 7 and 15 of 17 orcas met. The rest are silhouettes.",
+                "sha256": "d469ed0aba19e2acddd0b8ef4afa1e71019fedd3fbd77789b7c724e88624c87e",
                 "width": 1600,
                 "height": 1000
               },
               {
-                "path": "plugins/pod/images/panel-salt.png",
-                "alt": "Two Pod panels in Salt. The same blue orca swims while its agent works and rests in a bubble once it is done. Its selected row shows its name and traits.",
-                "sha256": "4f8c6ffeefd3fbc4b6666bf99430a1f0893b918edc475b70c789581e352c3c26",
+                "path": "plugins/pod/images/watches.png",
+                "alt": "Pod only watches. It never reads files, never reads messages, never sends data out and never controls agents.",
+                "sha256": "a807a92c1ab5bf45724cae68da223850b7e2b90b997c8efea3b271ec0d1a0e31",
                 "width": 1600,
                 "height": 1000
               }
             ]
           }
+        },
+        {
+          "version": "1.1.3",
+          "commit": "ff2cdd13b7d2859e2ad03f633af62929467a90ea",
+          "contentHash": "3ef590d2fc26eaea9e84c3fdf8e1f799759caa34f624d599003bd584231d99ec",
+          "execution": "sandboxed-ui",
+          "minimumOrca": "1.4.313",
+          "name": "Orkit Pod",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Orkit Pod"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "agent:read"
+          ]
         },
         {
           "version": "1.1.2",
